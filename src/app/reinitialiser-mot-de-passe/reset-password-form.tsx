@@ -1,32 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Lock } from "lucide-react";
 import { PasswordInput } from "@/components/shared/password-input";
 import { PasswordRuleList } from "@/components/shared/password-rule-list";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { CLIENT_PASSWORD_MIN_LENGTH, isClientPasswordCompliant } from "@/lib/password-policy";
+import { CLIENT_PASSWORD_MIN_LENGTH, TEACHER_PASSWORD_MIN_LENGTH, isPasswordCompliant } from "@/lib/password-policy";
 
-export function ResetPasswordForm({ loginHref = "/connexion" }: { loginHref?: string }) {
+export function ResetPasswordForm({ loginHref = "/connexion", teacher = false }: { loginHref?: string; teacher?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const token = searchParams.get("token") ?? "";
+  const [fragment, setFragment] = useState<string | null>(null);
+  useEffect(() => {
+    if (!teacher) return;
+    const value = window.location.hash.slice(1);
+    if (value) window.history.replaceState(window.history.state, "", window.location.pathname);
+    // Enable the form only after clearing the URL. A second mount effect in
+    // development must not overwrite the captured value with the empty hash.
+    const captured = /^[a-f0-9]{64}$/.test(value) ? value : "";
+    queueMicrotask(() => setFragment(previous => previous ?? captured));
+  }, [teacher]);
+  const token = teacher ? fragment : searchParams.get("token") ?? "";
+  const minLength = teacher ? TEACHER_PASSWORD_MIN_LENGTH : CLIENT_PASSWORD_MIN_LENGTH;
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState("");
-  const strongPassword = isClientPasswordCompliant(password);
+  const strongPassword = isPasswordCompliant(password, minLength);
   const valid = strongPassword && password === confirmPassword && Boolean(token);
   const passwordRules = [
-    { label: `${CLIENT_PASSWORD_MIN_LENGTH} caractères minimum`, ok: password.length >= CLIENT_PASSWORD_MIN_LENGTH },
+    { label: `${minLength} caractères minimum`, ok: password.length >= minLength },
     { label: "Une lettre et un chiffre", ok: /[A-Za-z]/.test(password) && /\d/.test(password) },
     { label: "Confirmation identique", ok: Boolean(confirmPassword) && password === confirmPassword },
   ];
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (loading) return;
     setFormError("");
     if (!valid) {
       setFormError("Vérifiez le lien et les deux mots de passe.");
@@ -34,7 +46,7 @@ export function ResetPasswordForm({ loginHref = "/connexion" }: { loginHref?: st
     }
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/reset-password", {
+      const res = await fetch(teacher ? "/api/auth/activate-teacher" : "/api/auth/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, password }),
@@ -51,7 +63,7 @@ export function ResetPasswordForm({ loginHref = "/connexion" }: { loginHref?: st
       if (!res.ok) throw new Error(data.error || "Réinitialisation impossible.");
       const target = new URL(data.redirectTo || loginHref, window.location.origin);
       target.searchParams.set("passwordChanged", "1");
-      router.push(`${target.pathname}${target.search}${target.hash}`);
+      router.replace(`${target.pathname}${target.search}${target.hash}`);
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Réinitialisation impossible.");
     } finally {
@@ -61,7 +73,7 @@ export function ResetPasswordForm({ loginHref = "/connexion" }: { loginHref?: st
 
   return (
     <form onSubmit={submit} className="mt-5 space-y-4">
-      {!token && (
+      {token === "" && (
         <div className="rounded-lg border border-red-200 bg-white p-3 text-sm font-semibold text-red-700">
           Lien absent. Demandez un nouveau lien de réinitialisation.
         </div>
@@ -98,7 +110,7 @@ export function ResetPasswordForm({ loginHref = "/connexion" }: { loginHref?: st
       )}
       <Button type="submit" disabled={!valid || loading} className="min-h-11 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]">
         {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Lock className="mr-2 h-4 w-4" />}
-        Modifier le mot de passe
+        {teacher ? "Activer mon espace" : "Modifier le mot de passe"}
       </Button>
     </form>
   );

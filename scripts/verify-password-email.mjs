@@ -69,7 +69,8 @@ const adminLogin = fs.readFileSync(new URL("../src/app/(public-admin)/admin/conn
 assert.match(outboxSource, /async function resolveClientResetTarget/);
 assert.match(outboxSource, /user\.role !== "CLIENT" \|\| !user\.email/);
 assert.doesNotMatch(outboxSource, /resolveResetTarget|AMBIGUOUS_TEACHER|accountTypeToHint/);
-assert.doesNotMatch(outboxSource, /teacherPasswordResetToken/);
+assert.match(outboxSource, /payload\.accountType === "PROFESSOR"\) return checkActivationDelivery\(tx, payload, now, true\)/);
+assert.doesNotMatch(forgotRoute, /teacherPasswordResetToken|reserveTeacherActivation/);
 assert.match(outboxSource, /encryptPasswordEmailPayload/);
 assert.match(outboxSource, /version: 3,[\s\S]*emailSnapshot,/);
 assert.match(outboxSource, /getPasswordEmailProviderForPayload\(payload\)/);

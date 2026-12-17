@@ -208,9 +208,11 @@ assert.doesNotMatch(ambiguousBranch, /finalizeResetTokenDelivery|deliveredAt/);
 const terminalFailureStart = outbox.indexOf("async function recordTerminalFailure");
 const resolveTargetStart = outbox.indexOf("async function resolveClientResetTarget", terminalFailureStart);
 const terminalFailure = outbox.slice(terminalFailureStart, resolveTargetStart);
-assert.match(terminalFailure, /if \(payload\.kind === "PASSWORD_RESET"\)[\s\S]*return;/);
+const clientOnly = 'if (payload.kind === "PASSWORD_RESET" && payload.accountType === "CLIENT")';
+assert.ok(terminalFailure.includes(clientOnly));
+assert.match(terminalFailure.slice(terminalFailure.indexOf(clientOnly), terminalFailure.indexOf("db.notification.create")), /return;/);
 assert.ok(
-  terminalFailure.indexOf('if (payload.kind === "PASSWORD_RESET")') < terminalFailure.indexOf("db.notification.create"),
+  terminalFailure.indexOf(clientOnly) < terminalFailure.indexOf("db.notification.create"),
   "Un reset email client doit sortir avant toute notification admin.",
 );
 assert.match(

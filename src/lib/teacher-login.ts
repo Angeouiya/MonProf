@@ -22,7 +22,7 @@ export async function findTeacherLoginId(
   const matches = byEmail
     ? await db.$queryRaw<{ id: string }[]>`
         SELECT id FROM competence."Teacher"
-        WHERE lower(btrim(email)) = ${identifier} LIMIT 2`
+        WHERE lower(regexp_replace(btrim(email), '^: +', '')) = ${identifier} LIMIT 2`
     : await db.$queryRaw<{ id: string }[]>`
         WITH direct AS (
           SELECT id FROM competence."Teacher" WHERE "portalPhone" = ${identifier}

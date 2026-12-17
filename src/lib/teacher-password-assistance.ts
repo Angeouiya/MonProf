@@ -6,6 +6,7 @@ import {
   PASSWORD_RESET_REQUEST_WINDOW_MS,
 } from "@/lib/password-reset-rate-limit";
 import { passwordEmailIdentifier } from "@/lib/password-email-outbox-crypto";
+import { activationSelect, reserveTeacherActivation } from "@/lib/teacher-activation";
 
 export const TEACHER_PASSWORD_ASSISTANCE_NOTIFICATION_TYPE =
   "TEACHER_PASSWORD_ASSISTANCE_REQUESTED" as const;
@@ -14,6 +15,7 @@ export type TeacherPasswordAssistanceResult = {
   accepted: boolean;
   notificationId: string | null;
   reused: boolean;
+  jobId?: string | null;
 };
 
 /**
@@ -54,7 +56,7 @@ export async function requestTeacherPasswordAssistance(input: {
           return { accepted: false, notificationId: null, reused: false };
         }
 
-        await tx.passwordResetRequestAudit.create({
+        const audit = await tx.passwordResetRequestAudit.create({
           data: {
             ipHash,
             accountHash,
@@ -66,7 +68,7 @@ export async function requestTeacherPasswordAssistance(input: {
         const teacher = teacherId ? await tx.teacher.findFirst({
           where: { id: teacherId, portalAccessEnabled: true, portalPhone: { not: null } },
           select: {
-            id: true,
+            ...activationSelect,
             fullName: true,
             professionalName: true,
           },
@@ -77,6 +79,9 @@ export async function requestTeacherPasswordAssistance(input: {
         if (!teacher) {
           return { accepted: true, notificationId: null, reused: false };
         }
+
+        const activation = await reserveTeacherActivation(tx, teacher, audit.id, now);
+        if (activation) return { accepted: true, notificationId: null, ...activation };
 
         const existing = await tx.notification.findFirst({
           where: {

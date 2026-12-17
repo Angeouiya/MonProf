@@ -32,7 +32,8 @@ assert.doesNotMatch(route, /(?:professeur|enseignant|compte)[^\n]*introuvable/i)
 const login = read("../src/app/professeur/connexion/page.tsx");
 assert.match(login, /\/api\/professor\/password-assistance/);
 assert.match(login, /diplomateimmobilier99@gmail\.com/);
-assert.match(login, /Demander une assistance sécurisée/);
+assert.match(login, /Mot de passe oublié ou accès expiré/);
+assert.match(service, /reserveTeacherActivation\(tx, teacher, audit.id, now\)/);
 
 const adminTeacherRoute = read("../src/app/api/admin/teachers/[id]/route.ts");
 assert.match(adminTeacherRoute, /identityVerified !== true/);

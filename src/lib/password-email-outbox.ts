@@ -30,6 +30,7 @@ import {
 import { selectPasswordEmailCandidateBatch } from "@/lib/password-email-candidate-selection";
 import { normalizeAccountPhone } from "@/lib/account-phone";
 import { CLIENT_PASSWORD_ASSISTANCE_NOTIFICATION_TYPE } from "@/lib/client-password-assistance";
+import { checkActivationDelivery, type ActivationPayload } from "@/lib/teacher-activation";
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const CONFIRMATION_JOB_TTL_MS = 24 * 60 * 60 * 1000;
@@ -55,7 +56,7 @@ type PasswordEmailProviderAffinity =
       emailSnapshot: PasswordEmailDispatchSnapshot;
     };
 
-type ResetEmailPayload = PasswordEmailProviderAffinity & {
+type ResetEmailPayload = ActivationPayload | PasswordEmailProviderAffinity & {
   kind: "PASSWORD_RESET";
   accountType: "CLIENT";
   recipientEmail: string;
@@ -557,6 +558,9 @@ export async function flushPasswordEmailOutbox(options: {
       expiresAt: { lt: new Date(now.getTime() - PASSWORD_RESET_TOKEN_RETENTION_MS) },
     },
   })).count;
+  summary.purgedResetTokens += (await db.teacherPasswordResetToken.deleteMany({
+    where: { expiresAt: { lt: new Date(now.getTime() - PASSWORD_RESET_TOKEN_RETENTION_MS) } },
+  })).count;
   await db.passwordResetRequestAudit.deleteMany({
     where: { createdAt: { lt: new Date(now.getTime() - PASSWORD_RESET_AUDIT_RETENTION_MS) } },
   });
@@ -690,7 +694,7 @@ async function processPasswordEmailJob(jobId: string): Promise<"sent" | "retried
           to: payload.recipientEmail,
           idempotencyKey: job.dedupeKey,
         })
-      : payload.kind === "PASSWORD_RESET"
+      : payload.kind === "PASSWORD_RESET" && payload.accountType === "CLIENT"
         ? await sendClientResetPasswordEmail({
             provider,
             to: payload.recipientEmail,
@@ -698,7 +702,7 @@ async function processPasswordEmailJob(jobId: string): Promise<"sent" | "retried
             resetUrl: payload.resetUrl,
             idempotencyKey: job.dedupeKey,
           })
-        : await sendClientPasswordChangedEmail({
+        : payload.kind === "PASSWORD_CHANGED" ? await sendClientPasswordChangedEmail({
             provider,
             to: payload.recipientEmail,
             name: payload.recipientName,
@@ -706,7 +710,8 @@ async function processPasswordEmailJob(jobId: string): Promise<"sent" | "retried
             securityUrl: payload.securityUrl,
             idempotencyKey: job.dedupeKey,
             accountLabel: payload.accountLabel,
-          });
+          }) : null;
+    if (!delivery) throw new Error("PASSWORD_EMAIL_SNAPSHOT_INVALID");
 
     if (isAcceptedPasswordEmailDelivery(delivery)) {
       await rememberAcceptedDelivery(job.id, delivery.externalId);
@@ -836,6 +841,7 @@ async function claimPasswordEmailJob(jobId: string) {
 async function isResetTokenEligibleForDelivery(payload: ResetEmailPayload) {
   const now = new Date();
   if (new Date(payload.tokenExpiresAt) <= new Date(now.getTime() + OUTBOX_MIN_DELIVERY_WINDOW_MS)) return false;
+  if (payload.accountType === "PROFESSOR") return checkActivationDelivery(db, payload, now);
   const token = await db.passwordResetToken.findUnique({
     where: { id: payload.tokenRecordId },
     select: { userId: true, usedAt: true, deliveredAt: true, expiresAt: true },
@@ -865,6 +871,7 @@ async function finalizeResetTokenDelivery(jobId: string, payload: ResetEmailPayl
         ) {
           return false;
         }
+        if (payload.accountType === "PROFESSOR") return checkActivationDelivery(tx, payload, now, true);
         const current = await tx.passwordResetToken.findUnique({
           where: { id: payload.tokenRecordId },
           select: { userId: true, deliveredAt: true, usedAt: true, expiresAt: true },
@@ -904,6 +911,12 @@ async function finalizeResetTokenDelivery(jobId: string, payload: ResetEmailPayl
 }
 
 async function deleteResetToken(payload: ResetEmailPayload) {
+  if (payload.accountType === "PROFESSOR") {
+    await db.teacherPasswordResetToken.deleteMany({
+      where: { id: payload.tokenRecordId, teacherId: payload.teacherId, usedAt: null, deliveredAt: null },
+    });
+    return;
+  }
   await db.passwordResetToken.deleteMany({
     where: { id: payload.tokenRecordId, userId: payload.userId, usedAt: null },
   });
@@ -968,7 +981,7 @@ async function failPasswordEmailJob(jobId: string, message: string) {
 }
 
 async function recordTerminalFailure(payload: PasswordEmailPayload, jobId: string, message: string) {
-  if (payload.kind === "PASSWORD_RESET") {
+  if (payload.kind === "PASSWORD_RESET" && payload.accountType === "CLIENT") {
     console.error(
       "[password-email-outbox] Client reset email failed without admin escalation.",
       jobId,
@@ -1035,6 +1048,10 @@ function isPasswordEmailPayload(value: unknown): value is PasswordEmailPayload {
     || typeof payload.recipientName !== "string"
   ) return false;
   if (payload.kind === "PASSWORD_RESET") {
+    if (payload.accountType === "PROFESSOR") {
+      return payload.version === 3 && typeof payload.teacherId === "string" && payload.userId === null
+        && typeof payload.tokenRecordId === "string" && typeof payload.tokenExpiresAt === "string";
+    }
     return payload.accountType === "CLIENT"
       && typeof payload.userId === "string"
       && payload.teacherId === null;

@@ -84,6 +84,24 @@ export function passwordChangedEmailTemplate(input: PasswordChangedTemplateInput
   };
 }
 
+export function teacherActivationEmail(link: string) {
+  const subject = "Activez votre espace professeur Compétence.CI";
+  const intro = "Votre premier accès temporaire a expiré. Vous pouvez maintenant choisir votre mot de passe personnel, puis vous connecter avec votre email ou votre numéro de connexion.";
+  const expiry = "Ce lien personnel fonctionne une seule fois pendant une heure. Si ce délai est dépassé, demandez un nouveau lien depuis la page de connexion professeur.";
+  const help = "https://www.competence.ci/professeur/connexion?recuperation=1";
+  const warning = "Ne partagez jamais ce lien ni votre mot de passe. Si vous ne connaissez pas ce compte, ignorez ce message.";
+  return {
+    subject,
+    text: ["Bonjour,", intro, "Choisir mon mot de passe", link, expiry, help, warning, "L’équipe Compétence.CI"].join("\n\n"),
+    html: emailShell({ preview: subject, content: `
+      <h1 style="font-size:22px;color:#142a43">Votre espace professeur</h1>
+      <p>Bonjour,</p><p>${intro}</p>
+      <p style="margin:26px 0"><a href="${escapeHtml(link)}" style="background:#17395e;color:white;text-decoration:none;padding:14px;border-radius:9px;display:inline-block">Choisir mon mot de passe</a></p>
+      <p>${expiry}</p><p><a href="${escapeHtml(help)}">Demander un nouveau lien</a></p>
+      <p style="font-size:13px;color:#475569">${warning}</p>` }),
+  };
+}
+
 function emailShell(input: { preview: string; content: string }) {
   return `<!doctype html>
     <html lang="fr">

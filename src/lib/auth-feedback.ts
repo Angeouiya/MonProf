@@ -33,6 +33,7 @@ export function loginErrorMessage(code: unknown, role: LoginRole, status?: numbe
     case AUTH_FAILURE.disabled:
       return "L’accès de ce compte est désactivé. Contactez Compétence pour le faire vérifier.";
     case AUTH_FAILURE.temporaryExpired:
+      if (role === "TEACHER") return "Votre accès temporaire a expiré ou a déjà été utilisé. Récupérez votre accès ci-dessous.";
       return "Ce mot de passe temporaire a expiré ou a déjà été utilisé. Demandez un nouvel accès temporaire à Compétence.";
     case "CredentialsSignin":
       return role === "TEACHER" ? "Identifiants incorrects. Essayez votre numéro de connexion personnel si votre email est partagé." : role === "ADMIN" ? "Email ou mot de passe administrateur incorrect." : "Email, téléphone ou mot de passe incorrect.";

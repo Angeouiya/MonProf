@@ -21,7 +21,7 @@ function ProfesseurConnexionContent() {
   const passwordChanged = searchParams.get("passwordChanged") === "1";
   const [loginId, setLoginId] = useState("");
   const [loading, setLoading] = useState(false);
-  const [assistanceOpen, setAssistanceOpen] = useState(false);
+  const [assistanceOpen, setAssistanceOpen] = useState(searchParams.get("recuperation") === "1");
   const [assistancePhone, setAssistancePhone] = useState("");
   const [assistanceLoading, setAssistanceLoading] = useState(false);
   const [assistanceSent, setAssistanceSent] = useState(false);
@@ -75,7 +75,12 @@ function ProfesseurConnexionContent() {
     }
   }
 
+  useEffect(() => {
+    if (assistanceOpen && !assistanceSent) document.getElementById("teacher-assistance-phone")?.focus();
+  }, [assistanceOpen, assistanceSent]);
+
   function openPasswordAssistance() {
+    setAssistanceSent(false);
     setAssistanceOpen(true);
     setAssistanceError(null);
     if (!assistancePhone.trim() && loginId.trim()) setAssistancePhone(loginId);
@@ -198,7 +203,7 @@ function ProfesseurConnexionContent() {
                   onClick={openPasswordAssistance}
                   className="inline-flex min-h-10 items-center text-left text-sm font-semibold text-[#111B4D] hover:underline"
                 >
-                  Mot de passe oublié ? Demander une assistance sécurisée
+                  Mot de passe oublié ou accès expiré ?
                 </button>
               </form>
 
@@ -210,7 +215,7 @@ function ProfesseurConnexionContent() {
                         Récupération de l'accès professeur
                       </h2>
                       <p className="mt-1 text-xs font-medium leading-5 text-[#64748B]">
-                        Indiquez votre téléphone ou votre email. Le service client vérifiera votre identité avant de vous remettre un nouveau mot de passe temporaire.
+                        Indiquez votre téléphone ou votre email. Si votre premier accès est éligible, vous recevrez un lien personnel valable une heure. Sinon, le service client vérifiera votre identité.
                       </p>
                     </div>
                     <button
@@ -250,7 +255,7 @@ function ProfesseurConnexionContent() {
                       )}
                       <Button type="submit" variant="outline" className="min-h-11 w-full border-[#CAD7F2] bg-white text-[#111B4D]" disabled={assistanceLoading}>
                         {assistanceLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-                        {assistanceLoading ? "Transmission..." : "Transmettre la demande au service client"}
+                        {assistanceLoading ? "Transmission..." : "Récupérer mon accès"}
                       </Button>
                     </form>
                   )}
