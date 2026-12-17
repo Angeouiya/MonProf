@@ -29,7 +29,8 @@ record("Contrôle de capacité inclus dans build:quality", packageJson.scripts?.
 record(
   "Prisma est isolé par requête Cloudflare",
   database.includes("Symbol.for('competence.prisma.request-context')")
-    && database.includes("new AsyncLocalStorage<AppPrismaClient>()")
+    && database.includes("new AsyncLocalStorage<DatabaseRequestScope>()")
+    && database.includes("scope.client ??= createPrismaClient()")
     && database.includes("runWithDatabaseRequestContext")
     && database.includes("max: 1"),
 );

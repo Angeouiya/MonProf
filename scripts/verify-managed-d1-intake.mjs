@@ -86,3 +86,21 @@ assert.equal(operatorRow.parcours, "professionnel");
 assert.match(operatorRow.dernier_message, /^CANCELLATION/);
 sql.close();
 console.log("D1 OK — tarif, enregistrement concurrent, récapitulatif privé, quota et annulation.");
+
+const { db, runWithDatabaseRequestContext } = await jiti.import("../src/lib/db.ts");
+const originalPlatform = process.env.APP_DEPLOYMENT_PLATFORM;
+const originalDatabase = process.env.DATABASE_URL;
+process.env.APP_DEPLOYMENT_PLATFORM = "cloudflare";
+delete process.env.DATABASE_URL;
+try {
+  const result = await runWithDatabaseRequestContext(async () =>
+    runWithDatabaseRequestContext(() => "aucun accès PostgreSQL"));
+  assert.equal(result, "aucun accès PostgreSQL");
+  assert.throws(() => runWithDatabaseRequestContext(() => db.subject), /DATABASE_URL est obligatoire/);
+} finally {
+  if (originalPlatform === undefined) delete process.env.APP_DEPLOYMENT_PLATFORM;
+  else process.env.APP_DEPLOYMENT_PLATFORM = originalPlatform;
+  if (originalDatabase === undefined) delete process.env.DATABASE_URL;
+  else process.env.DATABASE_URL = originalDatabase;
+}
+console.log("Contexte Worker OK — les routes D1 démarrent sans configuration PostgreSQL.");

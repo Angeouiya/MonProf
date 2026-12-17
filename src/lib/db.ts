@@ -115,6 +115,7 @@ function getHyperdriveConnectionString() {
 }
 
 type AppPrismaClient = ReturnType<typeof createPrismaClient>
+type DatabaseRequestScope = { client?: AppPrismaClient }
 
 const databaseRequestContextKey = Symbol.for('competence.prisma.request-context')
 const globalForPrisma = globalThis as unknown as {
@@ -126,8 +127,8 @@ const databaseRuntimeGlobal = globalThis as typeof globalThis & Record<PropertyK
 // Symbol.for + globalThis makes both module copies share the same request
 // context without sharing the Prisma client itself across requests.
 const requestDatabase = (
-  databaseRuntimeGlobal[databaseRequestContextKey] as AsyncLocalStorage<AppPrismaClient> | undefined
-) ?? new AsyncLocalStorage<AppPrismaClient>()
+  databaseRuntimeGlobal[databaseRequestContextKey] as AsyncLocalStorage<DatabaseRequestScope> | undefined
+) ?? new AsyncLocalStorage<DatabaseRequestScope>()
 databaseRuntimeGlobal[databaseRequestContextKey] = requestDatabase
 
 function getFallbackDatabase() {
@@ -137,18 +138,19 @@ function getFallbackDatabase() {
 
 /**
  * Cloudflare Workers must not reuse a pg/Prisma client across invocations.
- * The wrapper installs one client for the duration of the current request;
- * all existing `db.*` imports transparently resolve to that request client.
+ * Create a client on the first database access and use it for the current
+ * request. Public routes backed by D1 can run without creating a Prisma client.
  */
 export function runWithDatabaseRequestContext<T>(callback: () => T): T {
   const existing = requestDatabase.getStore()
   if (existing) return callback()
-  return requestDatabase.run(createPrismaClient(), callback)
+  return requestDatabase.run({}, callback)
 }
 
 const databaseProxy = new Proxy({} as AppPrismaClient, {
   get(_target, property) {
-    const client = requestDatabase.getStore() ?? getFallbackDatabase()
+    const scope = requestDatabase.getStore()
+    const client = scope ? (scope.client ??= createPrismaClient()) : getFallbackDatabase()
     const value = Reflect.get(client, property)
     return typeof value === 'function' ? value.bind(client) : value
   },
