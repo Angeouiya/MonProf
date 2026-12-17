@@ -23,8 +23,8 @@ export default async function ManagedCoursePage({
     <ManagedPublicShell>
       <div className={styles.requestPage}>
         <header className={styles.pageHeader}>
-          <p className={styles.eyebrow}>Votre prochain pas</p>
-          <h1>Parlons de vos cours.</h1>
+          <h1>Demander un cours</h1>
+          <p>Choisissez le cours, vos disponibilités et le contact à joindre.</p>
         </header>
         <ManagedRequestForm
           subjects={subjects}

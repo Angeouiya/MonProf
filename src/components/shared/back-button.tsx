@@ -33,12 +33,12 @@ export function BackButton({ fallbackHref, label = "Retour", className }: BackBu
       size="sm"
       onClick={goBack}
       className={cn(
-        "w-fit rounded-lg border-[#CAD7F2] bg-white px-3 text-[#111B4D] hover:border-[#111B4D] hover:bg-white",
+        "min-h-11 w-fit gap-2 rounded-[.7rem] border-[#D5E1EF] bg-[#F2F6FB] px-3.5 text-[#17395E] hover:border-[#A9BFD8] hover:bg-[#E7F0FA]",
         className,
       )}
-      aria-label="Retour à la page précédente"
+      aria-label={label === "Retour" ? "Retour à la page précédente" : label}
     >
-      <ArrowLeft className="h-4 w-4" />
+      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
       <span>{label}</span>
     </Button>
   );
@@ -46,6 +46,7 @@ export function BackButton({ fallbackHref, label = "Retour", className }: BackBu
 
 function getDefaultFallback(pathname: string | null) {
   if (!pathname || pathname === "/") return "/";
+  if (pathname === "/admin/connexion" || pathname === "/professeur/connexion") return "/";
   if (pathname === "/admin") return "/";
   if (pathname.startsWith("/admin/")) return "/admin";
   if (pathname === "/client") return "/";

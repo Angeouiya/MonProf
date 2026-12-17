@@ -1,12 +1,12 @@
 .page {
-  --ink: #102b4c;
-  --muted: #516174;
-  --line: #dce3eb;
+  --ink: #142a43;
+  --muted: #506176;
+  --line: #dce4ed;
   max-width: 1160px;
   margin: auto;
   padding: 28px 24px 48px;
   color: var(--ink);
-  background: #fff;
+  background: transparent;
 }
 .page > * + * {
   margin-top: 24px;
@@ -20,6 +20,10 @@
   align-items: center;
   gap: 20px;
   flex-wrap: wrap;
+  padding: clamp(16px, 2.2vw, 25px);
+  border: 1px solid #dce4ed;
+  border-radius: 18px;
+  background: #f1f6fc;
 }
 .heading h1 {
   font-size: clamp(1.65rem, 3vw, 2.15rem);
@@ -129,7 +133,7 @@
   border: 1px solid var(--line);
   border-radius: 22px;
   background: #fff;
-  box-shadow: 0 7px 26px #102b4c05;
+  box-shadow: 0 6px 22px #102b4c08;
   min-width: 0;
 }
 .card > * + * {
@@ -172,6 +176,7 @@
   border-radius: 15px;
   width: fit-content;
   max-width: 100%;
+  background: #f1f6fc;
 }
 .tabs a {
   min-height: 40px;
@@ -189,6 +194,7 @@
   border-color: #c4cdd8;
   box-shadow: 0 2px 6px #102b4c0d;
   font-weight: 650;
+  background: #fff;
 }
 .list {
   border: 1px solid var(--line);
@@ -359,7 +365,7 @@ a.row:hover {
   overflow-wrap: anywhere;
 }
 .profShell {
-  background: #fff;
+  background: #f8f9fc;
   color: #102b4c;
   min-height: 100vh;
   padding-bottom: calc(90px + env(safe-area-inset-bottom));
@@ -371,6 +377,8 @@ a.row:hover {
   gap: 12px;
   padding: 14px 24px;
   border-bottom: 1px solid #dce3eb;
+  background: #fff;
+  box-shadow: 0 4px 14px #142a4306;
 }
 .desktopNav {
   display: flex;
@@ -383,7 +391,9 @@ a.row:hover {
   font-size: 0.85rem;
 }
 .desktopNav a[aria-current="page"] {
-  border-color: #c5cfdb;
+  border-color: #bdd0e7;
+  background: #eaf2fc;
+  color: #17395e;
   font-weight: 650;
 }
 .mobileNav {
@@ -408,7 +418,9 @@ a.row:hover {
   border-radius: 12px;
 }
 .mobileNav a[aria-current="page"] {
-  border-color: #aebdce;
+  border-color: #9fb8d5;
+  background: #eaf2fc;
+  color: #17395e;
   font-weight: 700;
 }
 .mobileNav svg {
@@ -423,11 +435,11 @@ a.row:hover {
 .accessShell [data-private-login-layout] {
   display: block;
   min-height: calc(100svh - 158px);
-  max-width: 470px;
+  max-width: 488px;
   margin: auto;
   padding: 40px 20px;
 }
-.accessShell button[type="submit"] {
+.accessShell button[type="submit"]:not([data-auth-submit]) {
   background: #fff;
   color: #102b4c;
   border: 1px solid #102b4c;
@@ -490,6 +502,9 @@ a.row:hover {
   }
   .profHeader {
     padding: 12px 16px;
+  }
+  .accessShell [data-private-login-layout] {
+    padding: 27px 15px 34px;
   }
   .desktopNav {
     display: none;

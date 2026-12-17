@@ -3,27 +3,16 @@
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { GraduationCap, Lock, Mail, ArrowRight, Info, ShieldCheck, WalletCards, CalendarCheck, Users, ClipboardCheck, Bell } from "lucide-react";
+import { ArrowRight, Info, Lock, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { PublicLayout } from "@/components/layouts/public-layout";
 import { PasswordInput } from "@/components/shared/password-input";
+import { LoginSpaceLinks } from "@/components/shared/login-space-links";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getSafeInternalReturnPath } from "@/lib/safe-return-path";
 import { loginDestination, loginErrorMessage, loginResultError, readLoginSession } from "@/lib/auth-feedback";
-
-const ACCOUNT_BENEFITS = [
-  { icon: CalendarCheck, title: "Réservations suivies", text: "Dates, créneaux, professeur choisi et statut restent centralisés." },
-  { icon: WalletCards, title: "Paiements protégés", text: "Vos fonds restent sécurisés jusqu'à confirmation du cours." },
-  { icon: ShieldCheck, title: "Service client traçable", text: "Avis, litiges et messages sont reliés à votre historique client." },
-];
-
-const ADMIN_BENEFITS = [
-  { icon: ClipboardCheck, title: "Pilotage opérationnel", text: "Réservations, remplacements, urgences et tâches professeurs sont centralisés." },
-  { icon: Users, title: "Contrôle professeurs", text: "Fiches internes, statuts, sanctions, paiements et historiques restent suivis par le service client." },
-  { icon: Bell, title: "Notifications critiques", text: "Alertes de paiement, litiges et actions à traiter sont visibles dès l'entrée." },
-];
 
 const FIELD_CLASS = "h-12 rounded-lg border-[#DDE6F7] bg-white pl-10 text-sm focus-visible:ring-[#9AAAD0]";
 const PASSWORD_FIELD_CLASS = "h-12 rounded-lg border-[#DDE6F7] bg-white pl-10 pr-14 text-sm focus-visible:ring-[#9AAAD0]";
@@ -86,55 +75,19 @@ function ConnexionContent() {
     }
   }
 
-  const benefits = isAdminAuth ? ADMIN_BENEFITS : ACCOUNT_BENEFITS;
-  const heroBadge = isAdminAuth ? "Accès administrateur sécurisé" : "Espace sécurisé Compétence";
-  const heroTitle = isAdminAuth
-    ? "Connectez-vous à la console administrateur."
-    : "Reprenez votre suivi de cours en toute confiance.";
-  const heroDescription = isAdminAuth
-    ? "Supervisez les professeurs, réservations, notifications, paiements bloqués, litiges et actions critiques depuis un espace de contrôle protégé."
-    : "Réservations, confirmations, paiements bloqués et suivi service client restent centralisés dans un espace clair et protégé.";
   const formTitle = isAdminAuth ? "Connexion administrateur" : "Connexion client";
   const formDescription = isAdminAuth
-    ? "Accédez au dashboard admin, au centre opérationnel et à la comptabilité interne."
-    : "Accédez à vos réservations, paiements, cours et notifications.";
+    ? "Retrouvez les demandes, les professeurs et la comptabilité."
+    : "Retrouvez vos demandes, vos cours et vos paiements.";
 
   return (
     <PublicLayout>
-      <section className="bg-white">
-        <div className="mx-auto grid max-w-6xl gap-7 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_440px] lg:items-center lg:py-12">
-          <div className="hidden lg:block">
-            <div className="max-w-xl">
-              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#111B4D]">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                {heroBadge}
-              </span>
-              <h1 className="mt-4 text-3xl font-semibold tracking-normal text-[#111827] text-balance xl:text-4xl">
-                {heroTitle}
-              </h1>
-              <p className="mt-3 max-w-lg text-[0.95rem] font-medium leading-7 text-[#64748B]">
-                {heroDescription}
-              </p>
-              <div className="mt-6 grid gap-2.5">
-                {benefits.map((item) => (
-                  <div key={item.title} className="flex items-start gap-3 rounded-lg border border-[#E3E8F2] bg-white p-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#111B4D] text-white ring-1 ring-[#111B4D]">
-                      <item.icon className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-[#111827]">{item.title}</p>
-                      <p className="mt-1 text-xs font-medium leading-relaxed text-[#64748B]">{item.text}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
+      <section data-auth-page>
+        <div className="mx-auto max-w-xl px-4 py-7 sm:px-6 sm:py-12">
           <div className="mx-auto w-full max-w-md">
-            <div className="mb-6 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-[#1E2A78] text-white">
-                {isAdminAuth ? <ShieldCheck className="h-6 w-6" /> : <GraduationCap className="h-6 w-6" />}
+            <div className="mb-5 text-center">
+              <div data-auth-icon aria-hidden="true">
+                {isAdminAuth ? <ShieldCheck className="h-6 w-6" /> : <UserRound className="h-6 w-6" />}
               </div>
               <h1 className="mt-4 text-2xl font-semibold tracking-normal text-[#111827] sm:text-3xl">
                 {formTitle}
@@ -143,110 +96,103 @@ function ConnexionContent() {
                 {formDescription}
               </p>
             </div>
+            <LoginSpaceLinks active={expectedRole} />
 
-          <div className="rounded-lg border border-[#E3E8F2] bg-white p-4 sm:p-5">
-            {passwordChanged && (
-              <div
-                data-password-changed-login-state
-                className="mb-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2.5 text-sm font-semibold leading-6 text-emerald-800"
-                role="status"
-                aria-live="polite"
-              >
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                <span>Mot de passe modifié. Reconnectez-vous avec votre nouveau mot de passe.</span>
-              </div>
-            )}
-            {error && (
-              <div role="alert" className="mb-4 flex items-start gap-2 rounded-lg border border-red-300 bg-white px-3 py-2.5 text-sm text-red-700">
-                <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="email">{isAdminAuth ? "Email administrateur" : "Email ou téléphone"}</Label>
-                <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
-                  <Input
-                    id="email"
-                    name="username"
-                    type={isAdminAuth ? "email" : "text"}
-                    autoComplete="username"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={isAdminAuth ? "admin@exemple.ci" : "vous@exemple.ci ou +225..."}
-                    className={FIELD_CLASS}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-3">
-                  <Label htmlFor="password">Mot de passe</Label>
-                  {!isAdminAuth && (
-                    <Link href="/mot-de-passe-oublie?compte=client" className="inline-flex min-h-11 items-center text-xs font-semibold text-[#111B4D] underline-offset-4 hover:underline">
-                      Mot de passe oublié ?
-                    </Link>
-                  )}
-                </div>
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
-                  <PasswordInput
-                    id="password"
-                    name="password"
-                    autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className={PASSWORD_FIELD_CLASS}
-                  />
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                size="lg"
-                className="min-h-12 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]"
-                disabled={loading}
-              >
-                {loading ? (
-                  <>
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#CAD7F2] border-t-white" />
-                    Connexion...
-                  </>
-                ) : (
-                  <>
-                    Se connecter
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
-              </Button>
-            </form>
-
-            {!isAdminAuth && (
-              <p className="mt-5 flex flex-col items-center justify-center gap-2 text-center text-sm font-medium text-[#64748B] min-[420px]:flex-row">
-                <span>Pas encore de compte ?</span>
-                <Link
-                  href={from ? `/inscription?from=${encodeURIComponent(from)}` : "/inscription"}
-                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#DDE6F7] bg-white px-4 font-semibold text-[#111B4D] transition hover:bg-white"
+            <div data-auth-surface>
+              {passwordChanged && (
+                <div
+                  data-password-changed-login-state
+                  className="mb-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2.5 text-sm font-semibold leading-6 text-emerald-800"
+                  role="status"
+                  aria-live="polite"
                 >
-                  Créer un compte
-                </Link>
-              </p>
-            )}
-            <div className="mt-5 grid gap-2 rounded-lg border border-[#DDE6F7] bg-white p-3 text-xs leading-5 text-[#64748B] max-sm:hidden">
-              <p className="font-semibold uppercase tracking-wide text-[#111B4D]">Après connexion</p>
-              <p>
-                {isAdminAuth
-                  ? "Vous arrivez directement sur le dashboard administrateur avec le contrôle des professeurs, paiements, litiges et notifications."
-                  : "Vous retrouvez vos réservations, cours, paiements, notifications et demandes au service client dans un seul espace."}
-              </p>
-            </div>
-          </div>
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                  <span>Mot de passe modifié. Reconnectez-vous avec votre nouveau mot de passe.</span>
+                </div>
+              )}
+              {error && (
+                <div role="alert" className="mb-4 flex items-start gap-2 rounded-lg border border-red-300 bg-white px-3 py-2.5 text-sm text-red-700">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
 
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="email">{isAdminAuth ? "Email administrateur" : "Email ou téléphone"}</Label>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                    <Input
+                      id="email"
+                      name="username"
+                      type={isAdminAuth ? "email" : "text"}
+                      autoComplete="username"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder={isAdminAuth ? "admin@exemple.ci" : "vous@exemple.ci ou +225..."}
+                      className={FIELD_CLASS}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <Label htmlFor="password">Mot de passe</Label>
+                    {!isAdminAuth && (
+                      <Link href="/mot-de-passe-oublie?compte=client" className="inline-flex min-h-11 items-center text-xs font-semibold text-[#111B4D] underline-offset-4 hover:underline">
+                        Mot de passe oublié ?
+                      </Link>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                    <PasswordInput
+                      id="password"
+                      name="password"
+                      autoComplete="current-password"
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className={PASSWORD_FIELD_CLASS}
+                    />
+                  </div>
+                </div>
+
+                <Button
+                  type="submit"
+                  data-auth-submit
+                  size="lg"
+                  className="min-h-12 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]"
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <>
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#CAD7F2] border-t-white" />
+                      Connexion...
+                    </>
+                  ) : (
+                    <>
+                      Se connecter
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
+                </Button>
+              </form>
+
+              {!isAdminAuth && (
+                <p className="mt-5 flex flex-col items-center justify-center gap-2 text-center text-sm font-medium text-[#64748B] min-[420px]:flex-row">
+                  <span>Pas encore de compte ?</span>
+                  <Link
+                    href={from ? `/inscription?from=${encodeURIComponent(from)}` : "/inscription"}
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#DDE6F7] bg-white px-4 font-semibold text-[#111B4D] transition hover:bg-white"
+                  >
+                    Créer un compte
+                  </Link>
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </section>

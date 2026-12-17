@@ -278,9 +278,10 @@ function requireSecret(value: string | undefined, name: string) {
 }
 
 const PUBLIC_HOME_CACHE_SECONDS = 300;
-const PUBLIC_HOME_CACHE_PATH = "/__competence_edge_cache/public-home-managed-weekly-20261125";
+// Le document et ses feuilles de style sont renouvelés ensemble au déploiement.
+const PUBLIC_HOME_CACHE_PATH = "/__competence_edge_cache/public-home-20261217";
 const PUBLIC_TEACHER_JOURNEY_CACHE_SECONDS = 60;
-const PUBLIC_TEACHER_JOURNEY_CACHE_PATH = "/__competence_edge_cache/public-teacher-journey-managed-20261124";
+const PUBLIC_TEACHER_JOURNEY_CACHE_PATH = "/__competence_edge_cache/public-teacher-journey-20261217";
 const PUBLIC_TEACHER_JOURNEYS = new Set(["ivoirien", "francais", "professionnel"]);
 
 function respondToAnonymousSessionProbe(request: Request) {

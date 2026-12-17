@@ -7,6 +7,7 @@ import { signIn } from "next-auth/react";
 import { ArrowRight, CheckCircle2, Info, Loader2, Lock, Mail, Phone, ShieldCheck } from "lucide-react";
 import { PrivateAccessShell } from "@/components/managed/private-access-shell";
 import { PasswordInput } from "@/components/shared/password-input";
+import { LoginSpaceLinks } from "@/components/shared/login-space-links";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -114,23 +115,24 @@ function ProfesseurConnexionContent() {
 
   return (
     <PrivateAccessShell>
-      <section className="bg-white">
+      <section data-auth-page>
         <div data-private-login-layout>
 
           <div className="mx-auto w-full max-w-md">
-            <div className="mb-6 text-center">
-              <div className="mx-auto mt-5 flex h-12 w-12 items-center justify-center rounded-lg bg-[#111B4D] text-white">
+            <div className="mb-5 text-center">
+              <div data-auth-icon aria-hidden="true">
                 <Phone className="h-6 w-6" />
               </div>
               <h1 className="mt-4 text-2xl font-semibold tracking-normal text-[#111827] sm:text-3xl">
                 Connexion professeur
               </h1>
               <p className="mt-2 text-sm font-medium leading-6 text-[#64748B]">
-                Utilisez le numéro de téléphone et le mot de passe transmis par le service client.
+                Saisissez votre numéro de téléphone et votre mot de passe d’accès.
               </p>
             </div>
 
-            <div className="rounded-lg border border-[#E3E8F2] bg-white p-6">
+            <LoginSpaceLinks active="TEACHER" />
+            <div data-auth-surface>
               {passwordChanged && (
                 <div
                   data-password-changed-login-state
@@ -185,7 +187,7 @@ function ProfesseurConnexionContent() {
                   </div>
                 </div>
 
-                <Button type="submit" size="lg" className="min-h-12 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]" disabled={loading}>
+                <Button type="submit" data-auth-submit size="lg" className="min-h-12 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]" disabled={loading}>
                   {loading ? "Connexion..." : "Entrer dans l'espace professeur"}
                   {!loading && <ArrowRight className="h-4 w-4" />}
                 </Button>

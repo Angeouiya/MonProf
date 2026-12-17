@@ -147,7 +147,7 @@ export function PublicLayout({
       )}
       data-public-mobile-menu-open={mobileOpen ? "true" : "false"}
     >
-      <header className="app-topbar fixed inset-x-0 top-0 z-[70] w-full border-b border-[#E3E8F2] bg-white">
+      <header data-public-topbar className="app-topbar fixed inset-x-0 top-0 z-[70] w-full border-b border-[#E3E8F2] bg-white">
         <div className="mx-auto flex min-h-18 max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
           <Link
             href="/"
@@ -158,17 +158,18 @@ export function PublicLayout({
             <BrandLogo priority />
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Navigation principale" className="hidden items-center gap-1 lg:flex">
             {journeyAwareNavLinks.map((link) => (
               <Link
                 key={link.baseHref}
                 href={link.href}
                 prefetch={false}
+                aria-current={pathname?.startsWith(link.baseHref) ? "page" : undefined}
                 className={cn(
                   "inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold transition-colors",
                   pathname?.startsWith(link.baseHref)
-                    ? "border border-[#DDE6F7] bg-white text-[#111B4D]"
-                    : "bg-white text-[#475569] hover:bg-white hover:text-[#111B4D]",
+                    ? "border border-[#C4D5EB] bg-[#EAF2FC] text-[#17395E]"
+                    : "bg-white text-[#475569] hover:bg-[#F2F6FB] hover:text-[#17395E]",
                 )}
               >
                 {link.label}
@@ -216,7 +217,7 @@ export function PublicLayout({
           <button
             className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#CAD7F2] bg-white text-[#111B4D] transition hover:border-[#111B4D] hover:bg-white lg:hidden"
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Menu"
+            aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? (

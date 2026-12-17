@@ -410,7 +410,7 @@ export function AdminLayout({
           >
             <BrandLogo size="sm" priority />
             <span className="hidden rounded-lg border border-[#E3E8F2] bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[#111B4D] sm:inline-flex">
-              Admin
+              Administration
             </span>
           </Link>
         </div>
@@ -713,6 +713,7 @@ function SidebarContent({
                       href={item.href}
                       prefetch={false}
                       onClick={onNavigate}
+                      aria-current={active ? "page" : undefined}
                       className={cn(
                         "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors",
                         active

@@ -30,20 +30,20 @@ export function PasswordInput({ className, wrapperClassName, defaultVisible = fa
         type={visible ? "text" : "password"}
         autoCapitalize="none"
         autoCorrect="off"
-        className={cn(className, "pr-24")}
+        className={cn(className, "pr-28")}
         data-password-input
         spellCheck={false}
       />
       <button
         type="button"
+        disabled={props.disabled}
         onClick={() => setVisible((current) => !current)}
-        className="absolute right-1.5 top-1/2 inline-flex h-8 min-w-[4.6rem] -translate-y-1/2 items-center justify-center gap-1 rounded-md border border-[#DDE6F7] bg-white px-2 text-xs font-black text-[#111B4D] shadow-sm transition hover:border-[#9AAAD0] hover:bg-[#F8FAFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9AAAD0]"
+        className="absolute right-1.5 top-1/2 inline-flex h-9 min-w-20 -translate-y-1/2 items-center justify-center gap-1 rounded-md bg-[#EDF3FA] px-2 text-xs font-semibold text-[#17395E] transition hover:bg-[#DDEAF9] disabled:opacity-50 aria-pressed:bg-[#DBE8F7]"
         aria-controls={inputId}
         aria-label={controlLabel}
         aria-pressed={visible}
         data-password-visibility-toggle
         data-password-visibility-label={controlText.toLowerCase()}
-        title={controlLabel}
       >
         {visible ? <EyeOff aria-hidden="true" className="h-4 w-4" /> : <Eye aria-hidden="true" className="h-4 w-4" />}
         <span>{controlText}</span>

@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, BriefcaseBusiness, CalendarDays, Check, Clock3, Home, MessageCircle, Monitor, ShieldCheck } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, CalendarDays, Check, Clock3, MessageCircle, ShieldCheck } from "lucide-react";
 import { ManagedPublicShell } from "./public-shell";
 import { ManagedCountryFlag } from "./country-flag";
 import { MANAGED_CLASSES, MANAGED_MONTHLY_PRICES, MANAGED_PROFESSIONAL_SESSION_PRICE } from "@/lib/managed-courses-core";
@@ -11,39 +11,35 @@ export function ManagedLanding() {
   return (
     <ManagedPublicShell>
       <section className={styles.hero}>
-        <div>
-          <p className={styles.eyebrow}>Le savoir, à votre rythme</p>
-          <h1>Un professeur.<br /><span>Un vrai suivi.</span></h1>
-          <p className={styles.intro}>Dites-nous l'essentiel. Nous organisons les cours, à domicile ou en ligne.</p>
+        <div className={styles.heroCopy}>
+          <h1>Cours particuliers et <span>formations professionnelles.</span></h1>
+          <p className={styles.intro}>Notre équipe trouve le professeur qui vous convient et organise vos cours à domicile ou en ligne.</p>
           <div className={styles.heroActions}>
             <a className={styles.primaryButton} href="/demande-cours">Demander un cours<ArrowRight size={17} aria-hidden="true" /></a>
-            <a className={styles.textLink} href="/tarifs">Voir les tarifs<ArrowRight size={14} aria-hidden="true" /></a>
+            <a className={styles.secondaryButton} href="/tarifs">Voir les tarifs</a>
           </div>
-          <p className={styles.quietNote}><Check size={14} aria-hidden="true" />Sans compte. Aucun paiement en ligne.</p>
+          <p className={styles.quietNote}><Check size={15} aria-hidden="true" />Demande sans compte ni paiement en ligne</p>
         </div>
-        <div className={styles.journeyCard}>
-          <div className={styles.journeyCardHeader}>
-            <span className={styles.emblem}><BookOpen size={25} strokeWidth={1.4} aria-hidden="true" /></span>
-            <div><p>Tout commence ici</p><h2>Quel parcours ?</h2></div>
-          </div>
-          <div className={styles.journeys}>
-            <a className={styles.journey} href="/demande-cours?systeme=ivoirien">
-              <span className={styles.flag}><ManagedCountryFlag journey="ivoirien" /></span>
-              <span><strong>Système ivoirien</strong><small>De la 6e à la Terminale</small></span>
-              <ArrowRight size={17} aria-hidden="true" />
-            </a>
-            <a className={styles.journey} href="/demande-cours?systeme=francais">
-              <span className={styles.flag}><ManagedCountryFlag journey="francais" /></span>
-              <span><strong>Système français</strong><small>De la 6e à la Terminale</small></span>
-              <ArrowRight size={17} aria-hidden="true" />
-            </a>
-            <a className={styles.journey} href={professionalPath}>
-              <span className={styles.flag}><BriefcaseBusiness size={20} aria-hidden="true" /></span>
-              <span><strong>Professionnel</strong><small>{professionalPrice} / séance de 2 h</small></span>
-              <ArrowRight size={17} aria-hidden="true" />
-            </a>
-          </div>
-          <div className={styles.cardFoot}><Home size={14} aria-hidden="true" />À domicile<span aria-hidden="true">·</span><Monitor size={14} aria-hidden="true" />En ligne</div>
+        <div className={styles.heroPhoto} aria-hidden="true" />
+      </section>
+      <section className={styles.journeySection} aria-labelledby="home-journeys">
+        <h2 id="home-journeys">Choisissez votre parcours</h2>
+        <div className={styles.journeys}>
+          <a className={styles.journey} href="/demande-cours?systeme=ivoirien">
+            <span className={styles.flag}><ManagedCountryFlag journey="ivoirien" /></span>
+            <span><strong>Système ivoirien</strong><small>De la 6e à la Terminale</small></span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </a>
+          <a className={styles.journey} href="/demande-cours?systeme=francais">
+            <span className={styles.flag}><ManagedCountryFlag journey="francais" /></span>
+            <span><strong>Système français</strong><small>De la 6e à la Terminale</small></span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </a>
+          <a className={`${styles.journey} ${styles.professionalJourney}`} href={professionalPath}>
+            <span className={styles.flag}><BriefcaseBusiness size={20} aria-hidden="true" /></span>
+            <span><strong>Professionnel</strong><small>{professionalPrice} / séance de 2 h</small></span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </a>
         </div>
       </section>
       <section className={styles.serviceStrip} aria-label="Votre accompagnement">
@@ -66,8 +62,7 @@ export function ManagedTariffs() {
   return (
     <ManagedPublicShell>
       <header className={styles.pageHeader}>
-        <p className={styles.eyebrow}>Sans surprise</p>
-        <h1>Des tarifs clairs.</h1>
+        <h1>Tarifs des cours et formations</h1>
         <p>4 séances de 2 h. Le montant s'adapte au nombre de séances choisi.</p>
       </header>
       <div className={styles.tariffGrid}>
