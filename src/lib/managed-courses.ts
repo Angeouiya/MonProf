@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { isManagedSubject } from "@/lib/managed-subjects";
 import { managedTeacherQualificationWhere } from "@/lib/managed-workspace";
+import { validateManagedRequest } from "@/lib/managed-request-validation";
 import { enqueueNotificationEvent } from "@/lib/notification-events";
 import { publishWebPushFlushEvent } from "@/lib/web-push-queue";
 import { getPlatformRuntimeSettings } from "@/lib/platform-settings";
@@ -16,8 +17,6 @@ import {
   MANAGED_TERMS_VERSION,
   managedPayableCredit,
   managedParentTermsForVersion,
-  managedPrice,
-  managedRequestSchema,
   managedSlots,
   managedSplit,
 } from "@/lib/managed-courses-core";
@@ -82,31 +81,7 @@ export async function createManagedDossier(
   actorId?: string,
   clientId?: string,
 ) {
-  const input = managedRequestSchema.parse(raw);
-  if (!actorId && !input.accepted)
-    throw new ManagedCourseError(
-      "Acceptez les conditions et le récapitulatif.",
-      400,
-    );
-  if (input.courseFormat === "HOME" && !input.commune)
-    throw new ManagedCourseError("La commune du cours est requise.", 400);
-  const phone = input.phone.replace(/\s/g, "").replace(/^\+225/, "");
-  if (!/^(01|05|07)\d{8}$/.test(phone))
-    throw new ManagedCourseError("Numéro mobile ivoirien invalide.", 400);
-  let slots: ReturnType<typeof managedSlots>;
-  try {
-    slots = managedSlots(input);
-  } catch (error) {
-    throw new ManagedCourseError(
-      error instanceof Error ? error.message : "Dates invalides.",
-      400,
-    );
-  }
-  const price = managedPrice(input.journey, input.className, slots.length);
-  if (input.quotedTotal !== price.total)
-    throw new ManagedCourseError(
-      "Le tarif a changé. Actualisez le récapitulatif avant d'accepter.",
-    );
+  const { input, phone, slots, price } = validateManagedRequest(raw, Boolean(actorId));
   const subject = await db.subject.findUnique({
     where: { id: input.subjectId },
   });

@@ -5,6 +5,7 @@ import {
   linkManagedParentAccount,
 } from "@/lib/managed-parent-confirmation";
 import { ManagedCourseError } from "@/lib/managed-course-error";
+import { readD1ManagedContract } from "@/lib/managed-d1-intake";
 import {
   managedContract,
   requestManagedParentAction,
@@ -15,6 +16,7 @@ import {
   managedGuard,
   managedResponse,
 } from "@/lib/managed-courses-http";
+const contractToken = z.string().regex(/^(?:d1_)?[A-Za-z0-9_-]{43}$/);
 export async function POST(request: Request) {
   try {
     managedGuard(request);
@@ -22,34 +24,40 @@ export async function POST(request: Request) {
       .union([
         z
           .object({
-            token: z.string().length(43),
+            token: contractToken,
             action: z.literal("CONFIRM_SESSION"),
             sessionId: z.string().min(1).max(100),
           })
           .strict(),
         z
           .object({
-            token: z.string().length(43),
+            token: contractToken,
             action: z.literal("LINK_ACCOUNT"),
           })
           .strict(),
         z
           .object({
-            token: z.string().length(43),
+            token: contractToken,
             revision: z.number().int().positive(),
             accepted: z.literal(true),
           })
           .strict(),
-        z.object({ token: z.string().length(43) }).strict(),
+        z.object({ token: contractToken }).strict(),
         z
           .object({
-            token: z.string().length(43),
+            token: contractToken,
             action: z.enum(["CANCELLATION", "DISPUTE"]),
             reason: z.string().trim().min(10).max(500),
           })
           .strict(),
       ])
       .parse(await managedBody(request));
+    if (body.token.startsWith("d1_") && body.token.length === 46) {
+      if ("action" in body && (body.action === "CONFIRM_SESSION" || body.action === "LINK_ACCOUNT")) {
+        throw new ManagedCourseError("Ce dossier est suivi par l’équipe Compétence via votre lien privé.", 409);
+      }
+      return managedResponse(await readD1ManagedContract(body.token, "action" in body ? body : undefined));
+    }
     if ("action" in body && body.action === "CONFIRM_SESSION")
       return managedResponse(
         await confirmManagedParentSession(

@@ -26,6 +26,8 @@ type Contract = {
   cancelledAmount: number;
   receivedAmount: number;
   onHold: boolean;
+  intakeOnly?: boolean;
+  followupStatus?: "CANCELLATION" | "DISPUTE" | null;
   cadence: string;
   sessions: {
     id: string;
@@ -176,7 +178,9 @@ export function ManagedContract() {
               {money(contract.cancelledAmount)}
             </p>
           )}
-          <p className="text-sm">
+          {contract.intakeOnly ? <p className="text-sm">
+            Demande enregistrée. L’équipe Compétence vous contactera pour confirmer les séances.
+          </p> : <p className="text-sm">
             Règlements nets enregistrés : {money(contract.receivedAmount)} ·
             Reste à régler :{" "}
             {money(
@@ -187,11 +191,14 @@ export function ManagedContract() {
                   contract.receivedAmount,
               ),
             )}
-          </p>
+          </p>}
           {contract.onHold && (
             <p className="rounded-xl border border-amber-400 p-4 text-sm text-amber-950">
               Réclamation en cours · Compétence examine votre dossier.
             </p>
+          )}
+          {contract.followupStatus === "CANCELLATION" && (
+            <p className="rounded-xl border p-4 text-sm">Demande d’annulation transmise à Compétence.</p>
           )}
           <ul className="space-y-2">
             {contract.sessions.map((session) => (
@@ -277,7 +284,7 @@ export function ManagedContract() {
           >
             Imprimer / enregistrer en PDF
           </button>
-          <details className="rounded-xl border p-4 print:hidden">
+          {!contract.intakeOnly && <details className="rounded-xl border p-4 print:hidden">
             <summary className="cursor-pointer font-semibold">
               Retrouver ce dossier dans mon espace client
             </summary>
@@ -308,7 +315,7 @@ export function ManagedContract() {
                 Mes cours
               </a>
             </div>
-          </details>
+          </details>}
           <details className="rounded-xl border p-4 print:hidden">
             <summary className="cursor-pointer font-semibold">
               Une annulation ou une réclamation ?

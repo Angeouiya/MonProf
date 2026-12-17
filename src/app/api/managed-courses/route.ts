@@ -1,5 +1,6 @@
 import { createManagedDossier } from "@/lib/managed-courses";
 import { getSessionUser } from "@/lib/session";
+import { createD1ManagedRequest, managedD1IntakeEnabled } from "@/lib/managed-d1-intake";
 import {
   managedBody,
   managedError,
@@ -9,9 +10,11 @@ import {
 export async function POST(request: Request) {
   try {
     managedGuard(request, true);
+    const body = await managedBody(request);
+    if (managedD1IntakeEnabled()) return managedResponse(await createD1ManagedRequest(body));
     const client = await getSessionUser();
     const result = await createManagedDossier(
-      await managedBody(request),
+      body,
       undefined,
       client?.role === "CLIENT" && !client.passwordMustChange
         ? client.id

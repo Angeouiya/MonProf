@@ -2,17 +2,25 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/notification-delivery";
 import { z } from "zod";
+import { managedD1IntakeEnabled, recordD1Contact } from "@/lib/managed-d1-intake";
+import { managedBody, managedError, managedGuard } from "@/lib/managed-courses-http";
 
 const schema = z.object({
-  name: z.string().min(2, "Le nom doit comporter au moins 2 caractères"),
-  email: z.string().email("Email invalide"),
-  phone: z.string().optional().or(z.literal("")),
-  subject: z.string().min(2, "Le sujet est requis"),
-  message: z.string().min(10, "Le message doit comporter au moins 10 caractères"),
+  name: z.string().trim().min(2, "Le nom doit comporter au moins 2 caractères").max(100),
+  email: z.string().trim().email("Email invalide").max(254),
+  phone: z.string().trim().max(40).optional(),
+  subject: z.string().trim().min(2, "Le sujet est requis").max(200),
+  message: z.string().trim().min(10, "Le message doit comporter au moins 10 caractères").max(5_000),
 });
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => null);
+  let body: unknown;
+  try {
+    managedGuard(req);
+    body = await managedBody(req);
+  } catch (error) {
+    return managedError(error);
+  }
   if (!body) {
     return NextResponse.json({ error: "Requête invalide" }, { status: 400 });
   }
@@ -26,6 +34,15 @@ export async function POST(req: NextRequest) {
   }
 
   const { name, email, phone, subject, message } = parsed.data;
+
+  if (managedD1IntakeEnabled()) {
+    try {
+      await recordD1Contact({ name, email: email.toLowerCase(), phone: phone || null, subject, message });
+      return NextResponse.json({ ok: true });
+    } catch (error) {
+      return managedError(error);
+    }
+  }
 
   try {
     const contactMessage = await db.contactMessage.create({

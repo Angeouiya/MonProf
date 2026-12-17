@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
 import { managedSubjectWhere } from "@/lib/managed-subjects";
 import { readPublicSubjectCatalog } from "@/lib/public-subject-cache";
+import { managedD1IntakeEnabled, managedD1Subjects } from "@/lib/managed-d1-intake";
 
 const load = () =>
   db.subject.findMany({
@@ -17,6 +18,7 @@ const cachedNodeLoad = unstable_cache(load, ["managed-public-subjects-v2"], {
 });
 
 export async function getManagedPublicSubjects() {
+  if (managedD1IntakeEnabled()) return managedD1Subjects();
   let waitUntil: ((task: Promise<unknown>) => void) | undefined;
   let scope = "production";
   try {

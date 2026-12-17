@@ -77,8 +77,16 @@
         "APP_DEPLOYMENT_ENV": "production",
         "CLOUDFLARE_ENV": "production",
         "MANAGED_LESSONS_ENABLED": "true",
+        "MANAGED_INTAKE_MODE": "d1",
         "DATABASE_SCHEMA": "competence"
       },
+      "d1_databases": [
+        {
+          "binding": "MANAGED_INTAKE_D1",
+          "database_name": "competence-demandes",
+          "database_id": "0567e794-81ae-4241-a169-96e318e84832"
+        }
+      ],
       "hyperdrive": [
         { "binding": "HYPERDRIVE", "id": "fb4ce95de9d74066823f4ad2ced1276e" }
       ],

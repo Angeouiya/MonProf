@@ -1,9 +1,16 @@
 import { NextResponse } from "next/server";
 import { getCachedLevelsWithTeacherCounts } from "@/lib/catalog-cache";
 import { getLevelCategory, groupByCatalogCategory } from "@/lib/catalog-taxonomy";
+import { MANAGED_CLASSES, MANAGED_PROFESSIONAL_CLASS } from "@/lib/managed-courses-core";
+import { managedD1IntakeEnabled } from "@/lib/managed-d1-intake";
 
 export async function GET() {
-  const levels = await getCachedLevelsWithTeacherCounts();
+  const intakeMode = managedD1IntakeEnabled();
+  const levels = intakeMode
+    ? [...MANAGED_CLASSES, MANAGED_PROFESSIONAL_CLASS].map((name, order) => ({
+        id: `catalogue-niveau-${order}`, slug: `catalogue-niveau-${order}`, name, order, _count: { teachers: 0 },
+      }))
+    : await getCachedLevelsWithTeacherCounts();
   const items = levels.map((l) => ({
     id: l.id,
     name: l.name,
@@ -13,6 +20,7 @@ export async function GET() {
     teachersCount: l._count.teachers,
   }));
   return NextResponse.json({
+    ...(intakeMode && { teacherCountsAvailable: false }),
     items,
     groups: groupByCatalogCategory(items, (item) => item.category).map((group) => ({
       category: group.category,

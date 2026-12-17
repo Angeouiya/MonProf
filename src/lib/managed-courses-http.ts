@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { managedCoursesEnabled } from "@/lib/managed-courses-core";
-import { ManagedCourseError } from "@/lib/managed-courses";
+import { ManagedCourseError } from "@/lib/managed-course-error";
 import { isManagedRequestOriginAllowed } from "@/lib/managed-courses-origin";
 
 export function managedGuard(request: Request, requireEnabled = false) {
