@@ -89,7 +89,10 @@ console.log("D1 OK — tarif, enregistrement concurrent, récapitulatif privé, 
 
 const { db, runWithDatabaseRequestContext } = await jiti.import("../src/lib/db.ts");
 const originalPlatform = process.env.APP_DEPLOYMENT_PLATFORM;
+const originalCloudflareEnv = process.env.CLOUDFLARE_ENV;
 const originalDatabase = process.env.DATABASE_URL;
+const cloudflareContext = Symbol.for("__cloudflare-context__");
+const originalContext = globalThis[cloudflareContext];
 process.env.APP_DEPLOYMENT_PLATFORM = "cloudflare";
 delete process.env.DATABASE_URL;
 try {
@@ -97,10 +100,20 @@ try {
     runWithDatabaseRequestContext(() => "aucun accès PostgreSQL"));
   assert.equal(result, "aucun accès PostgreSQL");
   assert.throws(() => runWithDatabaseRequestContext(() => db.subject), /DATABASE_URL est obligatoire/);
+  delete process.env.APP_DEPLOYMENT_PLATFORM;
+  delete process.env.CLOUDFLARE_ENV;
+  globalThis[cloudflareContext] = { env: { DATABASE_URL: "invalid-url" } };
+  assert.throws(() => runWithDatabaseRequestContext(() => db.subject), { code: "ERR_INVALID_URL" });
+  globalThis[cloudflareContext] = { env: { DATABASE_URL: "postgresql://qa:qa@127.0.0.1:9/qa" } };
+  assert.ok(runWithDatabaseRequestContext(() => db.subject));
 } finally {
   if (originalPlatform === undefined) delete process.env.APP_DEPLOYMENT_PLATFORM;
   else process.env.APP_DEPLOYMENT_PLATFORM = originalPlatform;
   if (originalDatabase === undefined) delete process.env.DATABASE_URL;
   else process.env.DATABASE_URL = originalDatabase;
+  if (originalCloudflareEnv === undefined) delete process.env.CLOUDFLARE_ENV;
+  else process.env.CLOUDFLARE_ENV = originalCloudflareEnv;
+  if (originalContext === undefined) delete globalThis[cloudflareContext];
+  else globalThis[cloudflareContext] = originalContext;
 }
-console.log("Contexte Worker OK — les routes D1 démarrent sans configuration PostgreSQL.");
+console.log("Contexte Worker OK — D1 autonome et PostgreSQL sélectionné depuis la liaison Worker.");

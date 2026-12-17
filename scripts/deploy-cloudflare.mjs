@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -12,6 +12,9 @@ if (environment === "staging") await import("./verify-cloudflare-staging-isolati
 for (const file of [".next/BUILD_ID", ".open-next/worker.js", ".open-next/server-functions/default/handler.mjs", ".open-next/assets"]) {
   assert.ok(existsSync(file), `Build the Cloudflare artifact first: missing ${file}`);
 }
+const server = readFileSync(".open-next/server-functions/default/handler.mjs", "utf8");
+assert.ok(/\bimport\(["'][^"']+\/query_compiler_bg\.wasm["']\)/.test(server),
+  "The Cloudflare artifact must import Prisma's WASM query compiler");
 const { default: config } = await import(pathToFileURL(path.resolve(".open-next/server-functions/default/open-next.config.mjs")).href);
 // Direct Wrangler upload is equivalent only when no remote incremental/tag
 // cache must be populated and no deployment mapping must be generated. Refuse

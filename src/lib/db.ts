@@ -21,11 +21,12 @@ function scheduleWebPushFlush() {
 
 function createPrismaClient() {
   const log = process.env.NODE_ENV === 'production' ? ['error'] as const : ['error', 'warn'] as const
-  const cloudflareRuntime = process.env.APP_DEPLOYMENT_PLATFORM === 'cloudflare'
+  const bindings = getCloudflareDatabaseBindings()
+  const cloudflareRuntime = Boolean(bindings)
+    || process.env.APP_DEPLOYMENT_PLATFORM === 'cloudflare'
     || Boolean(process.env.CLOUDFLARE_ENV)
-  const connectionString = process.env.DATABASE_URL?.trim()
   const cloudflareDatabase = cloudflareRuntime
-    ? normalizeCloudflareDatabaseUrl(connectionString)
+    ? normalizeCloudflareDatabaseUrl(bindings)
     : null
 
   const client = cloudflareRuntime
@@ -75,12 +76,20 @@ function requireDatabaseUrl(value?: string) {
   throw new Error('DATABASE_URL est obligatoire pour le runtime Cloudflare.')
 }
 
-function normalizeCloudflareDatabaseUrl(value?: string) {
-  const fallbackDatabaseUrl = new URL(requireDatabaseUrl(value))
-  const hyperdriveConnectionString = getHyperdriveConnectionString()
-  const databaseUrl = new URL(hyperdriveConnectionString || fallbackDatabaseUrl.toString())
-  const schema = process.env.DATABASE_SCHEMA?.trim()
-    || fallbackDatabaseUrl.searchParams.get('schema')?.trim()
+type CloudflareDatabaseBindings = {
+  DATABASE_URL?: string
+  DATABASE_SCHEMA?: string
+  HYPERDRIVE?: { connectionString?: string }
+}
+
+function normalizeCloudflareDatabaseUrl(bindings?: CloudflareDatabaseBindings) {
+  const configuredUrl = bindings?.DATABASE_URL?.trim() || process.env.DATABASE_URL?.trim()
+  const hyperdriveUrl = bindings?.HYPERDRIVE?.connectionString?.trim()
+  const databaseUrl = new URL(requireDatabaseUrl(hyperdriveUrl || configuredUrl))
+  const schema = bindings?.DATABASE_SCHEMA?.trim()
+    || process.env.DATABASE_SCHEMA?.trim()
+    || databaseUrl.searchParams.get('schema')?.trim()
+    || (hyperdriveUrl && configuredUrl ? new URL(configuredUrl).searchParams.get('schema')?.trim() : undefined)
     || undefined
 
   // Ces options sont comprises par le moteur Prisma natif mais pas utiles au
@@ -99,18 +108,13 @@ function normalizeCloudflareDatabaseUrl(value?: string) {
   }
 }
 
-function getHyperdriveConnectionString() {
+function getCloudflareDatabaseBindings() {
   try {
-    const context = getCloudflareContext()
-    const binding = (context.env as unknown as {
-      HYPERDRIVE?: { connectionString?: string }
-    }).HYPERDRIVE
-    return binding?.connectionString?.trim() || null
+    return getCloudflareContext().env as CloudflareDatabaseBindings
   } catch {
     // Le build et les scripts locaux n'ont pas de contexte Workers. Ils
-    // continuent d'utiliser DATABASE_URL, tandis que le Worker utilise
-    // obligatoirement Hyperdrive dès que le binding est présent.
-    return null
+    // continuent d'utiliser les variables du processus.
+    return undefined
   }
 }
 
