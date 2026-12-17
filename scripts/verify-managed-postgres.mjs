@@ -923,6 +923,7 @@ try {
     const env = {
       ...process.env,
       NEXT_DIST_DIR: ".next-managed-qa",
+      ADMIN_ENTRY_SHA256: authFixtures.entryHash,
       NEXTAUTH_URL: origin,
       NEXTAUTH_SECRET: randomBytes(32).toString("hex"),
       NEXT_PUBLIC_APP_URL: origin,
@@ -1084,6 +1085,7 @@ try {
             teacherId: teacher.id,
             dossierId: first.id,
             adminEmail: "qa-admin@example.invalid",
+            adminEntry: origin + "/acces-prive#" + authFixtures.entry,
             teacherPhone: "0700000001",
             password: "QaManaged2026!LocalOnly",
             subjectId: subject.id,

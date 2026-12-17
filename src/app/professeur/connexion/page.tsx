@@ -19,8 +19,7 @@ function ProfesseurConnexionContent() {
   const from = searchParams.get("from") || "/professeur";
   const denied = searchParams.get("error") === "access";
   const passwordChanged = searchParams.get("passwordChanged") === "1";
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
+  const [loginId, setLoginId] = useState("");
   const [loading, setLoading] = useState(false);
   const [assistanceOpen, setAssistanceOpen] = useState(false);
   const [assistancePhone, setAssistancePhone] = useState("");
@@ -40,13 +39,16 @@ function ProfesseurConnexionContent() {
     return () => { active = false; };
   }, [from]);
 
-  async function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading) return;
+    const fields = new FormData(event.currentTarget);
+    const phone = String(fields.get("username") ?? "").trim();
+    const password = String(fields.get("password") ?? "");
     setError(null);
 
     if (!phone.trim() || !password) {
-      setError("Saisissez votre numéro de téléphone et votre mot de passe d'accès.");
+      setError("Saisissez votre téléphone ou votre email et votre mot de passe.");
       return;
     }
 
@@ -76,7 +78,7 @@ function ProfesseurConnexionContent() {
   function openPasswordAssistance() {
     setAssistanceOpen(true);
     setAssistanceError(null);
-    if (!assistancePhone.trim() && phone.trim()) setAssistancePhone(phone);
+    if (!assistancePhone.trim() && loginId.trim()) setAssistancePhone(loginId);
   }
 
   async function handlePasswordAssistance(event: React.FormEvent) {
@@ -86,7 +88,7 @@ function ProfesseurConnexionContent() {
     setAssistanceMessage(null);
 
     if (!assistancePhone.trim()) {
-      setAssistanceError("Saisissez le numéro utilisé pour votre connexion professeur.");
+      setAssistanceError("Saisissez le téléphone ou l’email de votre compte professeur.");
       return;
     }
 
@@ -127,7 +129,7 @@ function ProfesseurConnexionContent() {
                 Connexion professeur
               </h1>
               <p className="mt-2 text-sm font-medium leading-6 text-[#64748B]">
-                Saisissez votre numéro de téléphone et votre mot de passe d’accès.
+                Utilisez votre numéro de connexion, votre numéro de contact ou votre email personnel.
               </p>
             </div>
 
@@ -153,18 +155,20 @@ function ProfesseurConnexionContent() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="teacher-phone">Téléphone</Label>
+                  <Label htmlFor="teacher-phone">Téléphone ou email</Label>
                   <div className="relative">
                     <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
                     <Input
                       id="teacher-phone"
                       name="username"
-                      type="tel"
-                      autoComplete="tel"
+                      type="text"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      autoComplete="username"
                       required
-                      value={phone}
-                      onChange={(event) => setPhone(event.target.value)}
-                      placeholder="+225 07 00 00 00 00"
+                      value={loginId}
+                      onChange={(event) => setLoginId(event.target.value)}
+                      placeholder="07 00 00 00 00 ou votre email"
                       className="h-12 rounded-lg border-[#DDE6F7] bg-white pl-10 text-sm focus-visible:ring-[#9AAAD0]"
                     />
                   </div>
@@ -179,8 +183,6 @@ function ProfesseurConnexionContent() {
                       name="password"
                       autoComplete="current-password"
                       required
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
                       placeholder="••••••••"
                       className="h-12 rounded-lg border-[#DDE6F7] bg-white pl-10 pr-14 text-sm focus-visible:ring-[#9AAAD0]"
                     />
@@ -208,7 +210,7 @@ function ProfesseurConnexionContent() {
                         Récupération de l'accès professeur
                       </h2>
                       <p className="mt-1 text-xs font-medium leading-5 text-[#64748B]">
-                        Saisissez votre numéro de connexion. Si un accès correspond, une alerte urgente sera transmise au service client, qui vérifiera votre identité avant de créer un mot de passe temporaire.
+                        Indiquez votre téléphone ou votre email. Le service client vérifiera votre identité avant de vous remettre un nouveau mot de passe temporaire.
                       </p>
                     </div>
                     <button
@@ -228,17 +230,17 @@ function ProfesseurConnexionContent() {
                   ) : (
                     <form onSubmit={handlePasswordAssistance} className="mt-4 space-y-3">
                       <div className="space-y-1.5">
-                        <Label htmlFor="teacher-assistance-phone">Numéro de connexion professeur</Label>
+                        <Label htmlFor="teacher-assistance-phone">Téléphone ou email du professeur</Label>
                         <div className="relative">
                           <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
                           <Input
                             id="teacher-assistance-phone"
-                            type="tel"
-                            autoComplete="tel"
+                            type="text"
+                            autoComplete="username"
                             required
                             value={assistancePhone}
                             onChange={(event) => setAssistancePhone(event.target.value)}
-                            placeholder="+225 07 00 00 00 00"
+                            placeholder="Téléphone ou email"
                             className="h-11 rounded-lg border-[#DDE6F7] bg-white pl-10 text-sm focus-visible:ring-[#9AAAD0]"
                           />
                         </div>
@@ -267,7 +269,7 @@ function ProfesseurConnexionContent() {
                 <summary className="cursor-pointer font-semibold">Accès et mot de passe temporaire</summary>
                 <p className="font-semibold uppercase tracking-wide text-[#111B4D]">Important</p>
                 <p className="mt-1">
-                  Ce portail ne permet pas de créer un compte professeur. Aucun code SMS n'est envoyé : le numéro sert uniquement d'identifiant et l'accès est activé ou désactivé par le service client.
+                  Si plusieurs professeurs partagent un email ou un numéro de contact, utilisez votre numéro de connexion personnel. Le service client active votre accès.
                 </p>
                 <p className="mt-2">
                   En cas d'oubli, le service client vous remet un mot de passe temporaire valable {TEMPORARY_PASSWORD_TTL_HOURS} heures et pour une seule première connexion. Vous devrez alors le remplacer immédiatement.

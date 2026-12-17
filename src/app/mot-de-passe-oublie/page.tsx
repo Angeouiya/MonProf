@@ -12,7 +12,7 @@ export default function ForgotPasswordPage() {
           <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">Sécurité du compte</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-normal text-[#111827]">Mot de passe oublié</h1>
           <p className="mt-2 text-sm font-medium leading-6 text-[#64748B]">
-            Avec l'email du compte client, vous recevrez automatiquement un lien personnel. Si aucun email n'est enregistré ou accessible, utilisez le téléphone pour demander l'assistance du service client.
+            Retrouvez votre compte client avec votre email ou votre numéro de téléphone.
           </p>
           <ForgotPasswordForm />
         </section>

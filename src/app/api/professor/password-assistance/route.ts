@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { normalizeAccountPhone } from "@/lib/account-phone";
+import { teacherIdentifier } from "@/lib/teacher-login";
 import { requestTeacherPasswordAssistance } from "@/lib/teacher-password-assistance";
 
 const NO_STORE_HEADERS = {
@@ -8,16 +8,16 @@ const NO_STORE_HEADERS = {
 
 const GENERIC_RESPONSE = {
   ok: true,
-  message: "Si un accès professeur correspond à ce numéro, le service client recevra la demande et vous contactera après vérification.",
+  message: "Si un accès professeur correspond, le service client vous contactera après vérification. Si votre email est partagé, utilisez votre numéro de connexion.",
 };
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
-  const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 80) : "";
+  const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
 
-  if (!normalizeAccountPhone(phone)) {
+  if (!teacherIdentifier(phone)) {
     return NextResponse.json(
-      { error: "Numéro de téléphone invalide." },
+      { error: "Numéro de téléphone ou email invalide." },
       { status: 400, headers: NO_STORE_HEADERS },
     );
   }

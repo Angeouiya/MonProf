@@ -59,18 +59,13 @@ const publicRootPaths = new Set([
   "/contact",
 ]);
 
-type PublicSessionRole = "CLIENT" | "ADMIN" | "TEACHER";
+type PublicSessionRole = "CLIENT" | "TEACHER";
 
 const sessionDestinations: Record<
   PublicSessionRole,
   { href: string; label: string; navLabel: string }
 > = {
   CLIENT: { href: "/client", label: "Mon espace", navLabel: "Espace" },
-  ADMIN: {
-    href: "/admin",
-    label: "Service client",
-    navLabel: "Service client",
-  },
   TEACHER: { href: "/professeur", label: "Mon espace", navLabel: "Espace" },
 };
 
@@ -546,7 +541,7 @@ async function readPublicSessionRole(
     user?: { role?: string } | null;
   };
   const role = payload.user?.role;
-  return role === "CLIENT" || role === "ADMIN" || role === "TEACHER"
+  return role === "CLIENT" || role === "TEACHER"
     ? role
     : null;
 }

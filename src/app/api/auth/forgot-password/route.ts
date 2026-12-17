@@ -4,7 +4,7 @@ import {
   requestPasswordResetAssistanceByPhone,
   requestPasswordResetEmail,
 } from "@/lib/password-email-outbox";
-import { normalizeAccountPhone } from "@/lib/account-phone";
+import { normalizeLoginPhone } from "@/lib/account-phone";
 import { getPublicAppOrigin } from "@/lib/public-url";
 import { publishPasswordEmailJob } from "@/lib/password-email-queue";
 
@@ -16,23 +16,26 @@ const GENERIC_RESPONSE = {
 };
 const GENERIC_PHONE_RESPONSE = {
   ok: true,
-  message: "Si un compte client sans email correspond à ce numéro, le service client recevra la demande d'assistance.",
+  message: "Si ce numéro correspond à un compte, vérifiez votre email. Sans email enregistré, le service client recevra votre demande.",
 };
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
-  const email = typeof body.email === "string" ? body.email.toLowerCase().trim() : "";
-  const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+  let email = typeof body?.email === "string" ? body.email.toLowerCase().trim() : "";
+  const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
+  const result = !email && phone ? GENERIC_PHONE_RESPONSE : GENERIC_RESPONSE;
 
   if (!email && phone) {
-    if (!normalizeAccountPhone(phone)) {
+    const normalized = normalizeLoginPhone(phone);
+    if (!normalized) {
       return NextResponse.json({ error: "Numéro de téléphone invalide." }, { status: 400 });
     }
-    await requestPasswordResetAssistanceByPhone({
-      phone,
+    const assistance = await requestPasswordResetAssistanceByPhone({
+      phone: normalized,
       clientIdentifier: getClientIdentifier(req),
     });
-    return NextResponse.json(GENERIC_PHONE_RESPONSE);
+    if (!("resetEmail" in assistance) || !assistance.resetEmail) return NextResponse.json(result);
+    email = assistance.resetEmail;
   }
 
   if (!email || !email.includes("@")) {
@@ -51,7 +54,7 @@ export async function POST(req: NextRequest) {
   if (request.jobId) {
     const dispatch = await publishPasswordEmailJob(request.jobId);
     if (dispatch.queued) {
-      return NextResponse.json(GENERIC_RESPONSE);
+      return NextResponse.json(result);
     }
 
     // Secours hors Cloudflare ou si la file est momentanément indisponible.
@@ -67,7 +70,7 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  return NextResponse.json(GENERIC_RESPONSE);
+  return NextResponse.json(result);
 }
 
 function getClientIdentifier(req: NextRequest) {

@@ -1,13 +1,16 @@
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { cookies } from "next/headers";
+import { ENTRY_COOKIE, entryFromHeader, validEntry } from "@/lib/admin-entry";
+import { findTeacherLoginId } from "@/lib/teacher-login";
 import { db } from "@/lib/db";
 import { getNextAuthSecret } from "@/lib/auth-secret";
-import { canTeacherUsePortal, normalizeTeacherPhone } from "@/lib/teacher-portal";
+import { canTeacherUsePortal } from "@/lib/teacher-portal";
 import {
   isEmailAccountIdentifier,
   normalizeAccountEmail,
-  normalizeAccountPhone,
+  normalizeLoginPhone,
 } from "@/lib/account-phone";
 import {
   isActiveAdminAccount,
@@ -34,21 +37,26 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Mot de passe", type: "password" },
         accountRole: { label: "Espace", type: "text" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         return authenticationBoundary("credentials", async () => {
         const identifier = credentials?.identifier || credentials?.email || credentials?.phone || "";
         if (!identifier || !credentials?.password) return null;
         const emailLogin = isEmailAccountIdentifier(identifier);
         const email = emailLogin ? normalizeAccountEmail(identifier) : null;
-        const phoneNormalized = emailLogin ? null : normalizeAccountPhone(identifier);
+        const phoneNormalized = emailLogin ? null : normalizeLoginPhone(identifier);
         if (!email && !phoneNormalized) {
           await bcrypt.compare(credentials.password, DUMMY_PASSWORD_HASH);
           return null;
         }
 
-        const user = email
+        const adminLogin = credentials.accountRole === "ADMIN";
+        if (adminLogin && !validEntry(entryFromHeader(request.headers?.cookie))) return null;
+        const account = email
           ? await db.user.findUnique({ where: { email } })
           : await db.user.findUnique({ where: { phoneNormalized: phoneNormalized! } });
+        // Public sign-in must never verify or consume an administrator password,
+        // including when a caller omits the expected role.
+        const user = account?.role === (adminLogin ? "ADMIN" : "CLIENT") ? account : null;
         const accountAllowed = Boolean(
           user
           // Un compte administrateur ne peut jamais contourner l'identifiant email.
@@ -115,18 +123,9 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         return authenticationBoundary("teacher-phone", async () => {
-        const normalizedPhone = normalizeTeacherPhone(credentials?.phone);
         if (!credentials?.password) return null;
-        if (!normalizedPhone) {
-          await bcrypt.compare(credentials.password, DUMMY_PASSWORD_HASH);
-          return null;
-        }
-
-        const teacher = await db.teacher.findFirst({
-          where: {
-            portalPhone: normalizedPhone,
-          },
-        });
+        const teacherId = await findTeacherLoginId(db, credentials.phone);
+        const teacher = teacherId ? await db.teacher.findUnique({ where: { id: teacherId } }) : null;
         const portalAllowed = Boolean(teacher && canTeacherUsePortal(teacher));
         const ok = await bcrypt.compare(
           credentials.password,
@@ -134,7 +133,7 @@ export const authOptions: NextAuthOptions = {
             ? teacher.portalPasswordHash
             : DUMMY_PASSWORD_HASH,
         );
-        if (!teacher || !ok) return null;
+        if (!teacher || !teacher.portalPhone || !ok) return null;
         if (!portalAllowed) throw new Error(AUTH_FAILURE.disabled);
 
         const now = new Date();
@@ -172,7 +171,7 @@ export const authOptions: NextAuthOptions = {
         return {
           id: teacher.id,
           teacherId: teacher.id,
-          email: teacher.email ?? `${normalizedPhone.replace(/[^\d]/g, "")}@professeur.monprof.local`,
+          email: teacher.email ?? `${teacher.portalPhone.replace(/[^\d]/g, "")}@professeur.monprof.local`,
           name: teacher.professionalName || teacher.fullName,
           phone: teacher.phone,
           role: "TEACHER",
@@ -205,6 +204,9 @@ export const authOptions: NextAuthOptions = {
       }
 
       if (token.sessionInvalidated === true) return token;
+      if (token.role === "ADMIN" && !validEntry((await cookies()).get(ENTRY_COOKIE)?.value)) {
+        return { sessionInvalidated: true };
+      }
       if (!await isPersistedSessionCurrent(token)) {
         return { sessionInvalidated: true };
       }

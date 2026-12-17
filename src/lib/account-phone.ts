@@ -34,6 +34,13 @@ export function normalizeAccountEmail(value?: string | null) {
   return email || null;
 }
 
+// Some mobile address books drop the leading zero after +225. Keep stored
+// identifiers and registration rules unchanged, and only repair this format.
+export function normalizeLoginPhone(value?: string | null) {
+  const phone = normalizeAccountPhone(value);
+  return phone?.replace(/^\+225([157]\d{8})$/, "+2250$1") ?? null;
+}
+
 export function isEmailAccountIdentifier(value?: string | null) {
   return Boolean(normalizeAccountEmail(value)?.includes("@"));
 }

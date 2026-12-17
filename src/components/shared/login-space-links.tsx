@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { GraduationCap, ShieldCheck, UserRound } from "lucide-react";
+import { GraduationCap, UserRound } from "lucide-react";
 
 const spaces = [
   { role: "CLIENT", href: "/connexion", label: "Client", icon: UserRound },
   { role: "TEACHER", href: "/professeur/connexion", label: "Professeur", icon: GraduationCap },
-  { role: "ADMIN", href: "/admin/connexion", label: "Administration", icon: ShieldCheck },
 ] as const;
 
 export function LoginSpaceLinks({ active }: { active: (typeof spaces)[number]["role"] }) {

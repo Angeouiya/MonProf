@@ -19,13 +19,11 @@ const PASSWORD_FIELD_CLASS = "h-12 rounded-lg border-[#DDE6F7] bg-white pl-10 pr
 
 function ConnexionContent() {
   const searchParams = useSearchParams();
-  const from = getSafeInternalReturnPath(searchParams.get("from"));
-  const isAdminAuth = /^\/admin(?:\/|\?|$)/.test(from ?? "");
-  const expectedRole = isAdminAuth ? "ADMIN" : "CLIENT";
+  const requested = getSafeInternalReturnPath(searchParams.get("from"));
+  const from = requested && /^\/admin(?:\/|\?|#|$)/.test(requested) ? null : requested;
+  const expectedRole = "CLIENT";
   const passwordChanged = searchParams.get("passwordChanged") === "1";
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,15 +38,16 @@ function ConnexionContent() {
     return () => { active = false; };
   }, [from, expectedRole]);
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (loading) return;
+    const fields = new FormData(e.currentTarget);
+    const email = String(fields.get("username") ?? "").trim();
+    const password = String(fields.get("password") ?? "");
     setError(null);
 
     if (!email || !password) {
-      setError(isAdminAuth
-        ? "Veuillez saisir votre email administrateur et votre mot de passe."
-        : "Veuillez saisir votre email ou votre téléphone et votre mot de passe.");
+      setError("Veuillez saisir votre email ou votre téléphone et votre mot de passe.");
       return;
     }
 
@@ -75,11 +74,6 @@ function ConnexionContent() {
     }
   }
 
-  const formTitle = isAdminAuth ? "Connexion administrateur" : "Connexion client";
-  const formDescription = isAdminAuth
-    ? "Retrouvez les demandes, les professeurs et la comptabilité."
-    : "Retrouvez vos demandes, vos cours et vos paiements.";
-
   return (
     <PublicLayout>
       <section data-auth-page>
@@ -87,13 +81,13 @@ function ConnexionContent() {
           <div className="mx-auto w-full max-w-md">
             <div className="mb-5 text-center">
               <div data-auth-icon aria-hidden="true">
-                {isAdminAuth ? <ShieldCheck className="h-6 w-6" /> : <UserRound className="h-6 w-6" />}
+                <UserRound className="h-6 w-6" />
               </div>
               <h1 className="mt-4 text-2xl font-semibold tracking-normal text-[#111827] sm:text-3xl">
-                {formTitle}
+                Connexion client
               </h1>
               <p className="mt-2 text-sm font-medium leading-6 text-[#64748B]">
-                {formDescription}
+                Retrouvez vos demandes, vos cours et vos paiements.
               </p>
             </div>
             <LoginSpaceLinks active={expectedRole} />
@@ -119,18 +113,18 @@ function ConnexionContent() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="email">{isAdminAuth ? "Email administrateur" : "Email ou téléphone"}</Label>
+                  <Label htmlFor="email">Email ou téléphone</Label>
                   <div className="relative">
                     <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
                     <Input
                       id="email"
                       name="username"
-                      type={isAdminAuth ? "email" : "text"}
+                      type="text"
+                      autoCapitalize="none"
+                      spellCheck={false}
                       autoComplete="username"
                       required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder={isAdminAuth ? "admin@exemple.ci" : "vous@exemple.ci ou +225..."}
+                      placeholder="Email ou 07 00 00 00 00"
                       className={FIELD_CLASS}
                     />
                   </div>
@@ -139,11 +133,9 @@ function ConnexionContent() {
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-3">
                     <Label htmlFor="password">Mot de passe</Label>
-                    {!isAdminAuth && (
-                      <Link href="/mot-de-passe-oublie?compte=client" className="inline-flex min-h-11 items-center text-xs font-semibold text-[#111B4D] underline-offset-4 hover:underline">
-                        Mot de passe oublié ?
-                      </Link>
-                    )}
+                    <Link href="/mot-de-passe-oublie?compte=client" className="inline-flex min-h-11 items-center text-xs font-semibold text-[#111B4D] underline-offset-4 hover:underline">
+                      Mot de passe oublié ?
+                    </Link>
                   </div>
                   <div className="relative">
                     <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
@@ -152,8 +144,6 @@ function ConnexionContent() {
                       name="password"
                       autoComplete="current-password"
                       required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
                       className={PASSWORD_FIELD_CLASS}
                     />
@@ -181,17 +171,15 @@ function ConnexionContent() {
                 </Button>
               </form>
 
-              {!isAdminAuth && (
-                <p className="mt-5 flex flex-col items-center justify-center gap-2 text-center text-sm font-medium text-[#64748B] min-[420px]:flex-row">
-                  <span>Pas encore de compte ?</span>
-                  <Link
-                    href={from ? `/inscription?from=${encodeURIComponent(from)}` : "/inscription"}
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#DDE6F7] bg-white px-4 font-semibold text-[#111B4D] transition hover:bg-white"
-                  >
-                    Créer un compte
-                  </Link>
-                </p>
-              )}
+              <p className="mt-5 flex flex-col items-center justify-center gap-2 text-center text-sm font-medium text-[#64748B] min-[420px]:flex-row">
+                <span>Pas encore de compte ?</span>
+                <Link
+                  href={from ? `/inscription?from=${encodeURIComponent(from)}` : "/inscription"}
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#DDE6F7] bg-white px-4 font-semibold text-[#111B4D] transition hover:bg-white"
+                >
+                  Créer un compte
+                </Link>
+              </p>
             </div>
           </div>
         </div>

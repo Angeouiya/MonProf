@@ -3,14 +3,14 @@ import fs from "node:fs";
 
 const service = read("../src/lib/teacher-password-assistance.ts");
 assert.match(service, /TEACHER_PASSWORD_ASSISTANCE_REQUESTED/);
-assert.match(service, /const validPhone = normalizeAccountPhone\(input\.phone\)/);
-assert.match(service, /const portalPhone = normalizeTeacherPhone\(input\.phone\)/);
-assert.match(service, /passwordEmailIdentifier\(`teacher-phone:\$\{portalPhone\}`/);
+assert.match(service, /const identifier = teacherIdentifier\(input\.phone\)/);
+assert.match(service, /passwordEmailIdentifier\(`teacher-phone:\$\{identifier\}`/);
 assert.match(service, /passwordEmailIdentifier\(`ip:\$\{input\.clientIdentifier\}`/);
 assert.match(service, /accountType: "PROFESSOR_PHONE_ASSISTED"/);
 assert.match(service, /isPasswordResetIpAllowed\(recentIpRequests\)/);
 assert.match(service, /isPasswordResetRequestAllowed\(recentAccountRequests\)/);
-assert.match(service, /where: \{ portalPhone \}/);
+assert.match(service, /findTeacherLoginId\(tx, identifier\)/);
+assert.match(service, /portalAccessEnabled: true, portalPhone: \{ not: null \}/);
 assert.match(service, /if \(!teacher\)[\s\S]*accepted: true, notificationId: null/);
 assert.match(service, /type: TEACHER_PASSWORD_ASSISTANCE_NOTIFICATION_TYPE/);
 assert.match(service, /userId: null/);

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { createJiti } from "jiti";
@@ -6,6 +7,25 @@ import ts from "typescript";
 import { runInNewContext } from "node:vm";
 
 const jiti = createJiti(import.meta.url, { alias: { "@": path.resolve("src") } });
+const { ENTRY_COOKIE, ENTRY_SECONDS, entryFromHeader, issueEntry, validEntry, privatePath } = await jiti.import("../src/lib/admin-entry.ts");
+const key = randomBytes(32).toString("hex");
+const settings = { ADMIN_ENTRY_SHA256: createHash("sha256").update(key).digest("hex"), NEXTAUTH_SECRET: randomBytes(48).toString("hex") };
+const now = Date.now();
+const ticket = issueEntry(key, settings, now);
+assert.ok(ticket);
+assert.equal(issueEntry(key, {}), null);
+assert.equal(issueEntry(randomBytes(32).toString("hex"), settings), null);
+assert.equal(validEntry(entryFromHeader(`other=1; ${ENTRY_COOKIE}=${ticket}; a=2`), settings, now), true);
+assert.equal(validEntry(ticket, settings, now + ENTRY_SECONDS * 1000), false);
+assert.equal(validEntry(ticket, { ...settings, ADMIN_ENTRY_SHA256: "0".repeat(64) }), false);
+assert.equal(validEntry(ticket.slice(0, -1) + (ticket.endsWith("0") ? "1" : "0"), settings), false);
+assert.equal(validEntry(key, settings), false);
+for (const path of ["/admin", "/admin/connexion", "/api/admin/settings"]) assert.equal(privatePath(path), true);
+for (const path of ["/professeur", "/client", "/api/professor/admin-messages"]) assert.equal(privatePath(path), false);
+for (const file of ["src/components/managed/public-shell.tsx", "src/components/shared/login-space-links.tsx", "src/components/layouts/public-layout.tsx"]) {
+  assert.doesNotMatch(readFileSync(file, "utf8"), /["']\/admin|Administration|Administrateur/i);
+}
+console.log("PASS private entry expiration, rotation, invalid cookies and public menu isolation");
 const { normalizeTeacherPhone } = await jiti.import("../src/lib/teacher-portal.ts");
 const { normalizeAccountPhone } = await jiti.import("../src/lib/account-phone.ts");
 const { AUTH_FAILURE, authenticationBoundary, loginDestination, loginErrorMessage, loginResultError, readLoginSession } = await jiti.import("../src/lib/auth-feedback.ts");

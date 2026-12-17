@@ -32,7 +32,7 @@
 
 [data-login-spaces] {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .2rem;
   margin-bottom: .85rem;
   padding: .25rem;
@@ -51,7 +51,7 @@
   border: 1px solid transparent;
   border-radius: .65rem;
   color: #435b74;
-  font-size: .77rem;
+  font-size: .88rem;
   font-weight: 620;
 }
 
@@ -103,6 +103,6 @@
 }
 
 @media (max-width: 400px) {
-  [data-login-spaces] a { font-size: .71rem; }
-  [data-login-spaces] a svg { display: none; }
+  [data-login-spaces] a { font-size: .81rem; }
+
 }

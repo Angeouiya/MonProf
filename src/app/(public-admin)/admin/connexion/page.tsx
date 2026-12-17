@@ -6,7 +6,6 @@ import { signIn } from "next-auth/react";
 import { ArrowRight, Info, Lock, Mail, ShieldCheck } from "lucide-react";
 import { PrivateAccessShell } from "@/components/managed/private-access-shell";
 import { PasswordInput } from "@/components/shared/password-input";
-import { LoginSpaceLinks } from "@/components/shared/login-space-links";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,8 +17,6 @@ const PASSWORD_FIELD_CLASS = "h-12 rounded-lg border-[#DDE6F7] bg-white pl-10 pr
 function AdminConnexionContent() {
   const searchParams = useSearchParams();
   const passwordChanged = searchParams.get("passwordChanged") === "1";
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,9 +28,12 @@ function AdminConnexionContent() {
     return () => { active = false; };
   }, []);
 
-  async function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading) return;
+    const fields = new FormData(event.currentTarget);
+    const email = String(fields.get("username") ?? "").trim();
+    const password = String(fields.get("password") ?? "");
     setError(null);
 
     if (!email.trim() || !password) {
@@ -82,7 +82,6 @@ function AdminConnexionContent() {
               </p>
             </div>
 
-            <LoginSpaceLinks active="ADMIN" />
             <div data-auth-surface>
               {passwordChanged && (
                 <div
@@ -113,8 +112,6 @@ function AdminConnexionContent() {
                       type="email"
                       autoComplete="username"
                       required
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
                       placeholder="admin@competence.ci"
                       className={FIELD_CLASS}
                     />
@@ -130,8 +127,6 @@ function AdminConnexionContent() {
                       name="password"
                       autoComplete="current-password"
                       required
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
                       placeholder="Mot de passe administrateur"
                       className={PASSWORD_FIELD_CLASS}
                     />

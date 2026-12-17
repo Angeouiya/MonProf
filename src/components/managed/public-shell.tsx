@@ -1,5 +1,5 @@
 import { BrandLogo } from "@/components/shared/brand-logo";
-import { BookOpen, ChevronDown, GraduationCap, Menu, MessageCircle, ShieldCheck, UserRound, WalletCards } from "lucide-react";
+import { BookOpen, ChevronDown, GraduationCap, Menu, MessageCircle, UserRound, WalletCards } from "lucide-react";
 import styles from "./managed-public.module.css";
 
 function AccountMenu() {
@@ -9,7 +9,6 @@ function AccountMenu() {
       <nav aria-label="Choisir un espace">
         <a href="/client"><UserRound size={18} aria-hidden="true" />Espace client</a>
         <a href="/professeur"><GraduationCap size={18} aria-hidden="true" />Espace professeur</a>
-        <a href="/admin"><ShieldCheck size={18} aria-hidden="true" />Administration</a>
       </nav>
     </details>
   );

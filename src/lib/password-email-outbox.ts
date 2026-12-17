@@ -292,11 +292,13 @@ export async function requestPasswordResetAssistanceByPhone(input: {
           where: { phoneNormalized },
           select: { id: true, name: true, email: true, phone: true, role: true },
         });
-        // Le circuit assisté est strictement réservé aux clients qui ne
-        // disposent pas d'email; toute autre situation suit la même réponse
-        // publique mais ne crée aucune notification administrateur.
+        // For clients with email the caller queues the usual reset, exclusively
+        // to the stored address. Never expose this internal value in the API.
         if (!target || target.role !== "CLIENT" || target.email) {
-          return { accepted: true, notificationId: null, reused: false };
+          return {
+            accepted: true, notificationId: null, reused: false,
+            resetEmail: target?.role === "CLIENT" ? target.email : null,
+          };
         }
 
         const existing = await tx.notification.findFirst({

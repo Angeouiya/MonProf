@@ -17,11 +17,18 @@ for (const origin of ["https://competence.ci", "https://www.competence.ci"]) {
   };
   const health = await request("/api/health");
   assert.equal(health.status, 200); assert.equal((await health.json()).ok, true);
-  for (const route of ["/connexion", "/admin/connexion", "/professeur/connexion"]) {
+  for (const route of ["/connexion", "/professeur/connexion"]) {
     const page = await request(route); assert.equal(page.status, 200, `${origin}${route}`);
     // These Suspense login routes hydrate the form in the browser. HTTP smoke
     // checks the document only; visible form controls are covered by Edge QA.
     assert.match(await page.text(), /<script/);
+  }
+  for (const route of ["/admin", "/admin/connexion", "/admin/accompagnement", "/api/admin/settings"]) {
+    const hidden = await request(route);
+    assert.equal(hidden.status, 404, route);
+    assert.equal(hidden.headers.get("location"), null);
+    assert.match(hidden.headers.get("cache-control"), /no-store/);
+    assert.match(hidden.headers.get("x-robots-tag"), /noindex/);
   }
   const anonymous = await request("/api/auth/me");
   assert.equal(anonymous.status, 200); assert.equal((await anonymous.json()).user, null);
@@ -45,12 +52,11 @@ for (const origin of ["https://competence.ci", "https://www.competence.ci"]) {
     // A forged cookie must skip the cross-host redirect, but must NEVER grant
     // access. No valid personal session/token is used for this negative test.
     const privateRoute = await request("/admin/accompagnement", { headers: { Accept: "text/html", Cookie: "__Secure-next-auth.session-token=qa-invalid-session" } });
-    assert.equal(privateRoute.status, 307);
-    const login = new URL(privateRoute.headers.get("location"), origin);
-    assert.equal(login.hostname, "competence.ci"); assert.equal(login.pathname, "/admin/connexion");
+    assert.equal(privateRoute.status, 404);
+    assert.equal(privateRoute.headers.get("location"), null);
     const chunkedProbe = await request("/api/auth/me", { headers: { Cookie: "__Secure-next-auth.session-token.0=qa-invalid-chunk" } });
     assert.equal(chunkedProbe.headers.get("x-competence-session-fast-path"), null, "Chunked cookies must reach NextAuth instead of anonymous edge shortcut");
     assert.equal((await chunkedProbe.json()).user, null, "Forged chunked cookie must not authenticate");
   }
-  console.log(`PASS ${origin}: health, three login routes, host cookies/CSRF and invalid-login refusal; no account modified`);
+  console.log(`PASS ${origin}: health, two public login routes, private routes hidden, cookies/CSRF and invalid-login refusal; no account modified`);
 }

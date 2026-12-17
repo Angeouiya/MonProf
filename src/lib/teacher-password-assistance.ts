@@ -1,6 +1,5 @@
 import { db } from "@/lib/db";
-import { normalizeAccountPhone } from "@/lib/account-phone";
-import { normalizeTeacherPhone } from "@/lib/teacher-portal";
+import { findTeacherLoginId, teacherIdentifier } from "@/lib/teacher-login";
 import {
   isPasswordResetIpAllowed,
   isPasswordResetRequestAllowed,
@@ -27,9 +26,8 @@ export async function requestTeacherPasswordAssistance(input: {
   clientIdentifier: string;
 }): Promise<TeacherPasswordAssistanceResult> {
   const secret = process.env.NEXTAUTH_SECRET?.trim() || null;
-  const validPhone = normalizeAccountPhone(input.phone);
-  const portalPhone = normalizeTeacherPhone(input.phone);
-  if (!secret || !validPhone || !portalPhone) {
+  const identifier = teacherIdentifier(input.phone);
+  if (!secret || !identifier) {
     if (!secret) {
       console.error("[teacher-password-assistance] Stable application secret unavailable.");
     }
@@ -37,7 +35,7 @@ export async function requestTeacherPasswordAssistance(input: {
   }
 
   const now = new Date();
-  const accountHash = passwordEmailIdentifier(`teacher-phone:${portalPhone}`, secret);
+  const accountHash = passwordEmailIdentifier(`teacher-phone:${identifier}`, secret);
   const ipHash = passwordEmailIdentifier(`ip:${input.clientIdentifier}`, secret);
 
   for (let attempt = 0; attempt < 4; attempt += 1) {
@@ -64,14 +62,15 @@ export async function requestTeacherPasswordAssistance(input: {
           },
         });
 
-        const teacher = await tx.teacher.findUnique({
-          where: { portalPhone },
+        const teacherId = await findTeacherLoginId(tx, identifier);
+        const teacher = teacherId ? await tx.teacher.findFirst({
+          where: { id: teacherId, portalAccessEnabled: true, portalPhone: { not: null } },
           select: {
             id: true,
             fullName: true,
             professionalName: true,
           },
-        });
+        }) : null;
 
         // Même résultat public pour un numéro inconnu : aucune information
         // de compte ne quitte le serveur et aucune alerte admin n'est créée.

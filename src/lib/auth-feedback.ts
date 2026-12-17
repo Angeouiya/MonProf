@@ -35,7 +35,7 @@ export function loginErrorMessage(code: unknown, role: LoginRole, status?: numbe
     case AUTH_FAILURE.temporaryExpired:
       return "Ce mot de passe temporaire a expiré ou a déjà été utilisé. Demandez un nouvel accès temporaire à Compétence.";
     case "CredentialsSignin":
-      return role === "TEACHER" ? "Téléphone ou mot de passe professeur incorrect." : role === "ADMIN" ? "Email ou mot de passe administrateur incorrect." : "Email, téléphone ou mot de passe incorrect.";
+      return role === "TEACHER" ? "Identifiants incorrects. Essayez votre numéro de connexion personnel si votre email est partagé." : role === "ADMIN" ? "Email ou mot de passe administrateur incorrect." : "Email, téléphone ou mot de passe incorrect.";
     case AUTH_FAILURE.session:
       return "La connexion n’a pas pu être finalisée. Autorisez les cookies du site puis réessayez.";
     default:

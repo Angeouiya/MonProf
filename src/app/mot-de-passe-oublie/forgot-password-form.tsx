@@ -89,7 +89,7 @@ export function ForgotPasswordForm() {
               required
             />
             <p className="mt-2 text-xs font-medium leading-5 text-[#64748B]">
-              Cette option ouvre une demande d'assistance. Le service client vérifiera votre identité avant de créer un mot de passe temporaire.
+              Le lien sera envoyé à l’email du compte. Sans email enregistré, le service client vérifiera votre identité.
             </p>
           </div>
         )}
@@ -98,7 +98,7 @@ export function ForgotPasswordForm() {
           <div className="rounded-lg border border-[#DDE6F7] bg-white p-3 text-sm font-semibold leading-6 text-[#111B4D]" data-forgot-password-inline-state>
             {mode === "email"
               ? "Si un compte client correspond à cette adresse, vous recevrez un lien personnel valable une heure. Pensez à vérifier les courriers indésirables."
-              : "Si un compte client correspond à ce numéro, le service client recevra une demande d'assistance et vous indiquera la procédure après vérification."}
+              : "Si ce numéro correspond à un compte, vérifiez votre email et vos courriers indésirables. Sans email enregistré, le service client recevra votre demande."}
           </div>
         )}
 
@@ -110,7 +110,7 @@ export function ForgotPasswordForm() {
 
         <Button type="submit" disabled={loading} className="min-h-11 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]">
           {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : mode === "email" ? <Mail className="mr-2 h-4 w-4" /> : <Headphones className="mr-2 h-4 w-4" />}
-          {mode === "email" ? "Envoyer le lien email" : "Demander l'assistance"}
+          {mode === "email" ? "Envoyer le lien email" : "Récupérer mon accès"}
         </Button>
       </form>
       <Link href="/connexion" className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-[#111B4D]">

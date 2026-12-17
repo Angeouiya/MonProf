@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import bcrypt from "bcryptjs";
+import { createHash, randomBytes } from "node:crypto";
 
 // Called only by the isolated embedded-PostgreSQL runner. Never accepts prod.
 export async function createLegacyAuthFixtures(db, origin) {
   assert.equal(origin, "http://127.0.0.1:3315");
   const admin = { email: "qa-legacy-admin@example.invalid", password: "Admin123" };
   const client = { email: "qa-legacy-client@example.invalid", phone: "+2250700000087", password: "Ci12" };
-  const teacher = { phone: "+2250700000088", password: "Prof1234" };
+  const teacher = { phone: "+2250700000088", contact: "05 00 00 00 88", email: "qa-legacy-teacher@example.invalid", password: "Prof1234" };
+  const entry = randomBytes(32).toString("hex");
+  const entryHash = createHash("sha256").update(entry).digest("hex");
   const hashes = {
     admin: (await bcrypt.hash(admin.password, 4)).replace("$2b$", "$2a$"),
     client: await bcrypt.hash(client.password, 4),
@@ -14,18 +17,23 @@ export async function createLegacyAuthFixtures(db, origin) {
   };
   const a = await db.user.create({ data: { name: "Legacy QA admin", email: admin.email, passwordHash: hashes.admin, role: "ADMIN", adminTeamRole: "SUPER_ADMIN", adminAccountStatus: "ACTIVE", adminAccessEnabled: true } });
   const c = await db.user.create({ data: { name: "Legacy QA client", email: client.email, phone: client.phone, phoneNormalized: client.phone, passwordHash: hashes.client } });
-  const t = await db.teacher.create({ data: { fullName: "Legacy QA teacher", jobTitle: "Enseignant", bio: "Local fixture only", phone: teacher.phone, portalPhone: teacher.phone, portalPasswordHash: hashes.teacher, status: "ACTIVE", portalAccessEnabled: true } });
+  const t = await db.teacher.create({ data: { fullName: "Legacy QA teacher", jobTitle: "Enseignant", bio: "Local fixture only", email: teacher.email, phone: teacher.contact, portalPhone: teacher.phone, portalPasswordHash: hashes.teacher, status: "ACTIVE", portalAccessEnabled: true } });
   await db.user.create({ data: { name: "Disabled QA admin", email: "qa-disabled@example.invalid", passwordHash: hashes.admin, role: "ADMIN", adminAccessEnabled: false } });
   await db.teacher.create({ data: { fullName: "Expired QA teacher", jobTitle: "Enseignant", bio: "Local fixture only", phone: "+2250700000089", portalPhone: "+2250700000089", portalPasswordHash: hashes.teacher, status: "ACTIVE", portalAccessEnabled: true, portalPasswordMustChange: true, portalTemporaryPasswordIssuedAt: new Date(Date.now() - 48 * 3_600_000) } });
-  return { admin, client, teacher, hashes, ids: { admin: a.id, client: c.id, teacher: t.id } };
+  return { admin, client, teacher, hashes, entry, entryHash, ids: { admin: a.id, client: c.id, teacher: t.id } };
 }
 
 export async function verifyLegacyAuthHttp({ db, sql, origin, fixtures, check }) {
   assert.equal(origin, "http://127.0.0.1:3315");
-  async function login(provider, fields) {
+  async function login(provider, fields, privateEntry = fields.accountRole === "ADMIN") {
     const cookies = new Map();
     const absorb = (response) => { for (const cookie of response.headers.getSetCookie()) { const [pair] = cookie.split(";"); const i = pair.indexOf("="); cookies.set(pair.slice(0, i), pair.slice(i + 1)); } };
     const cookieHeader = () => [...cookies].map(([key, value]) => `${key}=${value}`).join("; ");
+    if (privateEntry) {
+      const entry = await fetch(origin + "/acces-prive", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify({ key: fixtures.entry }) });
+      assert.equal(entry.status, 200);
+      absorb(entry);
+    }
     const csrf = await fetch(`${origin}/api/auth/csrf`); absorb(csrf);
     assert.equal(csrf.status, 200);
     const { csrfToken } = await csrf.json();
@@ -44,15 +52,28 @@ export async function verifyLegacyAuthHttp({ db, sql, origin, fixtures, check })
   }
   const a = await login("credentials", { email: admin.email.toUpperCase(), password: admin.password, accountRole: "ADMIN" });
   assert.equal(a.status, 200); assert.equal(a.user?.role, "ADMIN");
-  for (const phone of ["0700000088", "002250700000088"]) {
+  for (const phone of ["0700000088", "002250700000088", "+225700000088", teacher.contact, teacher.email.toUpperCase()]) {
     const result = await login("teacher-phone", { phone, password: teacher.password });
     assert.equal(result.status, 200); assert.equal(result.user?.role, "TEACHER");
   }
   check("Real HTTP legacy client/admin/professor login accepts old short passwords and bcrypt 2a/2b/2y, local/00225 phone and uppercase email");
   for (const fields of [{ email: admin.email, password: admin.password, accountRole: "CLIENT" }, { email: client.email, password: client.password, accountRole: "ADMIN" }]) {
     const result = await login("credentials", fields);
-    assert.equal(result.status, 401); assert.equal(result.error, "AUTH_WRONG_SPACE"); assert.equal(result.user, null);
+    assert.equal(result.status, 401); assert.equal(result.error, "CredentialsSignin"); assert.equal(result.user, null);
   }
+  for (const role of [{}, { accountRole: "ADMIN" }]) {
+    const refused = await login("credentials", { ...admin, ...role }, false);
+    assert.equal(refused.status, 401); assert.equal(refused.user, null);
+  }
+  const conflict = await db.teacher.create({ data: { fullName: "QA duplicate", jobTitle: "QA", bio: "QA", phone: teacher.contact, email: teacher.email.toUpperCase() } });
+  try {
+    for (const phone of [teacher.contact, teacher.email]) {
+      const ambiguous = await login("teacher-phone", { phone, password: teacher.password });
+      assert.equal(ambiguous.status, 401); assert.equal(ambiguous.user, null);
+    }
+    assert.equal((await login("teacher-phone", { phone: teacher.phone, password: teacher.password })).user?.id, fixtures.ids.teacher);
+  } finally { await db.teacher.delete({ where: {id: conflict.id} }); }
+  check("Private entry is mandatory. Duplicate teacher contacts never select an account, and the portal phone still works.");
   const wrong = await login("credentials", { email: client.email, password: "WrongOnlyLocal", accountRole: "CLIENT" });
   assert.equal(wrong.error, "CredentialsSignin"); assert.equal(wrong.user, null);
   const disabled = await login("credentials", { email: "qa-disabled@example.invalid", password: admin.password, accountRole: "ADMIN" });
