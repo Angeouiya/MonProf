@@ -1,7 +1,8 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import { isManagedSchoolSubject } from "@/lib/managed-school-subjects";
+import { isManagedSubject } from "@/lib/managed-subjects";
+import { managedTeacherQualificationWhere } from "@/lib/managed-workspace";
 import { enqueueNotificationEvent } from "@/lib/notification-events";
 import { publishWebPushFlushEvent } from "@/lib/web-push-queue";
 import { getPlatformRuntimeSettings } from "@/lib/platform-settings";
@@ -10,9 +11,7 @@ import {
   lockTeacherSchedule,
 } from "@/lib/teacher-schedule-conflicts";
 import { teacherAvailableInGrid } from "@/lib/marketplace-core";
-import { teacherSupportsJourney } from "@/lib/teacher-journeys";
 import {
-  MANAGED_CLASSES,
   MANAGED_PARENT_TERMS,
   MANAGED_TERMS_VERSION,
   managedPayableCredit,
@@ -159,9 +158,11 @@ export async function createManagedDossier(
         );
       return { id: existing.id, reference: existing.reference };
     }
-    if (!isManagedSchoolSubject(subject.name, input.journey, input.className))
+    if (!isManagedSubject(subject.name, input.journey, input.className))
       throw new ManagedCourseError(
-        "Choisissez une matière du système et de la classe sélectionnés.",
+        input.journey === "professionnel"
+          ? "Choisissez une compétence du catalogue professionnel."
+          : "Choisissez une matière du système et de la classe sélectionnés.",
         400,
       );
     if (
@@ -247,48 +248,20 @@ export async function createManagedDossier(
   return result;
 }
 
-function qualificationMatches(className: string, precise: string) {
-  if (MANAGED_CLASSES.slice(0, 4).includes(className as "6e"))
-    return precise === className;
-  if (className === "Seconde") return /^(2nde|Seconde)( |$)/.test(precise);
-  if (className === "Première") return /^(1ère|Première)( |$)/.test(precise);
-  return /^Terminale( |$)/.test(precise);
-}
 async function qualifiedTeacher(
   tx: Tx,
   teacherId: string,
-  dossier: {
-    journey: string;
-    className: string;
-    subjectId: string;
-    courseFormat: string;
-  },
+  dossier: Parameters<typeof managedTeacherQualificationWhere>[0],
 ) {
-  const teacher = await tx.teacher.findUnique({
-    where: { id: teacherId },
-    include: { preciseLevels: true },
+  const teacher = await tx.teacher.findFirst({
+    where: { AND: [{ id: teacherId }, managedTeacherQualificationWhere(dossier)] },
+    select: { availability: true },
   });
-  if (
-    !teacher ||
-    teacher.status !== "ACTIVE" ||
-    !teacher.portalAccessEnabled ||
-    teacher.portalPasswordMustChange ||
-    !teacherSupportsJourney(
-      teacher,
-      dossier.journey as "ivoirien" | "francais",
-    ) ||
-    (dossier.courseFormat === "HOME"
-      ? !teacher.offersHome
-      : !teacher.offersOnline) ||
-    !teacher.preciseLevels.some(
-      (level) =>
-        level.journey === dossier.journey &&
-        level.subjectId === dossier.subjectId &&
-        qualificationMatches(dossier.className, level.className),
-    )
-  ) {
+  if (!teacher) {
     throw new ManagedCourseError(
-      "Professeur non habilité pour ce système, cette classe et cette matière. Vérifiez sa fiche.",
+      dossier.journey === "professionnel"
+        ? "Formateur non habilité pour cette compétence et ce format. Vérifiez sa fiche."
+        : "Professeur non habilité pour ce système, cette classe et cette matière. Vérifiez sa fiche.",
     );
   }
   return teacher;

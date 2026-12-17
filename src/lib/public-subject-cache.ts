@@ -1,10 +1,10 @@
 export type PublicSubject = { id: string; name: string };
 const KEY =
-  "https://www.competence.ci/__competence_public_catalog/managed-subjects-v1";
-const LIMIT = 256;
+  "https://www.competence.ci/__competence_public_catalog/managed-subjects-v2";
+export const MAX_PUBLIC_SUBJECTS = 1024;
 
 function publicRows(value: unknown): PublicSubject[] | null {
-  if (!Array.isArray(value) || value.length > LIMIT) return null;
+  if (!Array.isArray(value) || value.length > MAX_PUBLIC_SUBJECTS) return null;
   if (
     !value.every(
       (row) =>

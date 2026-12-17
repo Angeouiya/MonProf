@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TEACHER_JOURNEYS, type TeacherJourney } from "./teacher-journeys";
 import {
   MANAGED_MAX_SESSIONS,
   MANAGED_MAX_WEEKS,
@@ -7,7 +8,7 @@ import {
   orderedManagedSessions,
 } from "./managed-course-schedule";
 
-export const MANAGED_TERMS_VERSION = "managed-2026-11-25-v4";
+export const MANAGED_TERMS_VERSION = "managed-2026-12-17-v5";
 export const MANAGED_DURATION_MINUTES = 120;
 export const MANAGED_MIN_COMMISSION_BPS = 0;
 export const MANAGED_MAX_COMMISSION_BPS = 10_000;
@@ -20,6 +21,8 @@ export const MANAGED_CLASSES = [
   "Première",
   "Terminale",
 ] as const;
+export const MANAGED_PROFESSIONAL_CLASS = "Professionnel";
+export const MANAGED_PROFESSIONAL_SESSION_PRICE = 40_000;
 export const MANAGED_MONTHLY_PRICES = {
   ivoirien: [50_000, 60_000, 70_000, 85_000, 90_000, 100_000, 120_000],
   francais: [75_000, 75_000, 75_000, 100_000, 130_000, 145_000, 150_000],
@@ -41,8 +44,8 @@ export const managedRequestSchema = z
         /^(?:\+225)?[0-9 ]{10,16}$/,
         "Renseignez un numéro ivoirien valide.",
       ),
-    journey: z.enum(["ivoirien", "francais"]),
-    className: z.enum(MANAGED_CLASSES),
+    journey: z.enum(TEACHER_JOURNEYS),
+    className: z.enum([...MANAGED_CLASSES, MANAGED_PROFESSIONAL_CLASS]),
     subjectId: z.string().min(1).max(100),
     courseFormat: z.enum(["HOME", "ONLINE"]),
     commune: z.string().trim().max(100).default(""),
@@ -88,23 +91,31 @@ export const managedRequestSchema = z
     quotedTotal: z.number().int().positive(),
     website: z.string().max(0).optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    ({ journey, className }) =>
+      (journey === "professionnel") === (className === MANAGED_PROFESSIONAL_CLASS),
+    { path: ["className"], message: "Choisissez une classe adaptée au parcours." },
+  );
 export type ManagedRequestInput = z.infer<typeof managedRequestSchema>;
 
 export function managedPrice(
-  journey: keyof typeof MANAGED_MONTHLY_PRICES,
+  journey: TeacherJourney,
   className: string,
   count: number,
 ) {
-  const index = MANAGED_CLASSES.indexOf(
-    className as (typeof MANAGED_CLASSES)[number],
-  );
   if (
-    index < 0 ||
     !Number.isSafeInteger(count) ||
     count < 1 ||
     count > MANAGED_MAX_SESSIONS
   )
+    throw new Error("Classe ou nombre de séances invalide.");
+  if (journey === "professionnel" && className === MANAGED_PROFESSIONAL_CLASS) {
+    const perSession = MANAGED_PROFESSIONAL_SESSION_PRICE;
+    return { monthly: perSession * 4, perSession, total: perSession * count };
+  }
+  const index = MANAGED_CLASSES.findIndex((level) => level === className);
+  if (journey === "professionnel" || index < 0)
     throw new Error("Classe ou nombre de séances invalide.");
   const monthly = MANAGED_MONTHLY_PRICES[journey][index];
   const perSession = monthly / 4;
@@ -242,21 +253,25 @@ const MANAGED_PARENT_TERMS_V3 = [
   ...MANAGED_PARENT_TERMS_V2,
   "Le planning peut être répété sur un nombre défini de semaines ou composé de dates ponctuelles. Quatre semaines représentent une période de 28 jours, pas nécessairement un mois civil. Le total facturé est toujours le nombre exact de séances affichées multiplié par le tarif unitaire, sans abonnement ni renouvellement automatique.",
 ];
-export const MANAGED_PARENT_TERMS = [
+const MANAGED_PARENT_TERMS_V4 = [
   ...MANAGED_PARENT_TERMS_V3,
   "Le parent peut confirmer qu’une séance déclarée effectuée a bien eu lieu depuis son lien privé ou son compte rattaché. Cette confirmation est conservée comme élément de suivi ; elle ne crée pas un paiement et ne remplace pas la vérification de Compétence. Un dossier transmis sans connexion peut être rattaché à un compte client sur présentation de son lien privé valide. Ne partagez pas ce lien.",
 ];
+export const MANAGED_PARENT_TERMS = MANAGED_PARENT_TERMS_V4.map((term) =>
+  term.replaceAll("parent", "client").replaceAll("l'élève", "l'apprenant"),
+);
 const MANAGED_TEACHER_TERMS_LEGACY =
   "La commission Compétence est fixée entre 20 % et 30 % pour chaque mission avant son acceptation ; le professeur reçoit la part restante, entre 70 % et 80 %. Le taux exact affiché est conservé pour les séances attribuées. La rémunération est payable après encaissement du parent et validation des séances. Le professeur s'engage à la ponctualité, à la qualité pédagogique, à la confidentialité, au respect de la vie privée de la famille et à la sécurité de l'élève. Il signale immédiatement tout empêchement à Compétence et ne sous-traite pas la mission sans autorisation.";
 export const MANAGED_TEACHER_TERMS =
-  "Le professeur prend connaissance des horaires et du montant qui lui est attribué avant d’accepter sa mission. Sa rémunération est payable après réalisation et validation des séances et réception du règlement du parent. Il s’engage à la ponctualité, à la qualité pédagogique, à la confidentialité, au respect de la vie privée de la famille et à la sécurité de l’élève. Il signale immédiatement tout empêchement à Compétence et ne sous-traite pas la mission sans autorisation.";
+  "Le professeur prend connaissance des horaires et du montant qui lui est attribué avant d’accepter sa mission. Sa rémunération est payable après réalisation et validation des séances et réception du règlement du client. Il s’engage à la ponctualité, à la qualité pédagogique, à la confidentialité, au respect de la vie privée et à la sécurité de l’apprenant. Il signale immédiatement tout empêchement à Compétence et ne sous-traite pas la mission sans autorisation.";
 // Retain past versions when adding conditions. Accepted evidence stores its
 // own verbatim snapshot and must never be silently rewritten.
 const parentTermsHistory: Record<string, readonly string[]> = {
   "managed-2026-11-24-v1": MANAGED_PARENT_TERMS_V2.slice(0, 6),
   "managed-2026-11-24-v2": MANAGED_PARENT_TERMS_V2,
   "managed-2026-11-25-v3": MANAGED_PARENT_TERMS_V3,
-  "managed-2026-11-25-v4": MANAGED_PARENT_TERMS,
+  "managed-2026-11-25-v4": MANAGED_PARENT_TERMS_V4,
+  [MANAGED_TERMS_VERSION]: MANAGED_PARENT_TERMS,
 };
 export function managedParentTermsForVersion(version: string) {
   const terms = parentTermsHistory[version];

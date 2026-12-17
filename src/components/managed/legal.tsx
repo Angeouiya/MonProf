@@ -23,8 +23,9 @@ export function ManagedLegal({ privacy = false }: { privacy?: boolean }) {
           <>
             <h2 className="text-xl font-semibold">Données nécessaires</h2>
             <p>
-              Compétence collecte le nom et le téléphone du parent, le système,
-              la classe, la matière, le format, le lieu utile, les séances et
+              Compétence collecte le nom et le téléphone du client, la classe et
+              la matière pour le parcours scolaire ou la compétence choisie pour
+              le parcours professionnel, le format, le lieu utile, les séances et
               l'échéancier demandés, ainsi que les preuves d'accord et de
               règlement. L'âge, la pièce d'identité et la photo de l'élève ne
               sont pas demandés dans ce formulaire. Évitez toute information
@@ -49,7 +50,7 @@ export function ManagedLegal({ privacy = false }: { privacy?: boolean }) {
             </p>
             <p>
               Le professeur voit uniquement sa rémunération attribuée, sans le
-              prix réglé par le parent, la répartition interne ni les
+              prix réglé par le client, la répartition interne ni les
               partenaires commerciaux. Les partenaires sont enregistrés par les
               administrateurs habilités ; leur nom, numéro et commissions
               restent dans la gestion interne. Aucun programme cadeau ni saisie
@@ -143,7 +144,7 @@ export function ManagedLegal({ privacy = false }: { privacy?: boolean }) {
             </h2>
             <p>
               Une demande saisie par l'administration ne vaut pas accord du
-              parent. Le parent accepte personnellement le récapitulatif par le
+              client. Le client accepte personnellement le récapitulatif par le
               formulaire ou le lien privé communiqué. Toute révision du tarif
               annule l'accord antérieur pour la nouvelle proposition. Le
               professeur accepte les séances et engagements dans son espace. La
@@ -154,9 +155,9 @@ export function ManagedLegal({ privacy = false }: { privacy?: boolean }) {
               Règlements et contestations
             </h2>
             <p>
-              Le parent règle Compétence, qui enregistre les encaissements
+              Le client règle Compétence, qui enregistre les encaissements
               réellement reçus. Tout montant négocié fait l’objet d’une nouvelle
-              proposition acceptée par le parent avant engagement. La base
+              proposition acceptée par le client avant engagement. La base
               initiale et les révisions sont conservées en interne. Le
               professeur accepte le montant de sa rémunération avant la mission,
               sans accès aux répartitions internes. Le crédit payable du

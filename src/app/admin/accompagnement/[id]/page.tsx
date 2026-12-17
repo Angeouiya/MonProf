@@ -11,6 +11,7 @@ import { managedStatusLabel } from "@/lib/managed-courses-labels";
 import {
   managedAvailableBalance,
   managedStartsInFuture,
+  managedTeacherQualificationWhere,
 } from "@/lib/managed-workspace";
 import styles from "@/components/managed/workspace.module.css";
 const money = (value: number) => `${value.toLocaleString("fr-FR")} F CFA`;
@@ -58,13 +59,7 @@ export default async function ManagedAdminDetail({
     admin.adminPermissions,
     "FINANCE_MANAGE",
   );
-  const classNames =
-    dossier.className === "Seconde"
-      ? ["2nde", "Seconde"]
-      : dossier.className === "Première"
-        ? ["1ère", "Première"]
-        : [dossier.className];
-  const exactJunior = ["6e", "5e", "4e", "3e"].includes(dossier.className);
+  const professional = dossier.journey === "professionnel";
   const agreed = dossier.acceptedRevision === dossier.revision;
   const unassigned = dossier.sessions.filter(
     (session) =>
@@ -87,30 +82,7 @@ export default async function ManagedAdminDetail({
     canManage && agreed && unassigned > 0 && !dossier.onHold
       ? await db.teacher.findMany({
           where: {
-            status: "ACTIVE",
-            portalAccessEnabled: true,
-            portalPasswordMustChange: false,
-            portalPasswordHash: { not: null },
-            ...(dossier.journey === "ivoirien"
-              ? { offersIvorianSystem: true }
-              : { offersFrenchSystem: true }),
-            ...(dossier.courseFormat === "HOME"
-              ? { offersHome: true }
-              : { offersOnline: true }),
-            preciseLevels: {
-              some: {
-                journey: dossier.journey,
-                subjectId: dossier.subjectId,
-                OR: classNames.flatMap((className) =>
-                  exactJunior
-                    ? [{ className }]
-                    : [
-                        { className },
-                        { className: { startsWith: `${className} ` } },
-                      ],
-                ),
-              },
-            },
+            ...managedTeacherQualificationWhere(dossier),
             ...(prof.trim().length > 1
               ? {
                   fullName: {
@@ -450,14 +422,15 @@ export default async function ManagedAdminDetail({
             <button className="rounded-lg border px-4">Rechercher</button>
           </form>
           <p className="text-sm text-slate-600">
-            30 résultats maximum. Le système, la classe, la matière et le
-            planning seront vérifiés à l'attribution et à l'acceptation.
+            {professional
+              ? "30 résultats maximum. La compétence, le format et le planning sont vérifiés à l'attribution et à l'acceptation."
+              : "30 résultats maximum. Le système, la classe, la matière et le planning sont vérifiés à l'attribution et à l'acceptation."}
           </p>
           {!teachers.length && (
             <p className="rounded-xl border border-amber-300 p-4 text-sm leading-6 text-amber-950">
-              Aucun profil habilité dans ces résultats. Les anciens profils sont
-              conservés mais leurs classes et matières exactes doivent être
-              validées :{" "}
+              {professional
+                ? "Aucun formateur habilité pour cette compétence et ce format. Vérifiez les fiches des formateurs."
+                : "Aucun profil habilité dans ces résultats. Vérifiez les classes et les matières renseignées dans les fiches."}{" "}
               <Link
                 className="font-semibold underline"
                 href="/admin/professeurs"

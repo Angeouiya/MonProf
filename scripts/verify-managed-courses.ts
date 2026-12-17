@@ -10,6 +10,7 @@ import {
   MANAGED_CLASSES,
   MANAGED_MONTHLY_PRICES,
   MANAGED_DURATION_MINUTES,
+  MANAGED_PROFESSIONAL_CLASS,
   MANAGED_TERMS_VERSION,
   managedInstallments,
   managedPayableCredit,
@@ -310,6 +311,17 @@ const input = managedRequestSchema.parse({
   accepted: true,
   quotedTotal: 12_500,
 });
+const professionalInput = {
+  ...input,
+  journey: "professionnel",
+  className: MANAGED_PROFESSIONAL_CLASS,
+  quotedTotal: 40_000,
+};
+assert.ok(managedRequestSchema.safeParse(professionalInput).success);
+assert.equal(managedRequestSchema.safeParse({ ...professionalInput, className: "6e" }).success, false);
+assert.equal(managedRequestSchema.safeParse({ ...input, className: MANAGED_PROFESSIONAL_CLASS }).success, false);
+assert.equal(managedPrice("professionnel", MANAGED_PROFESSIONAL_CLASS, 1).perSession, 40_000);
+assert.equal(managedPrice("professionnel", MANAGED_PROFESSIONAL_CLASS, 4).total, 160_000);
 assert.equal(
   managedSlots(input, new Date("2026-12-01"))[0].durationMinutes,
   120,

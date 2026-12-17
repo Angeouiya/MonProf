@@ -1,11 +1,13 @@
 "use client";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Home, Monitor } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, Check, ChevronDown, Home, Monitor } from "lucide-react";
+import { TEACHER_JOURNEY_CONFIG, TEACHER_JOURNEYS, type TeacherJourney } from "@/lib/teacher-journeys";
 import type { ManagedSchoolSubject } from "@/lib/managed-school-subjects";
 import {
   MANAGED_CLASSES,
   MANAGED_PARENT_TERMS,
+  MANAGED_PROFESSIONAL_CLASS,
   MANAGED_TERMS_VERSION,
   managedInstallments,
   managedPrice,
@@ -26,13 +28,13 @@ export function ManagedRequestForm({
 }: {
   subjects: ManagedSchoolSubject[];
   admin?: boolean;
-  initialJourney?: "ivoirien" | "francais";
+  initialJourney?: TeacherJourney;
 }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [step, setStep] = useState(0);
   const [journey, setJourney] = useState(initialJourney);
-  const [className, setClassName] = useState("6e");
+  const [schoolClass, setSchoolClass] = useState<string>(MANAGED_CLASSES[0]);
   const [subjectId, setSubjectId] = useState("");
   const [count, setCount] = useState("4");
   const [customInitialized, setCustomInitialized] = useState(false);
@@ -50,6 +52,8 @@ export function ManagedRequestForm({
   const [reference, setReference] = useState("");
   const [contractPath, setContractPath] = useState("");
   const [clientKey] = useState(() => crypto.randomUUID());
+  const professional = journey === "professionnel";
+  const className = professional ? MANAGED_PROFESSIONAL_CLASS : schoolClass;
   const number = scheduleMode === "WEEKLY" ? frequency * weeks : Number(count);
   const validCount = Number.isInteger(number) && number >= 1 && number <= MANAGED_MAX_SESSIONS;
   const price = managedPrice(journey, className, validCount ? number : 4);
@@ -185,17 +189,24 @@ export function ManagedRequestForm({
       </ol>
       <fieldset className={styles.stepBody} disabled={busy} aria-label="Détails de la demande">
         <section data-form-step="0" hidden={step !== 0} aria-labelledby="managed-course-heading">
-          <div className={styles.stepHeading}><h2 id="managed-course-heading" tabIndex={-1}>Quel accompagnement ?</h2><p>Choisissez le parcours et la matière.</p></div>
+          <div className={styles.stepHeading}><h2 id="managed-course-heading" tabIndex={-1}>Quel accompagnement ?</h2><p>Choisissez le parcours et la matière ou compétence.</p></div>
           <div className={styles.fields}>
             <div className={styles.full}>
-              <p className={styles.choiceLabel} id="managed-system-label">Système</p>
-              <div className={styles.choices} role="group" aria-labelledby="managed-system-label">
-                {(["ivoirien", "francais"] as const).map((value) => <button type="button" key={value} className={styles.choice} aria-pressed={journey === value} onClick={() => { setJourney(value); setSubjectId(""); }}><ManagedCountryFlag journey={value} />{value === "ivoirien" ? "Ivoirien" : "Français"}</button>)}
+              <p className={styles.choiceLabel} id="managed-journey-label">Parcours</p>
+              <div className={`${styles.choices} ${styles.journeyChoices}`} role="group" aria-labelledby="managed-journey-label">
+                {TEACHER_JOURNEYS.map((value) => (
+                  <button type="button" key={value} className={styles.choice} aria-pressed={journey === value} onClick={() => { if (journey !== value) { setJourney(value); setSubjectId(""); } }}>
+                    {value === "professionnel" ? <BriefcaseBusiness size={17} aria-hidden="true" /> : <ManagedCountryFlag journey={value} />}
+                    {value === "professionnel" ? MANAGED_PROFESSIONAL_CLASS : TEACHER_JOURNEY_CONFIG[value].shortLabel}
+                  </button>
+                ))}
               </div>
             </div>
-            <div className={`${styles.full} ${styles.courseFields}`}>
-            <label className={styles.field}>Classe<select className={styles.input} value={className} onChange={(event) => { setClassName(event.target.value); setSubjectId(""); }}>{MANAGED_CLASSES.map((level) => <option key={level}>{level}</option>)}</select></label>
-            <label className={styles.field}>Matière<select className={styles.input} name="subjectId" required value={subjectId} onChange={(event) => setSubjectId(event.target.value)}><option value="" disabled>Choisir</option>{(["SUBJECT", "EXAM"] as const).map((kind) => {
+            <div className={`${styles.full} ${professional ? "" : styles.courseFields}`}>
+            {!professional && <label className={styles.field}>Classe<select className={styles.input} value={schoolClass} onChange={(event) => { setSchoolClass(event.target.value); setSubjectId(""); }}>{MANAGED_CLASSES.map((level) => <option key={level}>{level}</option>)}</select></label>}
+            <label className={styles.field}>{TEACHER_JOURNEY_CONFIG[journey].subjectLabel}<select className={styles.input} name="subjectId" required value={subjectId} onChange={(event) => setSubjectId(event.target.value)}><option value="" disabled>Choisir</option>{professional ? availableSubjects.map((subject) => (
+              <option key={subject.id} value={subject.id}>{subject.label}</option>
+            )) : (["SUBJECT", "EXAM"] as const).map((kind) => {
               const options = availableSubjects.filter((subject) => subject.kind === kind);
               return options.length > 0 ? <optgroup key={kind} label={kind === "EXAM" ? "Préparation aux examens" : "Matières"}>{options.map((subject) => <option key={subject.id} value={subject.id}>{subject.label}</option>)}</optgroup> : null;
             })}</select></label>
@@ -240,9 +251,9 @@ export function ManagedRequestForm({
         </section>
         <section data-form-step="2" hidden={step !== 2} aria-labelledby="managed-contact-heading">
           <div className={styles.stepHeading}><h2 id="managed-contact-heading" tabIndex={-1}>On vous rappelle.</h2><p>Un dernier détail pour vous accompagner.</p></div>
-          <div className={styles.recap}><BookOpen size={21} aria-hidden="true" /><div>{journey === "ivoirien" ? "Ivoirien" : "Français"} · {className} · {selectedSubject?.label}<small>{sessions.length} séances de 2 h · {format === "HOME" ? "À domicile" : "En ligne"}</small></div></div>
+          <div className={styles.recap}><BookOpen size={21} aria-hidden="true" /><div>{professional ? MANAGED_PROFESSIONAL_CLASS : `${TEACHER_JOURNEY_CONFIG[journey].shortLabel} · ${className}`} · {selectedSubject?.label}<small>{sessions.length} séances de 2 h · {format === "HOME" ? "À domicile" : "En ligne"}</small></div></div>
           <div className={styles.fields}>
-            <label className={styles.field}>Nom du parent<input className={styles.input} name="parentName" autoComplete="name" minLength={2} maxLength={100} required /></label>
+            <label className={styles.field}>{professional ? "Votre nom" : "Nom du parent"}<input className={styles.input} name="parentName" autoComplete="name" minLength={2} maxLength={100} required /></label>
             <label className={styles.field}>Téléphone<input className={styles.input} name="phone" autoComplete="tel" type="tel" placeholder="07 00 00 00 00" required /></label>
             {format === "HOME" && <>
               <label className={styles.field}>Commune<input className={styles.input} name="commune" maxLength={100} autoComplete="address-level2" required /></label>
@@ -250,14 +261,14 @@ export function ManagedRequestForm({
               <details className={`${styles.optional} ${styles.full}`}><summary>Préciser l'adresse (facultatif)<ChevronDown size={15} aria-hidden="true" /></summary><input aria-label="Indication du lieu" className={styles.input} name="addressHint" maxLength={240} /></details>
             </>}
           </div>
-          <details className={styles.optional} style={{ marginTop: 20 }}><summary>Préciser un objectif (facultatif)<ChevronDown size={15} aria-hidden="true" /></summary><textarea aria-label="Objectif" name="objective" maxLength={500} className={styles.input} placeholder="Ex. reprendre confiance en mathématiques" /></details>
+          <details className={styles.optional} style={{ marginTop: 20 }}><summary>Préciser un objectif (facultatif)<ChevronDown size={15} aria-hidden="true" /></summary><textarea aria-label="Objectif" name="objective" maxLength={500} className={styles.input} placeholder={professional ? "Ex. automatiser un tableau de suivi" : "Ex. reprendre confiance en mathématiques"} /></details>
           <details className={styles.disclosure} style={{ marginTop: 22 }}>
             <summary>Échéancier et engagements<ChevronDown size={15} aria-hidden="true" /></summary>
             <p>Vous réglez Compétence hors ligne. Aucun supplément sans votre accord.</p>
             {installments.map((item) => <div className={styles.installment} key={item.dueDate}><span>{new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${item.dueDate}T00:00:00Z`))}</span><strong>{money(item.amount)}</strong></div>)}
             <ol className={styles.termsList}>{MANAGED_PARENT_TERMS.map((term) => <li key={term}>{term}</li>)}</ol>
           </details>
-          {!admin ? <label className={styles.consent}><input name="accepted" type="checkbox" required /><span>J'accepte les dates, le montant, l'échéancier et les <a href="/engagements-accompagnement" target="_blank" rel="noopener noreferrer">conditions d'accompagnement</a>. J'ai lu la <a href="/politique-confidentialite" target="_blank" rel="noopener noreferrer">confidentialité</a>.</span></label> : <p className={styles.consent}>L'accord du parent sera recueilli par lien privé avant attribution.</p>}
+          {!admin ? <label className={styles.consent}><input name="accepted" type="checkbox" required /><span>J'accepte les dates, le montant, l'échéancier et les <a href="/engagements-accompagnement" target="_blank" rel="noopener noreferrer">conditions d'accompagnement</a>. J'ai lu la <a href="/politique-confidentialite" target="_blank" rel="noopener noreferrer">confidentialité</a>.</span></label> : <p className={styles.consent}>L'accord du client sera recueilli par lien privé avant attribution.</p>}
         </section>
       </fieldset>
       <div className={styles.summary} aria-live="polite" aria-atomic="true"><div><p>{validCount ? number : "—"} séances · 2 h chacune</p><small>{money(price.perSession)} / séance</small></div><strong>{validCount ? money(price.total) : "—"}</strong></div>
@@ -267,7 +278,7 @@ export function ManagedRequestForm({
         {step > 0 && <button type="button" className={styles.secondaryButton} onClick={() => showStep(step - 1)} disabled={busy}><ArrowLeft size={16} aria-hidden="true" /><span>Retour</span></button>}
         {step < 2
           ? <button key="continue" type="button" className={styles.primaryButton} onClick={nextStep}>Continuer<ArrowRight size={17} aria-hidden="true" /></button>
-          : <button key="send" type="submit" className={styles.primaryButton} disabled={busy || !validCount}>{busy ? "Enregistrement…" : admin ? "Créer le dossier parent" : "Envoyer ma demande"}<ArrowRight size={17} aria-hidden="true" /></button>}
+          : <button key="send" type="submit" className={styles.primaryButton} disabled={busy || !validCount}>{busy ? "Enregistrement…" : admin ? "Créer le dossier" : "Envoyer ma demande"}<ArrowRight size={17} aria-hidden="true" /></button>}
       </div>
     </form>
   );

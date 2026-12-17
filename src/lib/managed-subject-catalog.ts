@@ -2,16 +2,16 @@ import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
-import { managedSchoolSubjectWhere } from "@/lib/managed-school-subjects";
+import { managedSubjectWhere } from "@/lib/managed-subjects";
 import { readPublicSubjectCatalog } from "@/lib/public-subject-cache";
 
 const load = () =>
   db.subject.findMany({
-    where: managedSchoolSubjectWhere,
+    where: managedSubjectWhere,
     select: { id: true, name: true },
     orderBy: { name: "asc" },
   });
-const cachedNodeLoad = unstable_cache(load, ["managed-public-subjects-v1"], {
+const cachedNodeLoad = unstable_cache(load, ["managed-public-subjects-v2"], {
   revalidate: 60,
   tags: ["catalog-subjects"],
 });

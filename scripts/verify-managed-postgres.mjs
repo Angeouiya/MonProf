@@ -816,6 +816,48 @@ try {
   check(
     "Active and historical teacher missions are disjoint, exhaustive and teacher-owned",
   );
+  const professionalSubject = await db.subject.create({
+    data: { name: "Microsoft Excel avancé", slug: "qa-excel" },
+  });
+  const professionalInput = {
+    ...input(50, "0700000050"),
+    journey: "professionnel",
+    className: core.MANAGED_PROFESSIONAL_CLASS,
+    subjectId: professionalSubject.id,
+    sessions: [50, 51].map((offset) => ({ date: futureDate(offset), time: "10:00" })),
+    quotedTotal: 80_000,
+  };
+  await assert.rejects(
+    service.createManagedDossier({ ...professionalInput, quotedTotal: 25_000 }),
+    /tarif/i,
+  );
+  await assert.rejects(
+    service.createManagedDossier({ ...professionalInput, subjectId: subject.id }),
+    /catalogue professionnel/i,
+  );
+  const professionalDossier = await service.createManagedDossier(professionalInput);
+  const contract = await service.managedContract(professionalDossier.path.split("#")[1]);
+  assert.equal(contract.totalPrice, 80_000);
+  assert.equal(contract.sessions.length, 2);
+  await assert.rejects(
+    service.offerManagedDossier(professionalDossier.id, teacher.id, 20, "qa-admin"),
+    /formateur non habilité/i,
+  );
+  await db.teacher.update({
+    where: { id: teacher.id },
+    data: { offersProfessionalTraining: true },
+  });
+  await assert.rejects(
+    service.offerManagedDossier(professionalDossier.id, teacher.id, 20, "qa-admin"),
+    /formateur non habilité/i,
+  );
+  await db.teacherSubject.create({ data: { teacherId: teacher.id, subjectId: professionalSubject.id } });
+  const professionalOffer = await service.offerManagedDossier(professionalDossier.id, teacher.id, 20, "qa-admin");
+  await service.respondManagedOffer(professionalOffer.id, teacher.id, true, "");
+  const professionalSessions = await db.managedCourseSession.findMany({ where: { dossierId: professionalDossier.id } });
+  assert.deepEqual(professionalSessions.map((session) => session.amount), [40_000, 40_000]);
+  assert.ok(professionalSessions.every((session) => session.teacherId === teacher.id && session.durationMinutes === 120));
+  check("Professional intake prices sessions at 40,000 CFA, validates the catalogue, and assigns only a qualified trainer");
   const partnerQa = await import("./lib/managed-partners-qa.mjs");
   const partnerQaContext = await partnerQa.verifyManagedPartners({
     db,
@@ -917,6 +959,13 @@ try {
         await new Promise((resolve) => setTimeout(resolve, 1000));
       }
       assert.ok(ready, "Local Next server must become ready");
+      const professionalPage = await fetch(`${origin}/demande-cours?systeme=professionnel`);
+      assert.equal(professionalPage.status, 200);
+      const professionalForm = await professionalPage.text();
+      assert.match(professionalForm, /Professionnel/);
+      assert.match(professionalForm, /Microsoft Excel avancé/);
+      assert.match(professionalForm, /40\s000/);
+      check("Local public professional form opens with the professional catalogue and price");
       await authQa.verifyLegacyAuthHttp({
         db,
         sql: client,

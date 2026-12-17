@@ -3,7 +3,8 @@ import { getManagedPublicSubjects } from "@/lib/managed-subject-catalog";
 import { managedCoursesEnabled } from "@/lib/managed-courses-core";
 import { ManagedPublicShell } from "@/components/managed/public-shell";
 import { ManagedRequestForm } from "@/components/managed/request-form";
-import { managedSchoolSubjectOptions } from "@/lib/managed-school-subjects";
+import { managedSubjectOptions } from "@/lib/managed-subjects";
+import { parseTeacherJourney } from "@/lib/teacher-journeys";
 import styles from "@/components/managed/managed-public.module.css";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export default async function ManagedCoursePage({
     searchParams,
     getManagedPublicSubjects(),
   ]);
-  const subjects = managedSchoolSubjectOptions(rows);
+  const subjects = managedSubjectOptions(rows);
   return (
     <ManagedPublicShell>
       <div className={styles.requestPage}>
@@ -27,9 +28,7 @@ export default async function ManagedCoursePage({
         </header>
         <ManagedRequestForm
           subjects={subjects}
-          initialJourney={
-            params.systeme === "francais" ? "francais" : "ivoirien"
-          }
+          initialJourney={parseTeacherJourney(params.systeme) ?? "ivoirien"}
         />
       </div>
     </ManagedPublicShell>

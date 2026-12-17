@@ -1,11 +1,11 @@
 import { managedSplit } from "@/lib/managed-courses-core";
 
 export const MANAGED_TEACHER_NET_TERMS_VERSION =
-  "managed-teacher-net-2026-11-25-v1";
+  "managed-teacher-net-2026-12-17-v2";
 export function managedTeacherNetTerms(amount: number) {
   if (!Number.isSafeInteger(amount) || amount < 0)
     throw new Error("Rémunération invalide.");
-  return `J’accepte les horaires proposés et la rémunération de ${amount.toLocaleString("fr-FR")} F CFA pour les séances de cette mission. Ce montant est celui qui m’est attribué. Il devient payable après réalisation et validation des séances et réception du règlement du parent. Je m’engage à la ponctualité, à la qualité pédagogique, à la confidentialité, au respect de la vie privée de la famille et à la sécurité de l’élève. Je préviens Compétence de tout empêchement et ne sous-traite pas la mission sans autorisation.`;
+  return `J’accepte les horaires proposés et la rémunération de ${amount.toLocaleString("fr-FR")} F CFA pour les séances de cette mission. Ce montant est celui qui m’est attribué. Il devient payable après réalisation et validation des séances et réception du règlement du client. Je m’engage à la ponctualité, à la qualité pédagogique, à la confidentialité, au respect de la vie privée et à la sécurité de l’apprenant. Je préviens Compétence de tout empêchement et ne sous-traite pas la mission sans autorisation.`;
 }
 
 // This allowlist is the professor-facing boundary. Never spread a dossier,

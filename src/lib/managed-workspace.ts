@@ -1,4 +1,40 @@
 import type { Prisma } from "@prisma/client";
+import { parseTeacherJourney, teacherJourneyWhere } from "./teacher-journeys";
+
+export function managedTeacherQualificationWhere(dossier: {
+  journey: string;
+  className: string;
+  subjectId: string;
+  courseFormat: string;
+}): Prisma.TeacherWhereInput {
+  const journey = parseTeacherJourney(dossier.journey);
+  if (!journey) return { id: { in: [] } };
+  const base: Prisma.TeacherWhereInput = {
+    status: "ACTIVE",
+    portalAccessEnabled: true,
+    portalPasswordMustChange: false,
+    portalPasswordHash: { not: null },
+    ...teacherJourneyWhere(journey),
+    ...(dossier.courseFormat === "HOME" ? { offersHome: true } : { offersOnline: true }),
+  };
+  if (journey === "professionnel") {
+    return { ...base, subjects: { some: { subjectId: dossier.subjectId } } };
+  }
+  const classes = dossier.className === "Seconde"
+    ? ["2nde", "Seconde"]
+    : dossier.className === "Première" ? ["1ère", "Première"] : [dossier.className];
+  const lycée = ["Seconde", "Première", "Terminale"].includes(dossier.className);
+  return {
+    ...base,
+    preciseLevels: { some: {
+      journey,
+      subjectId: dossier.subjectId,
+      OR: classes.flatMap((className) => lycée
+        ? [{ className }, { className: { startsWith: `${className} ` } }]
+        : [{ className }]),
+    } },
+  };
+}
 
 export function managedProfessorOfferWhere(
   teacherId: string,

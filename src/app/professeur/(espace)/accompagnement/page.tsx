@@ -138,7 +138,7 @@ export default async function ManagedProfessorPage({
         <summary>Comprendre mon solde</summary>
         <p className={styles.muted}>
           Votre rémunération devient acquise après validation de la séance et
-          réception du paiement parent. Les versements enregistrés par
+          réception du paiement du client. Les versements enregistrés par
           Compétence diminuent ce solde. Aucun rechargement ni retrait à
           demander ici.
         </p>
@@ -239,13 +239,13 @@ export default async function ManagedProfessorPage({
                   className={styles.button}
                   href={`tel:${offer.dossier.phone}`}
                 >
-                  <Phone size={16} /> Appeler le parent
+                  <Phone size={16} /> Appeler le client
                 </a>
               </div>
             )}
             {offer.dossier.objective && (
               <details className={styles.disclosure}>
-                <summary>Besoin du parent</summary>
+                <summary>Objectif des séances</summary>
                 <p className={styles.muted}>{offer.dossier.objective}</p>
               </details>
             )}
@@ -322,7 +322,7 @@ export default async function ManagedProfessorPage({
                       },
                     ]}
                     label="Accepter la mission"
-                    confirmText="Vous vous engagez sur les horaires proposés. Votre rémunération sera acquise après validation des séances et règlement du parent."
+                    confirmText="Vous vous engagez sur les horaires proposés. Votre rémunération sera acquise après validation des séances et règlement du client."
                   />
                 ) : (
                   <p className={styles.notice}>

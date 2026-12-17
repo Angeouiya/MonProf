@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createJiti } from "jiti";
 const jiti = createJiti(import.meta.url);
-const { readPublicSubjectCatalog } = await jiti.import(
+const { MAX_PUBLIC_SUBJECTS, readPublicSubjectCatalog } = await jiti.import(
   "../src/lib/public-subject-cache.ts",
 );
 const entries = new Map();
@@ -38,8 +38,10 @@ await readPublicSubjectCatalog(load, {
   match: async () => Response.json({ invalid: true }),
 });
 assert.equal(reads, 3);
+const fullCatalogue = Array.from({ length: 590 }, (_, index) => ({ id: `subject-${index}`, name: `Sujet ${index}` }));
+assert.deepEqual(await readPublicSubjectCatalog(async () => fullCatalogue), fullCatalogue);
 await assert.rejects(
-  readPublicSubjectCatalog(async () => Array(257).fill({ id: "x", name: "x" })),
+  readPublicSubjectCatalog(async () => Array(MAX_PUBLIC_SUBJECTS + 1).fill({ id: "x", name: "x" })),
   /invalide/,
 );
 console.log(

@@ -97,6 +97,8 @@
 .input:focus { border-color: #a87818; }
 .choiceLabel { margin: 0 0 9px; color: #344b66; font-size: 13px; font-weight: 550; }
 .choices { display: flex; border: 1px solid #dce3eb; border-radius: 15px; padding: 5px; gap: 5px; background: #fff; }
+.journeyChoices { flex-wrap: wrap; }
+.journeyChoices > button { flex: 1 0 106px; }
 .choice { flex: 1; min-height: 44px; display: flex; justify-content: center; align-items: center; gap: 9px; font-size: 14px; color: var(--muted); font-weight: 550; border: 1px solid transparent; border-radius: 10px; background: #fff; cursor: pointer; }
 .choice[aria-pressed=true] { color: var(--ink); border-color: #c4cfdd; box-shadow: 0 3px 8px #142d4e10; font-weight: 650; }
 .choice[aria-pressed=true] svg { color: #96701e; }
@@ -145,6 +147,8 @@
 .tariffCard thead { color: var(--muted); font-size: 11px; }
 .tariffCard th, .tariffCard td { padding: 14px 0; border-bottom: 1px solid #edf0f4; font-weight: 500; }
 .tariffCard :is(th, td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.professionalTariff { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 15px; }
+.professionalTariff p { margin: 10px 0 0; }
 .tariffNote { max-width: 650px; margin: 25px auto 20px; text-align: center; font-size: 13px; line-height: 1.8; color: var(--muted); }
 .tariffNote a { text-decoration: underline; }
 @media (min-width: 900px) { .hero .journeyCard { transform: rotate(1.5deg); } }
