@@ -979,6 +979,23 @@ try {
           headers: { "Content-Type": "application/json", Origin: source },
           body: JSON.stringify(body),
         });
+      const oneProfessionalSession = {
+        ...professionalInput,
+        clientKey: randomUUID(),
+        phone: "0700000160",
+        sessions: professionalInput.sessions.slice(0, 1),
+        quotedTotal: 40_000,
+      };
+      const professionalPost = await post("/api/managed-courses", oneProfessionalSession);
+      assert.equal(professionalPost.status, 200, await professionalPost.clone().text());
+      const { path: professionalContractLink } = await professionalPost.json();
+      const professionalContract = await post("/api/managed-courses/accord", { token: professionalContractLink.split("#")[1] });
+      assert.equal(professionalContract.status, 200, await professionalContract.clone().text());
+      const professionalDetails = await professionalContract.json();
+      assert.equal(professionalDetails.journey, "professionnel");
+      assert.equal(professionalDetails.totalPrice, 40_000);
+      assert.equal(professionalDetails.sessions.length, 1);
+      check("Public HTTP flow creates a professional session and its private contract for exactly 40,000 CFA");
       assert.equal(
         (await post("/api/admin/managed-teacher-payments", {})).status,
         403,
@@ -1098,6 +1115,10 @@ try {
       }
       logs.end();
     }
+  }
+  if (process.env.MANAGED_QA_CONCURRENCY === "true") {
+    const concurrencyQa = await import("./lib/managed-concurrency-qa.mjs");
+    await concurrencyQa.verifyManagedConcurrency({ client, check });
   }
 } catch (error) {
   process.exitCode = 1;
