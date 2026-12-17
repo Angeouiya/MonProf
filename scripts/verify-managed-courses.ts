@@ -593,6 +593,16 @@ assert.match(
   "Chaque étape valide ses propres champs avant de continuer",
 );
 assert.doesNotMatch(
+  managedForm,
+  /<select[^>]*(?:name="subjectId"|value=\{schoolClass\})/,
+  "Classe et matière doivent s’ouvrir dans la page, y compris dans un navigateur intégré",
+);
+assert.match(
+  managedForm,
+  /if \(index === 0 && !selectedSubject\)/,
+  "La demande exige toujours une matière compatible avec le parcours et la classe",
+);
+assert.doesNotMatch(
   readFileSync("src/components/managed/managed-public.module.css", "utf8"),
   /(?:linear|radial|conic)-gradient/,
   "Le design public reste blanc sans dégradé",

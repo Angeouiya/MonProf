@@ -15,10 +15,13 @@ import {
 } from "@/lib/managed-courses-core";
 import styles from "./managed-public.module.css";
 import { ManagedCountryFlag } from "./country-flag";
+import { CourseChoice } from "./course-choice";
 import { defaultManagedWeeklySlots, managedWeeklySessions, orderedManagedSessions, MANAGED_MAX_SESSIONS, MANAGED_MAX_WEEKS, MANAGED_MAX_WEEKLY_SLOTS, MANAGED_WEEK_DAYS, type ManagedScheduleRule, type ManagedWeeklySlot } from "@/lib/managed-course-schedule";
 
 const money = (value: number) => `${value.toLocaleString("fr-FR")} F CFA`;
 const steps = ["Cours", "Séances", "Contact"];
+const classOptions = [{ options: MANAGED_CLASSES.map((level) => ({ id: level, label: level })) }];
+const subjectControlId = "managed-subject-choice";
 type ValidatedControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 export function ManagedRequestForm({
@@ -36,6 +39,7 @@ export function ManagedRequestForm({
   const [journey, setJourney] = useState(initialJourney);
   const [schoolClass, setSchoolClass] = useState<string>(MANAGED_CLASSES[0]);
   const [subjectId, setSubjectId] = useState("");
+  const [openChoice, setOpenChoice] = useState<"class" | "subject" | null>(null);
   const [count, setCount] = useState("4");
   const [customInitialized, setCustomInitialized] = useState(false);
   const [scheduleMode, setScheduleMode] = useState<"WEEKLY" | "DATES">("WEEKLY");
@@ -59,6 +63,14 @@ export function ManagedRequestForm({
   const price = managedPrice(journey, className, validCount ? number : 4);
   const availableSubjects = subjects.filter((subject) => subject.programmes.includes(`${journey}:${className}`));
   const selectedSubject = availableSubjects.find((subject) => subject.id === subjectId);
+  const subjectLabel = TEACHER_JOURNEY_CONFIG[journey].subjectLabel;
+  const subjectPrompt = professional ? "Choisir une compétence" : "Choisir une matière";
+  const subjectOptions = professional
+    ? [{ options: availableSubjects }]
+    : [
+        { label: "Matières", options: availableSubjects.filter((subject) => subject.kind === "SUBJECT") },
+        { label: "Préparation aux examens", options: availableSubjects.filter((subject) => subject.kind === "EXAM") },
+      ];
   const schedule: ManagedScheduleRule = scheduleMode === "WEEKLY"
     ? { mode: "WEEKLY", startDate, weeks, weeklySlots }
     : { mode: "DATES" };
@@ -106,6 +118,7 @@ export function ManagedRequestForm({
   function showStep(next: number) {
     setStep(next);
     setError("");
+    setOpenChoice(null);
     requestAnimationFrame(() => {
       const heading = formRef.current?.querySelector<HTMLElement>(`[data-form-step="${next}"] h2`);
       heading?.focus({ preventScroll: true });
@@ -113,6 +126,13 @@ export function ManagedRequestForm({
     });
   }
   function validateStep(index: number) {
+    if (index === 0 && !selectedSubject) {
+      setStep(0);
+      setOpenChoice("subject");
+      setError(professional ? "Choisissez une compétence pour continuer." : "Choisissez une matière pour continuer.");
+      requestAnimationFrame(() => formRef.current?.querySelector<HTMLButtonElement>(`#${subjectControlId}`)?.focus());
+      return false;
+    }
     const controls = formRef.current?.querySelectorAll<ValidatedControl>(`[data-form-step="${index}"] input, [data-form-step="${index}"] select, [data-form-step="${index}"] textarea`);
     const invalid = controls && Array.from(controls).find((control) => !control.checkValidity());
     if (!invalid) {
@@ -195,7 +215,14 @@ export function ManagedRequestForm({
               <p className={styles.choiceLabel} id="managed-journey-label">Parcours</p>
               <div className={`${styles.choices} ${styles.journeyChoices}`} role="group" aria-labelledby="managed-journey-label">
                 {TEACHER_JOURNEYS.map((value) => (
-                  <button type="button" key={value} className={styles.choice} aria-pressed={journey === value} onClick={() => { if (journey !== value) { setJourney(value); setSubjectId(""); } }}>
+                  <button type="button" key={value} className={styles.choice} aria-pressed={journey === value} onClick={() => {
+                    if (journey !== value) {
+                      setJourney(value);
+                      setSubjectId("");
+                      setOpenChoice(null);
+                      setError("");
+                    }
+                  }}>
                     {value === "professionnel" ? <BriefcaseBusiness size={17} aria-hidden="true" /> : <ManagedCountryFlag journey={value} />}
                     {value === "professionnel" ? MANAGED_PROFESSIONAL_CLASS : TEACHER_JOURNEY_CONFIG[value].shortLabel}
                   </button>
@@ -203,13 +230,34 @@ export function ManagedRequestForm({
               </div>
             </div>
             <div className={`${styles.full} ${professional ? "" : styles.courseFields}`}>
-            {!professional && <label className={styles.field}>Classe<select className={styles.input} value={schoolClass} onChange={(event) => { setSchoolClass(event.target.value); setSubjectId(""); }}>{MANAGED_CLASSES.map((level) => <option key={level}>{level}</option>)}</select></label>}
-            <label className={styles.field}>{TEACHER_JOURNEY_CONFIG[journey].subjectLabel}<select className={styles.input} name="subjectId" required value={subjectId} onChange={(event) => setSubjectId(event.target.value)}><option value="" disabled>Choisir</option>{professional ? availableSubjects.map((subject) => (
-              <option key={subject.id} value={subject.id}>{subject.label}</option>
-            )) : (["SUBJECT", "EXAM"] as const).map((kind) => {
-              const options = availableSubjects.filter((subject) => subject.kind === kind);
-              return options.length > 0 ? <optgroup key={kind} label={kind === "EXAM" ? "Préparation aux examens" : "Matières"}>{options.map((subject) => <option key={subject.id} value={subject.id}>{subject.label}</option>)}</optgroup> : null;
-            })}</select></label>
+              {!professional && <CourseChoice
+                id="managed-class-choice"
+                label="Classe"
+                placeholder="Choisir une classe"
+                groups={classOptions}
+                value={schoolClass}
+                open={openChoice === "class"}
+                onOpenChange={(open) => setOpenChoice(open ? "class" : null)}
+                onSelect={(value) => {
+                  if (schoolClass !== value) {
+                    setSchoolClass(value);
+                    setSubjectId("");
+                  }
+                  setError("");
+                }}
+              />}
+              <CourseChoice
+                id={subjectControlId}
+                label={subjectLabel}
+                placeholder={subjectPrompt}
+                searchLabel={professional ? "Rechercher une compétence" : "Rechercher une matière"}
+                groups={subjectOptions}
+                value={subjectId}
+                open={openChoice === "subject"}
+                invalid={step === 0 && Boolean(error) && !selectedSubject}
+                onOpenChange={(open) => setOpenChoice(open ? "subject" : null)}
+                onSelect={(value) => { setSubjectId(value); setError(""); }}
+              />
             </div>
             <div className={styles.full}>
               <p className={styles.choiceLabel} id="managed-format-label">Où se déroule le cours ?</p>
@@ -273,7 +321,7 @@ export function ManagedRequestForm({
       </fieldset>
       <div className={styles.summary} aria-live="polite" aria-atomic="true"><div><p>{validCount ? number : "—"} séances · 2 h chacune</p><small>{money(price.perSession)} / séance</small></div><strong>{validCount ? money(price.total) : "—"}</strong></div>
       <input name="website" aria-hidden="true" tabIndex={-1} autoComplete="off" hidden />
-      {error && <p role="alert" className={styles.error}>{error}</p>}
+      {error && <p id="managed-form-error" role="alert" className={styles.error}>{error}</p>}
       <div className={styles.formActions}>
         {step > 0 && <button type="button" className={styles.secondaryButton} onClick={() => showStep(step - 1)} disabled={busy}><ArrowLeft size={16} aria-hidden="true" /><span>Retour</span></button>}
         {step < 2

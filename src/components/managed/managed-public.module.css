@@ -90,11 +90,25 @@
 .fields[hidden], .form [hidden] { display: none !important; }
 .field { display: block; font-size: 13px; font-weight: 550; color: #344b66; min-width: 0; }
 .full { grid-column: 1 / -1; }
-.courseFields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.courseFields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
 .input { display: block; width: 100%; min-width: 0; min-height: 48px; border: 1px solid #cdd6e0; border-radius: 12px; background: #fff; color: #142d4e; padding: 10px 12px; font-size: 16px; font-weight: 400; margin-top: 8px; transition: border-color .15s; }
 .input:hover { border-color: #8293a7; }
 .input::placeholder { color: #6f8094; }
 .input:focus { border-color: #a87818; }
+.courseChoiceTrigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; cursor: pointer; }
+.courseChoiceTrigger > svg { flex: none; }
+.courseChoiceTrigger[aria-expanded=true] > svg { transform: rotate(180deg); }
+.courseChoiceTrigger[data-invalid=true] { border-color: #b85c53; }
+.courseChoicePanel { margin-top: 6px; padding: 7px; border: 1px solid #cdd6e0; border-radius: 12px; background: #fff; }
+.courseChoicePanel > input { margin: 0 0 7px; }
+.courseChoiceOptions { max-height: 15rem; overflow-y: auto; overscroll-behavior: contain; }
+.courseChoiceOptions ul { list-style: none; margin: 0; padding: 0; }
+.courseChoiceOptions ul + ul { margin-top: 4px; }
+.courseChoiceHeading, .courseChoiceOptions p { padding: 8px; color: var(--muted); font-size: 12px; }
+.courseChoiceOptions button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 8px; border-radius: 8px; text-align: left; color: var(--ink); cursor: pointer; }
+.courseChoiceOptions button:hover, .courseChoiceOptions button[aria-pressed=true] { background: #f1f5fa; }
+.courseChoiceOptions button:focus-visible { outline-offset: -2px; }
+.courseChoiceOptions button > svg { flex: none; }
 .choiceLabel { margin: 0 0 9px; color: #344b66; font-size: 13px; font-weight: 550; }
 .choices { display: flex; border: 1px solid #dce3eb; border-radius: 15px; padding: 5px; gap: 5px; background: #fff; }
 .journeyChoices { flex-wrap: wrap; }
