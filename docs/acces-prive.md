@@ -1,18 +1,18 @@
-# Accès privé
+# Connexion des administrateurs
 
-Les liens publics ouvrent uniquement les espaces client et professeur. Le formulaire d’administration est accessible avec le lien privé fourni au responsable, dans un navigateur déconnecté des autres espaces. L’email du compte actif, son mot de passe et les permissions restent obligatoires.
+Partager [competence.ci/admin](https://competence.ci/admin) avec les administrateurs. Le navigateur ouvre le formulaire sur le domaine www. Chaque personne saisit son email et son mot de passe, y compris sur téléphone. Aucun fichier ni clé à entrer. Si un autre espace est ouvert, le navigateur propose de le fermer ou d’utiliser une fenêtre privée.
 
-Le lien utilise le chemin `/acces-prive` sur l’hôte canonique et une clé dans le fragment. La page retire le fragment avant d’échanger la clé par POST sur le même hôte. Le serveur délivre un cookie signé, réservé à cet hôte, pour douze heures au maximum. Le bouton de déconnexion efface le cookie. Après un changement de mot de passe, la session est révoquée et le formulaire permet une nouvelle authentification sur le même appareil.
+L’adresse est absente des menus publics et le formulaire est exclu de l’indexation. L’adresse est facile à deviner. Toute personne peut afficher le formulaire. Les données exigent toujours une session administrateur valide, un compte actif et les permissions correspondantes.
 
-## Ouvrir une adresse enregistrée
+## Fonctionnement sur Cloudflare
 
-L’adresse du formulaire seule ne donne aucun accès. Si le navigateur ne dispose plus de l’autorisation d’entrée, il affiche un écran neutre. Rouvrir le lien complet d’origine ou choisir le fichier HTML privé sur cet écran. Le navigateur lit ce fichier sur place sans l’exécuter et vérifie la clé par le parcours habituel. Sans clé valide, le formulaire et les données restent inaccessibles. Aucun lien vers cet écran ne figure dans les espaces publics.
+Seule la navigation vers le formulaire peut obtenir un cookie d’entrée signé sans clé. Le cookie est réservé à l’hôte, valable douze heures au plus et effacé à la déconnexion. Il ne prouve aucune identité. Les requêtes de préchargement et les appels aux API privées ne le créent pas. Les autres pages et API d’administration restent masquées sans session et cookie d’entrée. Après un changement de mot de passe, la session est révoquée et le formulaire permet une nouvelle authentification.
 
-## Remplacement du lien
+## Compatibilité avec les anciens liens
 
-Générer 32 octets aléatoires avec un générateur cryptographique et encoder les octets en 64 caractères hexadécimaux minuscules. Conserver la clé dans un gestionnaire de mots de passe. Le lien se termine par `#` suivi de cette clé. Ne jamais mettre la clé dans le chemin, une chaîne de requête, le dépôt ou les journaux.
+Les anciens liens avec un fragment sur `/acces-prive` restent compatibles. Le navigateur retire le fragment avant d’échanger la clé par POST sur le même hôte. Ne jamais mettre de clé dans le chemin, une chaîne de requête, le dépôt ou les journaux.
 
-Définir le secret Cloudflare `ADMIN_ENTRY_SHA256` avec le SHA-256 en hexadécimal du **texte de 64 caractères**, sans saut de ligne. Vérifier le nouvel accès sur la version candidate avant de la publier. Le changement d’empreinte invalide le lien précédent et les cookies d’entrée précédents. Sans cette configuration, l’accès reste fermé.
+La signature nécessite toujours les secrets Cloudflare `NEXTAUTH_SECRET` et `ADMIN_ENTRY_SHA256`. Ce dernier contient le SHA-256 hexadécimal du texte de l’ancienne clé de 64 caractères, sans saut de ligne. Changer cette empreinte invalide les anciens liens et les cookies précédents. Le lien court continue de fonctionner avec une configuration valide. Vérifier la version candidate avant toute publication.
 
 ## Vérification
 

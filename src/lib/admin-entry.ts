@@ -16,13 +16,21 @@ function signature(expires: number, env: Settings) {
   return createHmac("sha256", secret).update(`competence:entry:v1:${digest}:${expires}`).digest("hex");
 }
 
-export function issueEntry(key: string, env = settings(), now = Date.now()) {
+// This cookie opens the sign-in form only. It never authenticates a user.
+export function issueLoginPageTicket(env = settings(), now = Date.now()) {
   const expires = Math.floor(now / 1000) + ENTRY_SECONDS;
   const mac = signature(expires, env);
-  if (!mac || !/^[a-f0-9]{64}$/.test(key)) return null;
+  return mac ? `${expires}.${mac}` : null;
+}
+
+// Retain the key check for previously distributed fragment links.
+export function issueEntry(key: string, env = settings(), now = Date.now()) {
+  if (!/^[a-f0-9]{64}$/.test(key)) return null;
+  const ticket = issueLoginPageTicket(env, now);
+  if (!ticket) return null;
   const digest = createHash("sha256").update(key).digest("hex");
   if (!timingSafeEqual(Buffer.from(digest), Buffer.from(env.ADMIN_ENTRY_SHA256!.trim()))) return null;
-  return `${expires}.${mac}`;
+  return ticket;
 }
 
 export function validEntry(value: string | undefined, env = settings(), now = Date.now()) {
