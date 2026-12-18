@@ -1,3 +1,5 @@
+import { formatFCFA as money } from "@/lib/format";
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -5,8 +7,9 @@ import { requireAdmin } from "@/lib/session";
 import { hasAdminPermission } from "@/lib/admin-permissions";
 import { ManagedAction } from "@/components/managed/action";
 import styles from "@/components/managed/workspace.module.css";
-const money = (n: number) => `${n.toLocaleString("fr-FR")} F CFA`;
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Partenaires" };
+
 export default async function ManagedPartners({
   searchParams,
 }: {
@@ -63,12 +66,12 @@ export default async function ManagedPartners({
   const summary = new Map(totals.map((t) => [t.id, t]));
   return (
     <div className={styles.page}>
-      <header className={styles.heading}>
+      <header data-space-heading className={styles.heading}>
         <div>
           <p className={styles.eyebrow}>Gestion interne</p>
           <h1>Partenaires</h1>
           <p className={styles.muted}>
-            Un numéro, un partenaire, tous ses dossiers réunis.
+            Retrouvez les dossiers et les règlements de chaque partenaire.
           </p>
         </div>
         <Link
@@ -115,7 +118,7 @@ export default async function ManagedPartners({
               <div>
                 <strong>{p.name}</strong>
                 <p className={styles.muted}>
-                  {p.phone} · {Number(t?.dossiers ?? 0)} dossier(s) ·{" "}
+                  {p.phone} · {formatQuantity(Number(t?.dossiers ?? 0), "dossier")} ·{" "}
                   {p.active ? "Actif" : "Désactivé"}
                 </p>
               </div>

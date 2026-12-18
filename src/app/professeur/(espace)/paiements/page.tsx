@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronDown, ReceiptText, ShieldCheck, WalletCards } from "lucide-react";
@@ -24,6 +25,8 @@ import { TeacherPayoutRequestForm } from "@/components/professor/teacher-payout-
 import { getPlatformRuntimeSettings } from "@/lib/platform-settings";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Mes paiements" };
 
 export default async function ProfesseurPaiementsPage() {
   const pageStartedAt = Date.now();
@@ -463,7 +466,7 @@ export default async function ProfesseurPaiementsPage() {
                     <InfoLine label="Méthode" value={payout.method ? paymentMethodLabel(payout.method) : "Non précisée"} />
                     {payout.paymentPhone && <InfoLine label="Numéro payé" value={payout.paymentPhone} />}
                     <InfoLine label="Statut" value={payoutStatusLabel(payout.status)} />
-                    <InfoLine label="Réservations" value={`${payout.allocations.length} ligne(s)`} />
+                    <InfoLine label="Réservations" value={`${formatQuantity(payout.allocations.length, "ligne")}`} />
                     <InfoLine label="Frais de transfert pris en charge" value={formatFCFA(payout.transferFeeCoveredByPlatform)} />
                     <InfoLine label="Montant déduit du net" value={formatFCFA(0)} />
                   </div>

@@ -18,7 +18,8 @@ const checks = [
     ok:
       /export const viewport/.test(layout)
       && /viewportFit:\s*"cover"/.test(layout)
-      && /themeColor:\s*"#111B4D"/.test(layout)
+      && /themeColor:\s*"#17395E"/.test(layout)
+      && /theme_color:\s*"#17395E"/.test(manifest)
       && /colorScheme:\s*"light"/.test(layout),
   },
   {
@@ -28,7 +29,7 @@ const checks = [
       && /start_url:\s*"\/"/.test(manifest)
       && /scope:\s*"\/"/.test(manifest)
       && /background_color:\s*"#FFFFFF"/.test(manifest)
-      && /theme_color:\s*"#111B4D"/.test(manifest),
+      && /theme_color:\s*"#17395E"/.test(manifest),
   },
   {
     label: "Manifest exposes padded any, maskable and Apple brand icons",

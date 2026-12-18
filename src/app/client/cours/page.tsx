@@ -29,6 +29,8 @@ function courseHref(tab: ClientCourseTab, page: number, search: string) {
   return `/client/cours?${params.toString()}`;
 }
 
+export const metadata = { title: "Cours" };
+
 export default async function CoursPage({
   searchParams,
 }: {

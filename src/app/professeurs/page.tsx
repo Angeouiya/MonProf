@@ -98,6 +98,8 @@ const SORTS = [
   { value: "experience", label: "Plus expérimentés" },
 ];
 
+export const metadata = { title: "Professeurs" };
+
 export default async function TeachersPage({
   searchParams,
 }: {

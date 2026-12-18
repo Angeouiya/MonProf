@@ -1,3 +1,5 @@
+import { managedCoursesEnabled } from "@/lib/managed-courses-core";
+import { CourseGuide } from "@/components/managed/course-guide";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -147,7 +149,11 @@ const JOURNEY_SIGNALS = [
   },
 ];
 
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Comment ça marche ?", description: "Découvrez comment préparer une demande et organiser vos séances avec l’équipe Compétence." };
+
 export default function CommentCaMarchePage() {
+  if (managedCoursesEnabled()) return <CourseGuide />;
   return (
     <PublicLayout>
       {/* HEADER */}

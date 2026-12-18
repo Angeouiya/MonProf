@@ -1,3 +1,4 @@
+import { formatFCFA as money } from "@/lib/format";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -9,7 +10,6 @@ import { AdminMarketplaceDisputeActions } from "@/components/marketplace/admin-m
 import { AdminMarketplaceReviewAction } from "@/components/marketplace/admin-marketplace-review-action";
 
 export const dynamic = "force-dynamic";
-const money = (value: number) => `${new Intl.NumberFormat("fr-FR").format(value)} FCFA`;
 const statusLabels: Record<string, string> = {
   SEARCHING: "Recherche", OFFERED: "Proposition envoyée", ACCEPTED: "Acceptée",
   IN_PROGRESS: "En cours", AWAITING_CLIENT: "À confirmer", COMPLETED: "Terminée",
@@ -20,6 +20,8 @@ const offerLabels: Record<string, string> = {
   DECLINED: "Refusée", EXPIRED: "Expirée", REVOKED: "Retirée",
 };
 type Context = { params: Promise<{ id: string }> };
+
+export const metadata = { title: "Détail de la mission" };
 
 export default async function AdminMarketplaceMissionPage({ params }: Context) {
   const admin = await requireAdmin("FINANCE_VIEW");

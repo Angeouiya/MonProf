@@ -35,6 +35,8 @@ function reservationHref(tab: ClientReservationTab, page: number, search: string
   return `/client/reservations?${params.toString()}#dossiers`;
 }
 
+export const metadata = { title: "Mes réservations" };
+
 export default async function ReservationsPage({
   searchParams,
 }: {

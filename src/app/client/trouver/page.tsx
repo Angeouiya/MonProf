@@ -6,6 +6,8 @@ import { ClientMarketplaceSearch } from "@/components/marketplace/client-marketp
 import { filterLevelsForJourney, filterSubjectsForJourney } from "@/lib/catalog-journey";
 import { parseTeacherJourney, TEACHER_JOURNEYS } from "@/lib/teacher-journeys";
 
+export const metadata = { title: "Trouver un professeur" };
+
 export default async function TrouverProfesseurPage({
   searchParams,
 }: {

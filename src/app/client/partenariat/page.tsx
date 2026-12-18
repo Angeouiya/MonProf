@@ -22,6 +22,8 @@ import { PartnerInterestForm } from "@/app/partenariat/partner-interest-form";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Partenariat" };
+
 export default function ClientPartenariatPage() {
   if (CUSTOMER_PROMOTIONS_CLOSED) redirect("/client");
   return (
@@ -63,7 +65,7 @@ export default function ClientPartenariatPage() {
       <ClientFocusPanel
         eyebrow="Règle simple"
         title="La commission se calcule sur le montant du cours uniquement."
-        description="Transport, frais de service Compétence.CI et frais techniques Jèko sont exclus. Le professeur garde son montant exact. Exemple : sur un cours éligible de 20 000 FCFA, votre commission est de 2 000 FCFA."
+        description="Transport, frais de service Compétence.CI et frais techniques Jèko sont exclus. Le professeur garde son montant exact. Exemple : sur un cours éligible de 20 000 F CFA, votre commission est de 2 000 F CFA."
         icon={ShieldCheck}
         action={
           <Button

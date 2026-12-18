@@ -1,5 +1,6 @@
 "use client";
 
+import { formatQuantity } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -230,7 +231,7 @@ export function TeacherNotificationModal({ open, onOpenChange, teacherId, teache
     selectedBooking ? `Réservation : ${selectedBooking.reference} - ${selectedBooking.subjectName} (${selectedBooking.levelName})` : "",
     `Professeur : ${teacherName}`,
     `Résultat : ${callOutcomeLabel}`,
-    callDuration ? `Durée estimée : ${callDuration} minute(s)` : "",
+    callDuration ? `Durée estimée : ${formatQuantity(Number(callDuration), "minute")}` : "",
     "",
     callNote.trim() ? `Compte rendu : ${callNote.trim()}` : message.trim() || defaultMessage,
   ].filter(Boolean).join("\n");
@@ -419,7 +420,7 @@ export function TeacherSanctionModal({ open, onOpenChange, teacherId, bookings, 
           <FieldSelect label="Type" value={type} onValueChange={setType} items={sanctionTypes} />
           <Field label="Motif" value={reason} onChange={setReason} />
           <TextField label="Description" value={description} onChange={setDescription} />
-          {type === "FINANCIAL" && <Field label="Montant retenu (FCFA)" type="number" value={amount} onChange={setAmount} />}
+          {type === "FINANCIAL" && <Field label="Montant retenu (F CFA)" type="number" value={amount} onChange={setAmount} />}
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Annuler</Button>
@@ -473,7 +474,7 @@ export function TeacherStatusModal({ open, onOpenChange, teacherName, bookingsCo
                 <p className="mt-1 opacity-80">{selectedPolicy.description}</p>
               </div>
               <span className="w-fit rounded-full border border-current/20 bg-white px-2.5 py-1 text-xs font-bold">
-                {bookingsCount} réservation(s) suivie(s)
+                {formatQuantity(bookingsCount, "réservation suivie", "réservations suivies")}
               </span>
             </div>
             <ul className="mt-3 grid gap-1.5 text-xs font-medium opacity-85 sm:grid-cols-2">

@@ -1,11 +1,11 @@
 .shell {
-  --ink: #142a43;
-  --muted: #506176;
-  --line: #dce4ed;
+  --ink: var(--ci-ink);
+  --muted: var(--ci-muted);
+  --line: var(--ci-line);
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  background: #f8f9fc;
+  background: var(--ci-bg);
   color: var(--ink);
 }
 .shell *, .form * { box-sizing: border-box; }
@@ -222,4 +222,76 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .shell *, .form * { transition: none !important; scroll-behavior: auto !important; }
+}
+
+.returnRow { margin: -14px 0 12px; }
+.returnRow button { background: transparent; border-color: transparent; padding-inline: 4px; box-shadow: none; }
+.desktopNav { gap: clamp(15px, 2vw, 28px); }
+.desktopNav > a { gap: 7px; }
+.desktopNav > a[aria-current], .mobileMenu a[aria-current] { color: var(--ci-primary); font-weight: 700; }
+.desktopNav > a[aria-current] { box-shadow: inset 0 -2px var(--ci-accent); }
+.mobileMenu a[aria-current] { background: var(--ci-tint); }
+.account, .accountMenu[open] .account { border-color: var(--ci-primary); color: #fff; background: var(--ci-primary); }
+.account:hover { color: #fff; background: var(--ci-hover); }
+.footerBrand { font-size: .92rem; font-weight: 700; color: var(--ci-ink); }
+.footerLinks a { display: inline-flex; align-items: center; min-height: 36px; font-size: .83rem; }
+.pageHeader p { max-width: 60ch; margin-inline: auto; line-height: 1.65; font-size: .96rem; }
+.pageHeader h1 { text-wrap: balance; font-weight: 670; }
+.contactLayout { max-width: 1020px; display: grid; align-items: start; gap: 24px; margin: auto; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); }
+.contactLayout .form { border-radius: var(--ci-radius); min-width: 0; }
+.contactLayout textarea { resize: vertical; }
+.contactDetails, .guide, .shell [data-reading-page] {
+  padding: clamp(20px, 3vw, 36px);
+  background: white;
+  border: 1px solid var(--ci-line);
+  border-radius: var(--ci-radius);
+  box-shadow: var(--ci-shadow);
+  min-width: 0;
+}
+.contactDetails { display: grid; gap: 12px; }
+.contactDetails a, .contactDetails p { display: flex; align-items: center; gap: 9px; font-size: .93rem; line-height: 1.6; color: var(--muted); overflow-wrap: anywhere; }
+.contactDetails svg { flex-shrink: 0; color: var(--ci-primary); }
+.contactDetails a { font-weight: 630; min-height: 44px; color: var(--ci-primary); }
+.contactDetails a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.contactDetails hr { border-color: var(--line); margin-block: 4px; }
+.guide, .guideActions { max-width: 780px; margin-inline: auto; }
+.guide li { display: flex; align-items: flex-start; gap: 16px; }
+.guide li + li { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 22px; }
+.guide h2, .contactDetails h2 { font-weight: 660; letter-spacing: -.025em; font-size: 1.15rem; }
+.guide p, .guideActions p { font-size: .96rem; line-height: 1.7; margin-top: 5px; color: var(--muted); }
+.guideActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; text-align: center; }
+.guideActions p { flex: 1 0 100%; }
+.shell [data-reading-page] { color: var(--ci-ink); line-height: 1.8; overflow-wrap: anywhere; }
+.shell [data-reading-page] h1 { font-size: clamp(1.65rem, 4vw, 2.25rem); font-weight: 680; letter-spacing: -.04em; line-height: 1.15; }
+.shell [data-reading-page] h2 { font-weight: 650; letter-spacing: -.02em; }
+.shell [data-reading-page] [data-version] { margin: 12px 0 24px; padding-bottom: 20px; border-bottom: 1px solid var(--ci-line); }
+.shell [data-reading-page] :is(p,li) { color: var(--muted); }
+.shell [data-reading-page] :is(p,li) a { text-decoration: underline; text-underline-offset: 3px; }
+.shell .journey small, .shell .serviceItem p { font-size: .84rem; }
+.shell .serviceItem h2 { font-size: .94rem; }
+.shell .tariffCard table { font-size: .9rem; }
+@media (max-width: 980px) {
+  .desktopNav { display: none; }
+  .mobileActions { display: flex; }
+}
+@media (max-width: 760px) {
+  .contactLayout { grid-template-columns: minmax(0,1fr); gap: 18px; }
+  .contactLayout .fields { grid-template-columns: minmax(0,1fr); }
+  .returnRow { margin: -10px 0 10px; }
+  .pageHeader p { margin-inline: 0; font-size: .92rem; }
+  .footerLinks { gap: 3px 16px; }
+  .guide li { gap: 10px; }
+  .guide .flag { flex-basis: 34px; height: 34px; }
+  .guideActions a { width: 100%; }
+  .shell .tariffCard table { font-size: .82rem; }
+  .accountMenu > nav { max-width: calc(100vw - 86px); }
+}
+@media (max-width: 359px) {
+  .headerInner { gap: 5px; padding-inline: 10px; }
+  .shell .journey small { font-size: .77rem; }
+  .heroActions a { flex: 1 1 100%; }
+  .mobileActions { gap: 5px; }
+  .account { padding-inline: 7px; }
+  .tariffCard { padding: 15px; }
+  .tariffCard h2 { font-size: 1.1rem; }
 }

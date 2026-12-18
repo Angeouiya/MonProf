@@ -26,6 +26,8 @@ function reviewHref(pendingPage: number, historyPage: number) {
   return `/client/avis${params.size ? `?${params.toString()}` : ""}`;
 }
 
+export const metadata = { title: "Mes avis" };
+
 export default async function AvisPage({
   searchParams,
 }: {

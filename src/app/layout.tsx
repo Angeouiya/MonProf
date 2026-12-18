@@ -28,9 +28,9 @@ function resolveMetadataBase() {
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
   applicationName: "Compétence",
-  title: "Compétence — Professeurs vérifiés pour cours à domicile et en ligne",
+  title: { default: "Compétence · Cours particuliers et formations en Côte d’Ivoire", template: "%s · Compétence" },
   description:
-    "Plateforme ivoirienne de réservation de cours à domicile et en ligne avec des professeurs vérifiés, un paiement sécurisé et un suivi service client complet.",
+    "Cours particuliers et formations professionnelles en Côte d’Ivoire. Notre équipe vous accompagne à domicile ou en ligne.",
   keywords: [
     "cours à domicile",
     "Côte d'Ivoire",
@@ -41,9 +41,6 @@ export const metadata: Metadata = {
     "Compétence",
   ],
   authors: [{ name: "Compétence" }],
-  alternates: {
-    canonical: "/",
-  },
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
@@ -65,9 +62,9 @@ export const metadata: Metadata = {
   },
   category: "education",
   openGraph: {
-    title: "Compétence — Professeurs vérifiés en Côte d'Ivoire",
+    title: "Compétence · Cours et formations en Côte d’Ivoire",
     description:
-      "Trouvez un professeur vérifié, réservez votre cours et payez en toute sécurité. Le professeur est payé seulement après confirmation du cours.",
+      "Choisissez votre parcours et vos créneaux. Notre équipe organise vos cours à domicile ou en ligne.",
     siteName: "Compétence",
     type: "website",
     locale: "fr_CI",
@@ -78,7 +75,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#111B4D",
+  themeColor: "#17395E",
   colorScheme: "light",
 };
 

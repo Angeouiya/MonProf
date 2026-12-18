@@ -21,6 +21,8 @@ import {
 export const dynamic = "force-dynamic";
 const MISSION_PAGE_SIZE = 20;
 
+export const metadata = { title: "Mes missions" };
+
 export default async function ProfesseurMissionsPage({
   searchParams,
 }: {

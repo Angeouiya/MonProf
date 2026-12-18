@@ -10,6 +10,8 @@ import { WebPushControl } from "@/components/shared/web-push-control";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Paramètres" };
+
 export default async function ProfesseurParametresPage() {
   const { teacher } = await requireTeacher();
   const profile = await db.teacher.findUnique({

@@ -1,19 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BellRing, LoaderCircle } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { buildSubscriptionPayload, ensureCurrentPushSubscription } from "@/lib/web-push-client";
 
 const PUSH_PROMPT_DISMISSED_KEY = "competence:push-prompt-dismissed-on-device:v1";
@@ -224,60 +213,22 @@ export function WebPushRealtime({ initialNotificationCount = 0 }: { initialNotif
     };
   }, [refreshState, sendAutomaticDeviceTest, synchronizePushSubscription]);
 
+  if (!permissionPromptOpen) return null;
+
   return (
-    <AlertDialog
-      open={permissionPromptOpen}
-      onOpenChange={(open) => {
-        if (!open && !permissionSaving) dismissPermissionPrompt();
-      }}
-    >
-      <AlertDialogContent className="max-w-md overflow-hidden border-[#D9E1EF] bg-white p-0">
-        <AlertDialogHeader className="items-center px-5 pb-4 pt-6 text-center sm:px-7">
-          <div className="mb-2 flex h-24 w-24 items-center justify-center rounded-3xl bg-white shadow-[0_12px_35px_rgba(17,27,77,0.14)] ring-1 ring-[#E3E8F2]">
-            <Image
-              src="/images/brand/competence-notification-monogram-tile-512.png"
-              alt="Icône Compétence"
-              width={84}
-              height={84}
-              priority
-              className="h-[84px] w-[84px] object-contain"
-            />
-          </div>
-          <AlertDialogTitle className="text-xl font-black tracking-tight text-[#111B4D]">
-            Recevez les alertes Compétence
-          </AlertDialogTitle>
-          <AlertDialogDescription className="max-w-sm text-sm font-semibold leading-6 text-[#526079]">
-            Activez cet appareil pour recevoir instantanément les informations importantes, même lorsque l'application est fermée.
-          </AlertDialogDescription>
-          {permissionError && (
-            <p role="alert" className="mt-2 rounded-xl border border-[#F0CACA] bg-[#FFF6F6] px-3 py-2 text-sm font-bold leading-5 text-[#8A1C1C]">
-              {permissionError}
-            </p>
-          )}
-        </AlertDialogHeader>
-        <AlertDialogFooter className="grid grid-cols-1 gap-2 border-t border-[#E6EAF3] bg-[#FAFBFD] p-4 sm:grid-cols-2 sm:p-5">
-          <AlertDialogCancel
-            type="button"
-            onClick={dismissPermissionPrompt}
-            disabled={permissionSaving}
-            className="min-h-11 rounded-xl border-[#D9E1EF] bg-white text-[#111B4D]"
-          >
-            Plus tard
-          </AlertDialogCancel>
-          <AlertDialogAction
-            type="button"
-            disabled={permissionSaving}
-            onClick={(event) => {
-              event.preventDefault();
-              void enableAndTestPush();
-            }}
-            className="min-h-11 rounded-xl bg-[#111B4D] text-white hover:bg-[#1E2A78]"
-          >
-            {permissionSaving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <BellRing className="h-4 w-4" />}
-            {permissionSaving ? "Activation..." : "Activer maintenant"}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <aside data-push-invite aria-label="Notifications de cet appareil">
+      <BellRing size={20} aria-hidden="true" />
+      <div>
+        <strong>Recevoir les alertes sur cet appareil</strong>
+        {permissionError && <p role="alert">{permissionError}</p>}
+      </div>
+      <div>
+        <button type="button" onClick={dismissPermissionPrompt} disabled={permissionSaving}>Plus tard</button>
+        <button type="button" disabled={permissionSaving} onClick={() => void enableAndTestPush()}>
+          {permissionSaving && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}
+          {permissionSaving ? "Activation…" : "Activer les alertes"}
+        </button>
+      </div>
+    </aside>
   );
 }

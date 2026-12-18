@@ -240,23 +240,23 @@ export function TeacherControlPanelClient({
   return (
     <Card className="overflow-hidden border-violet-100 bg-white">
       <CardHeader className="border-b border-violet-100 bg-violet-50/55">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
               {hasRisk ? <ShieldAlert className="h-4 w-4 text-red-700" /> : <Wallet className="h-4 w-4 text-[#1E2A78]" />}
               Centre de contrôle professeur
             </CardTitle>
             <p className="mt-1 text-sm text-muted-foreground">
-              Synthèse exploitable pour décider, copier le dossier et transmettre les informations sans perdre le fil opérationnel.
+              Consultez les missions, les règlements et les alertes de ce professeur.
             </p>
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <Badge variant="outline" className="w-fit border-violet-200 bg-white text-violet-800">
-              Comptabilité agence, sans wallet
+              Règlements gérés par l’agence
             </Badge>
             <Button type="button" variant="outline" onClick={copyBriefing}>
               <ClipboardCopy className="mr-1.5 h-4 w-4" />
-              Copier briefing
+              Copier le résumé
             </Button>
             {whatsAppUrl ? (
               <Button asChild type="button" variant="outline" className="border-blue-100 text-blue-800 hover:bg-blue-50">

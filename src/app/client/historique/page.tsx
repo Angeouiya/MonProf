@@ -16,6 +16,8 @@ const statusLabels: Record<(typeof MARKETPLACE_ARCHIVED_STATUSES)[number], strin
   EXPIRED: "Recherche terminée sans professeur",
 };
 
+export const metadata = { title: "Historique des cours" };
+
 export default async function ClientHistoriquePage({
   searchParams,
 }: {

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -48,7 +49,7 @@ const navGroups: Array<{ label: string; items: ProfessorNavItem[] }> = [
       { href: "/professeur/disponibilites", label: "Disponibilités", icon: CalendarClock },
       { href: "/professeur/paiements", label: "Paiements", icon: CreditCard },
       { href: "/professeur/messages", label: "Service client", icon: MessageSquareText },
-      { href: "/professeur/avis", label: "Avis & qualité", icon: MessageSquareText },
+      { href: "/professeur/avis", label: "Avis et qualité", icon: MessageSquareText },
       { href: "/professeur/profil", label: "Profil & mini-CV", icon: User },
     ],
   },
@@ -127,21 +128,19 @@ export function ProfessorLayout({
   }, [pathname]);
 
   if (managedMode) return <div data-managed-professor-shell className={workspace.profShell}>
-    <WebPushRealtime initialNotificationCount={notificationCount} />
     <header className={workspace.profHeader}>
       <Link href="/professeur/accompagnement" className="flex min-w-0 items-center" aria-label="Compétence · mes missions"><BrandLogo size="sm" /></Link>
-      <nav className={workspace.desktopNav} aria-label="Navigation professeur ordinateur">{managedNavItems.map((item) => <Link key={item.href} href={item.href} prefetch={false} aria-current={isActive(item) ? "page" : undefined}>{item.label}</Link>)}</nav>
+      <nav className={workspace.desktopNav} aria-label="Navigation professeur ordinateur">{managedNavItems.map((item) => <Link key={item.href} href={item.href} prefetch={false} aria-current={isActive(item) ? "page" : undefined} className="inline-flex"><item.icon size={16} aria-hidden="true" />{item.label}</Link>)}</nav>
       <div className="flex items-center gap-2"><Link href="/professeur/notifications" className="relative flex h-11 w-11 items-center justify-center rounded-xl border" aria-label={`Notifications : ${notificationCount} non lues`}><Bell className="h-5 w-5" />{notificationCount > 0 && <span className="absolute -right-1 -top-1 rounded-full border bg-white px-1 text-xs">{notificationCount > 99 ? "99+" : notificationCount}</span>}</Link>
-        <ImportantActionConfirm title="Vous déconnecter ?" description="Vos missions, messages et écritures restent conservés." confirmLabel="Me déconnecter" onConfirm={() => secureSignOut("/professeur/connexion")} trigger={<Button variant="outline" aria-label="Déconnexion professeur" className="h-11 w-11 bg-white text-slate-900"><LogOut className="h-5 w-5" /></Button>} />
+        <ImportantActionConfirm title="Vous déconnecter ?" description="Vos missions, vos messages et vos paiements resteront accessibles à votre prochaine connexion." confirmLabel="Me déconnecter" onConfirm={() => secureSignOut("/professeur/connexion")} trigger={<Button variant="outline" aria-label="Déconnexion professeur" className="h-11 w-11 bg-white text-slate-900"><LogOut className="h-5 w-5" /></Button>} />
       </div>
     </header>
-    <main>{children}</main>
-    <footer className="mx-auto flex max-w-6xl flex-wrap gap-5 border-t p-5 text-sm text-slate-700"><Link className="underline" href="/conditions-utilisation">CGU</Link><Link className="underline" href="/politique-confidentialite">Confidentialité</Link><Link className="underline" href="/engagements-accompagnement">Engagements</Link><Link className="underline" href="/professeur/missions">Historique des anciennes missions</Link><Link className="underline" href="/professeur/paiements">Ancienne comptabilité</Link></footer>
+    <main data-professor-content><WebPushRealtime initialNotificationCount={notificationCount} />{children}</main>
+    <footer className="mx-auto flex max-w-6xl flex-wrap gap-5 border-t p-5 text-sm text-slate-700"><Link className="underline" href="/conditions-utilisation">CGU</Link><Link className="underline" href="/politique-confidentialite">Confidentialité</Link><Link className="underline" href="/engagements-accompagnement">Engagements</Link><Link className="underline" href="/professeur/missions">Anciennes missions</Link><Link className="underline" href="/professeur/paiements">Anciens paiements</Link></footer>
     <nav aria-label="Navigation professeur" className={workspace.mobileNav}>{managedNavItems.map((item) => <Link key={item.href} aria-current={isActive(item) ? "page" : undefined} href={item.href} prefetch={false}><item.icon /><span>{item.label}</span></Link>)}</nav>
   </div>;
   return (
     <div data-professor-layout data-mobile-menu-open={open ? "true" : "false"} className="professor-shell flex min-h-screen flex-col bg-white text-[#111827] antialiased">
-      <WebPushRealtime initialNotificationCount={notificationCount} />
       <div className="pointer-events-none fixed inset-0 -z-10 bg-white" />
       <header data-professor-topbar className="app-topbar fixed inset-x-0 top-0 z-[70] flex min-h-18 items-center justify-between border-b border-[#E6EAF3] bg-white px-4 py-2 lg:px-6">
         <div className="flex items-center gap-3">
@@ -193,8 +192,8 @@ export function ProfessorLayout({
             badge="Déconnexion professeur"
             danger={missionCount > 0 || taskCount > 0}
             notices={[
-              missionCount > 0 ? `${missionCount} mission(s) demandent encore votre attention.` : "Aucune mission urgente n'est signalée dans ce bandeau.",
-              taskCount > 0 ? `${taskCount} tâche(s) professeur restent à traiter.` : "Les tâches déjà terminées restent historisées.",
+              missionCount > 0 ? `${formatQuantity(missionCount, "mission")} à vérifier.` : "Aucune mission urgente.",
+              taskCount > 0 ? `${formatQuantity(taskCount, "tâche")} à traiter.` : "Les tâches terminées restent dans votre historique.",
               "Confirmez, refusez ou proposez un nouveau créneau avant de vous déconnecter si une mission est en attente.",
             ]}
             confirmLabel="Me déconnecter"
@@ -260,6 +259,7 @@ export function ProfessorLayout({
 
         <main data-professor-main className="professor-main-with-mobile-nav min-w-0 flex-1 overflow-x-hidden pb-24 lg:ml-72 lg:pb-0">
           <div data-professor-content className="mx-auto w-full max-w-7xl px-3 py-5 min-[380px]:px-4 sm:px-6 lg:px-8 lg:py-8">
+            <WebPushRealtime initialNotificationCount={notificationCount} />
             {children}
           </div>
         </main>
@@ -396,9 +396,9 @@ function SidebarContent({
           badge="Déconnexion professeur"
           danger={missionCount > 0 || taskCount > 0}
           notices={[
-            missionCount > 0 ? `${missionCount} mission(s) demandent encore votre attention.` : "Aucune mission urgente n'est signalée dans ce bandeau.",
-            taskCount > 0 ? `${taskCount} tâche(s) restent à traiter.` : "Les tâches déjà terminées restent historisées.",
-            messageCount > 0 ? `${messageCount} message(s) du service client restent à consulter.` : "Vous pourrez reprendre vos échanges à la prochaine connexion.",
+            missionCount > 0 ? `${formatQuantity(missionCount, "mission")} à vérifier.` : "Aucune mission urgente.",
+            taskCount > 0 ? `${formatQuantity(taskCount, "tâche")} à traiter.` : "Les tâches terminées restent dans votre historique.",
+            messageCount > 0 ? `${formatQuantity(messageCount, "message")} du service client à lire.` : "Vous pourrez reprendre vos échanges à la prochaine connexion.",
           ]}
           confirmLabel="Me déconnecter"
           cancelLabel="Rester connecté"

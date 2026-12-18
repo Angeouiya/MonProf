@@ -6,6 +6,11 @@ import { TemporaryPasswordGate } from "@/components/professor/temporary-password
 import { marketplaceEnabled } from "@/lib/marketplace-core";
 import { managedCoursesEnabled } from "@/lib/managed-courses-core";
 
+export const metadata = {
+  title: { default: "Espace professeur", template: "%s · Espace professeur · Compétence" },
+  robots: { index: false, follow: false },
+};
+
 export const dynamic = "force-dynamic";
 
 const getCachedProfessorShellSummary = unstable_cache(

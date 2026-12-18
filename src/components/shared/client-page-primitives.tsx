@@ -46,12 +46,12 @@ export function ClientPageHeader({
             {title}
           </h1>
           {description && (
-            <div data-client-page-header-description className="mt-1 line-clamp-1 max-w-3xl text-sm font-medium leading-6 text-[#52627A] min-[560px]:line-clamp-2 xl:line-clamp-none">
+            <div data-client-page-header-description className="mt-1 max-w-3xl text-sm leading-6 text-[#52627A]">
               {description}
             </div>
           )}
         </div>
-        {children && <div className="flex w-full flex-col gap-2 min-[460px]:w-auto min-[460px]:flex-row lg:items-center">{children}</div>}
+        {children && <div data-page-actions className="flex w-full min-w-0 flex-wrap gap-2 min-[460px]:w-auto lg:items-center">{children}</div>}
       </div>
     </section>
   );

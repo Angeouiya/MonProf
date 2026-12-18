@@ -1,4 +1,5 @@
 "use client";
+import { formatFCFA as money } from "@/lib/format";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, Check, ChevronDown, Home, Monitor } from "lucide-react";
@@ -18,7 +19,6 @@ import { ManagedCountryFlag } from "./country-flag";
 import { CourseChoice } from "./course-choice";
 import { defaultManagedWeeklySlots, managedWeeklySessions, orderedManagedSessions, MANAGED_MAX_SESSIONS, MANAGED_MAX_WEEKS, MANAGED_MAX_WEEKLY_SLOTS, MANAGED_WEEK_DAYS, type ManagedScheduleRule, type ManagedWeeklySlot } from "@/lib/managed-course-schedule";
 
-const money = (value: number) => `${value.toLocaleString("fr-FR")} F CFA`;
 const steps = ["Cours", "Séances", "Contact"];
 const classOptions = [{ options: MANAGED_CLASSES.map((level) => ({ id: level, label: level })) }];
 const subjectControlId = "managed-subject-choice";
@@ -193,7 +193,7 @@ export function ManagedRequestForm({
   if (reference) return (
     <section className={styles.success} aria-live="polite">
       <span className={styles.successIcon}><Check size={28} aria-hidden="true" /></span>
-      <h2>Bien reçu.</h2>
+      <h2>Demande reçue</h2>
       <p>Notre équipe vous contacte pour organiser vos cours.</p>
       <p>Votre référence : <strong>{reference}</strong></p>
       <div className={styles.successLinks}>
@@ -209,7 +209,7 @@ export function ManagedRequestForm({
       </ol>
       <fieldset className={styles.stepBody} disabled={busy} aria-label="Détails de la demande">
         <section data-form-step="0" hidden={step !== 0} aria-labelledby="managed-course-heading">
-          <div className={styles.stepHeading}><h2 id="managed-course-heading" tabIndex={-1}>Quel accompagnement ?</h2><p>Choisissez le parcours et la matière ou compétence.</p></div>
+          <div className={styles.stepHeading}><h2 id="managed-course-heading" tabIndex={-1}>Votre cours</h2><p>Choisissez un parcours, puis une matière ou une compétence.</p></div>
           <div className={styles.fields}>
             <div className={styles.full}>
               <p className={styles.choiceLabel} id="managed-journey-label">Parcours</p>
@@ -269,7 +269,7 @@ export function ManagedRequestForm({
           </div>
         </section>
         <section data-form-step="1" hidden={step !== 1} aria-labelledby="managed-sessions-heading">
-          <div className={styles.stepHeading}><h2 id="managed-sessions-heading" tabIndex={-1}>À votre rythme.</h2><p>Chaque séance dure 2 heures.</p></div>
+          <div className={styles.stepHeading}><h2 id="managed-sessions-heading" tabIndex={-1}>Vos disponibilités</h2><p>Chaque séance dure 2 heures.</p></div>
           <div className={styles.fields}>
             <div className={`${styles.choices} ${styles.full}`} role="group" aria-label="Organisation des séances">
               <button type="button" className={styles.choice} aria-pressed={scheduleMode === "WEEKLY"} onClick={() => chooseScheduleMode("WEEKLY")}>Chaque semaine</button>
@@ -298,8 +298,8 @@ export function ManagedRequestForm({
           </div>
         </section>
         <section data-form-step="2" hidden={step !== 2} aria-labelledby="managed-contact-heading">
-          <div className={styles.stepHeading}><h2 id="managed-contact-heading" tabIndex={-1}>On vous rappelle.</h2><p>Un dernier détail pour vous accompagner.</p></div>
-          <div className={styles.recap}><BookOpen size={21} aria-hidden="true" /><div>{professional ? MANAGED_PROFESSIONAL_CLASS : `${TEACHER_JOURNEY_CONFIG[journey].shortLabel} · ${className}`} · {selectedSubject?.label}<small>{sessions.length} séances de 2 h · {format === "HOME" ? "À domicile" : "En ligne"}</small></div></div>
+          <div className={styles.stepHeading}><h2 id="managed-contact-heading" tabIndex={-1}>Vos coordonnées</h2><p>Indiquez le nom et le numéro à utiliser pour organiser vos cours.</p></div>
+          <div className={styles.recap}><BookOpen size={21} aria-hidden="true" /><div>{professional ? MANAGED_PROFESSIONAL_CLASS : `${TEACHER_JOURNEY_CONFIG[journey].shortLabel} · ${className}`} · {selectedSubject?.label}<small>{sessions.length} {sessions.length === 1 ? "séance" : "séances"} de 2 h · {format === "HOME" ? "À domicile" : "En ligne"}</small></div></div>
           <div className={styles.fields}>
             <label className={styles.field}>{professional ? "Votre nom" : "Nom du parent"}<input className={styles.input} name="parentName" autoComplete="name" minLength={2} maxLength={100} required /></label>
             <label className={styles.field}>Téléphone<input className={styles.input} name="phone" autoComplete="tel" type="tel" placeholder="07 00 00 00 00" required /></label>
@@ -319,7 +319,7 @@ export function ManagedRequestForm({
           {!admin ? <label className={styles.consent}><input name="accepted" type="checkbox" required /><span>J'accepte les dates, le montant, l'échéancier et les <a href="/engagements-accompagnement" target="_blank" rel="noopener noreferrer">conditions d'accompagnement</a>. J'ai lu la <a href="/politique-confidentialite" target="_blank" rel="noopener noreferrer">confidentialité</a>.</span></label> : <p className={styles.consent}>L'accord du client sera recueilli par lien privé avant attribution.</p>}
         </section>
       </fieldset>
-      <div className={styles.summary} aria-live="polite" aria-atomic="true"><div><p>{validCount ? number : "—"} séances · 2 h chacune</p><small>{money(price.perSession)} / séance</small></div><strong>{validCount ? money(price.total) : "—"}</strong></div>
+      <div className={styles.summary} aria-live="polite" aria-atomic="true"><div><p>{validCount ? number : "—"} {validCount && number === 1 ? "séance de 2 h" : "séances de 2 h"}</p><small>{money(price.perSession)} / séance</small></div><strong>{validCount ? money(price.total) : "—"}</strong></div>
       <input name="website" aria-hidden="true" tabIndex={-1} autoComplete="off" hidden />
       {error && <p id="managed-form-error" role="alert" className={styles.error}>{error}</p>}
       <div className={styles.formActions}>

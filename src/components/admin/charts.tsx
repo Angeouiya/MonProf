@@ -22,7 +22,7 @@ export function RevenueAreaChart({ data }: { data: { date: string; value: number
         <Tooltip
           contentStyle={{ borderRadius: 12, border: "1px solid #E5E7EB", fontSize: 12 }}
           labelFormatter={(l) => `Date: ${fmtDate(String(l))}`}
-          formatter={(v: any) => [`${Number(v).toLocaleString("fr-FR")} FCFA`, "Commission"]}
+          formatter={(v: any) => [`${Number(v).toLocaleString("fr-FR")} F CFA`, "Commission"]}
         />
         <Area type="monotone" dataKey="value" stroke="#1E2A78" strokeWidth={2.5} fill="url(#revGrad)" />
       </AreaChart>

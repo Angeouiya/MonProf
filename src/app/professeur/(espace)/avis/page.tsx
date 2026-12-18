@@ -19,6 +19,8 @@ const sanctionLabels: Record<string, string> = {
   STRONG: "Forte",
 };
 
+export const metadata = { title: "Avis et qualité" };
+
 export default async function ProfesseurAvisPage() {
   const { teacher } = await requireTeacher();
   const [profile, reviews, warnings, sanctions] = await db.$transaction([
@@ -59,13 +61,13 @@ export default async function ProfesseurAvisPage() {
   return (
     <div className="space-y-6">
       <ProfessorPageHeader
-        title="Avis & qualité"
+        title="Avis et qualité"
         description="Avis clients, note du service client et score qualité."
         rootTab
       />
 
       <ProfessorStatGrid className="min-[680px]:grid-cols-2 xl:grid-cols-4" balanceOdd={false}>
-        <ProfessorStatCard label="Note moyenne" value={`${Number(profile?.rating ?? 0).toFixed(1)}/5`} detail={`${profile?.ratingCount ?? 0} avis publié(s)`} icon="check" />
+        <ProfessorStatCard label="Note moyenne" value={`${Number(profile?.rating ?? 0).toFixed(1)}/5`} detail={`${profile?.ratingCount ?? 0} avis`} icon="check" />
         <ProfessorStatCard
           label="Note service client"
           value={Number(profile?.adminRating ?? 0) > 0 ? `${Number(profile?.adminRating ?? 0).toFixed(1)}/5` : "Non noté"}

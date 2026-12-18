@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
@@ -53,6 +54,8 @@ function reviewSeverity(rating: number) {
   return null;
 }
 
+export const metadata = { title: "Avis et notes" };
+
 export default async function AdminAvisPage({
   searchParams,
 }: {
@@ -104,11 +107,11 @@ export default async function AdminAvisPage({
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Avis & notes" description={`${reviews.length} avis`} rootPage />
+      <PageHeader title="Avis et notes" description={`${reviews.length} avis`} rootPage />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-        <ReviewSummaryCard label="Moyenne filtrée" value={reviews.length ? `${averageRating.toFixed(1)}/5` : "—"} detail={`${publishedReviews} publié(s)`} icon={MessageSquare} tone="blue" />
+        <ReviewSummaryCard label="Moyenne filtrée" value={reviews.length ? `${averageRating.toFixed(1)}/5` : "—"} detail={`${formatQuantity(publishedReviews, "publié")}`} icon={MessageSquare} tone="blue" />
         <ReviewSummaryCard label="Avis critiques" value={`${lowReviews}`} detail="Notes 1/5 ou 2/5" icon={ShieldAlert} tone={lowReviews ? "red" : "blue"} />
-        <ReviewSummaryCard label="Risque réputation" value={`${reputationReviews.length}`} detail={`${reputationTeachers} profil(s) à surveiller`} icon={ShieldAlert} tone={reputationReviews.length ? "red" : "violet"} />
+        <ReviewSummaryCard label="Risque réputation" value={`${reputationReviews.length}`} detail={`${formatQuantity(reputationTeachers, "profil")} à surveiller`} icon={ShieldAlert} tone={reputationReviews.length ? "red" : "violet"} />
         <ReviewSummaryCard label="Avis masqués" value={`${hiddenReviews}`} detail="À revoir ou modérer" icon={EyeOff} tone={hiddenReviews ? "amber" : "violet"} />
         <ReviewSummaryCard label="Profs impactés" value={`${impactedTeachers}`} detail="Notes 3/5 ou moins" icon={Users} tone={impactedTeachers ? "amber" : "blue"} />
         <ReviewSummaryCard label="À traiter" value={`${reviewsToProcess}`} detail="Suivi qualité ouvert" icon={MessageSquare} tone={reviewsToProcess ? "amber" : "violet"} />

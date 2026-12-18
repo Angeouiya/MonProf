@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { PageHeader, EmptyState } from "@/components/shared/page-header";
@@ -12,6 +13,8 @@ import { getSubjectCategory } from "@/lib/catalog-taxonomy";
 import { MatieresClient } from "./client";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Matières" };
 
 export default async function AdminMatieresPage() {
   await requireAdmin("CATALOG_MANAGE");
@@ -32,7 +35,7 @@ export default async function AdminMatieresPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Matières" description={`${subjects.length} matière(s)`} rootPage />
+      <PageHeader title="Matières" description={`${formatQuantity(subjects.length, "matière")}`} rootPage />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Matières disponibles" value={subjects.length} icon={Tag} tone="primary" />
@@ -46,7 +49,7 @@ export default async function AdminMatieresPage() {
           <div key={label} className="rounded-lg border border-violet-100 bg-violet-50/45 p-4">
             <p className="text-xs font-bold uppercase tracking-wide text-violet-950/60">{label}</p>
             <p className="mt-1 text-2xl font-black text-violet-950">{count}</p>
-            <p className="mt-1 text-xs text-violet-950/65">matière(s)</p>
+            <p className="mt-1 text-xs text-violet-950/65">Matières</p>
           </div>
         ))}
       </div>
@@ -75,7 +78,7 @@ export default async function AdminMatieresPage() {
                       </div>
                       <p className="mt-1 font-mono text-xs text-muted-foreground">{s.slug}</p>
                       <p className="mt-1 text-xs text-muted-foreground">Icône : {s.icon ?? "—"}</p>
-                      <p className="mt-2 text-xs font-semibold text-violet-800">{s._count.teachers} professeur(s)</p>
+                      <p className="mt-2 text-xs font-semibold text-violet-800">{formatQuantity(s._count.teachers, "professeur")}</p>
                     </div>
                     <MatieresClient subject={s} />
                   </CardContent>

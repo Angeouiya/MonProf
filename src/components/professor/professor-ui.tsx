@@ -113,7 +113,7 @@ export function ProfessorPageHeader({
         <h1 className="text-[1.38rem] font-semibold leading-[1.08] tracking-normal text-[#111827] min-[420px]:text-2xl lg:text-3xl">{title}</h1>
         {description && <p data-professor-page-description className="mt-1 max-w-2xl text-sm font-medium leading-6 text-[#64748B]">{description}</p>}
       </div>
-      {action && <div data-professor-page-action className="grid w-full min-w-0 gap-2 min-[520px]:w-auto min-[520px]:grid-flow-col min-[640px]:shrink-0">{action}</div>}
+      {action && <div data-page-actions data-professor-page-action className="grid w-full min-w-0 gap-2 min-[520px]:w-auto min-[520px]:grid-flow-col min-[640px]:shrink-0">{action}</div>}
     </div>
   );
 }

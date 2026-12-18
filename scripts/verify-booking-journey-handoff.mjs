@@ -65,14 +65,14 @@ const checks = [
       !home.includes("featuredCards"),
   ],
   [
-    "Public navigation resolves client, admin and teacher sessions without blocking first render",
+    "Public navigation resolves only client and teacher sessions without exposing the private space",
     /const \[sessionRole, setSessionRole\] = useState<PublicSessionRole \| null>\(\s*null,?\s*\)/.test(
       publicLayout,
     ) &&
       publicLayout.includes("const controller = new AbortController()") &&
       publicLayout.includes("readPublicSessionRole(controller.signal)") &&
       /CLIENT: \{\s*href: "\/client"/.test(publicLayout) &&
-      /ADMIN: \{\s*href: "\/admin"/.test(publicLayout) &&
+      !/\/admin\b|\bADMIN\b/.test(publicLayout) &&
       /TEACHER: \{\s*href: "\/professeur"/.test(publicLayout) &&
       publicLayout.includes(
         'fetch("/api/auth/me", { cache: "no-store", signal })',

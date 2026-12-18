@@ -4,6 +4,11 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { managedCoursesEnabled } from "@/lib/managed-courses-core";
 
+export const metadata = {
+  title: { default: "Administration", template: "%s · Administration · Compétence" },
+  robots: { index: false, follow: false },
+};
+
 export const dynamic = "force-dynamic";
 
 const getCachedAdminNotificationSummary = unstable_cache(

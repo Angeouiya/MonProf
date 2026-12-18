@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
@@ -15,6 +16,8 @@ import { hasVerifiedPayDunyaClientPayment } from "@/lib/payment-security";
 import { AlertTriangle, Bell, ClipboardList, Eye, RefreshCw, ShieldAlert, Siren, UserX, Wallet } from "lucide-react";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Suivi des professeurs" };
 
 export default async function SuiviProfesseursPage() {
   await requireAdmin("TEACHERS_VIEW");
@@ -111,7 +114,7 @@ export default async function SuiviProfesseursPage() {
       <PageHeader title="Suivi des professeurs" description="Pilotage qualité, tâches, incidents, paiements et actions rapides par professeur." rootPage />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <SummaryCard label="Risque critique" value={`${highRiskCount}`} detail={`${watchCount} profil(s) à surveiller`} tone={highRiskCount ? "red" : "blue"} icon={AlertTriangle} />
+        <SummaryCard label="Risque critique" value={`${highRiskCount}`} detail={`${formatQuantity(watchCount, "profil")} à surveiller`} tone={highRiskCount ? "red" : "blue"} icon={AlertTriangle} />
         <SummaryCard label="Tâches ouvertes" value={`${totalOpenTasks}`} detail="À suivre ou relancer" tone={totalOpenTasks ? "amber" : "blue"} icon={ClipboardList} />
         <SummaryCard label="Remplacements potentiels" value={`${replacementCandidates}`} detail="Prof suspendu avec cours actif" tone={replacementCandidates ? "red" : "violet"} icon={RefreshCw} />
         <SummaryCard label="Fonds bloqués" value={<Money amount={totalBlocked} />} detail="Net professeur sécurisé" tone="violet" icon={Wallet} />
@@ -199,7 +202,7 @@ export default async function SuiviProfesseursPage() {
                   <div className="rounded-lg border border-violet-100 bg-violet-50/45 px-3 py-2">
                     <p className="text-[11px] font-medium text-muted-foreground">À payer</p>
                     <Money amount={toPay} className="mt-1 text-xs font-black" />
-                    {paid > 0 && <p className="mt-1 text-[11px] text-muted-foreground">Payé: {paid.toLocaleString("fr-FR")} FCFA</p>}
+                    {paid > 0 && <p className="mt-1 text-[11px] text-muted-foreground">Payé · {paid.toLocaleString("fr-FR")} F CFA</p>}
                   </div>
                 </div>
 
@@ -298,7 +301,7 @@ export default async function SuiviProfesseursPage() {
                     <TableCell className="text-right"><Money amount={blocked} /></TableCell>
                     <TableCell className="text-right">
                       <Money amount={toPay} />
-                      {paid > 0 && <p className="text-[11px] text-muted-foreground">Payé: <Money amount={paid} /></p>}
+                      {paid > 0 && <p className="text-[11px] text-muted-foreground">Payé · <Money amount={paid} /></p>}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{teacher.lastActivityAt ? teacher.lastActivityAt.toLocaleDateString("fr-FR") : "—"}</TableCell>
                     <TableCell className="text-right">

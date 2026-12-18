@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { Handshake, CheckCircle2, Clock3, XCircle, WalletCards } from "lucide-react";
 import { PartnerReferralStatus } from "@prisma/client";
@@ -44,6 +45,8 @@ const LEAD_STATUS_CLASSES: Record<string, string> = {
   EXPIRED: "border-slate-200 bg-slate-50 text-slate-700",
   REJECTED: "border-red-200 bg-red-50 text-red-800",
 };
+
+export const metadata = { title: "Partenariats" };
 
 export default async function AdminPartenariatsPage({
   searchParams,
@@ -126,11 +129,11 @@ export default async function AdminPartenariatsPage({
       </PageHeader>
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-        <MetricCard icon={Handshake} label="Partenaires actifs" value={`${partnerProfilesCount}`} detail={`${activeAttributions.length} attribution(s) client`} />
+        <MetricCard icon={Handshake} label="Partenaires actifs" value={`${partnerProfilesCount}`} detail={`${formatQuantity(activeAttributions.length, "attribution")} client`} />
         <MetricCard icon={Handshake} label="Paiements attribués" value={`${sums._count._all}`} detail={`Campagne ${formatDate(startsAt)} → ${formatDate(endsAt)}`} />
         <MetricCard icon={WalletCards} label="Commissions totales" value={formatFCFA(sums._sum.commissionAmount ?? 0)} detail="10 % du montant cours uniquement" />
-        <MetricCard icon={Clock3} label="À payer" value={formatFCFA(payableAmount)} detail={`${countsByStatus.get("PAYABLE")?._count._all ?? 0} dossier(s)`} />
-        <MetricCard icon={CheckCircle2} label="Déjà payé" value={formatFCFA(paidAmount)} detail={`${countsByStatus.get("PAID")?._count._all ?? 0} dépôt(s)`} />
+        <MetricCard icon={Clock3} label="À payer" value={formatFCFA(payableAmount)} detail={`${formatQuantity(countsByStatus.get("PAYABLE")?._count._all ?? 0, "dossier")}`} />
+        <MetricCard icon={CheckCircle2} label="Déjà payé" value={formatFCFA(paidAmount)} detail={`${formatQuantity(countsByStatus.get("PAID")?._count._all ?? 0, "dépôt")}`} />
       </div>
 
       <Card>
@@ -227,7 +230,7 @@ export default async function AdminPartenariatsPage({
                         <p className="text-xs font-bold uppercase tracking-wide text-[#64748B]">Numéro partenaire</p>
                         <p className="mt-1 text-lg font-black text-[#111B4D]">{group.phoneLabel}</p>
                         <p className="mt-1 text-xs font-semibold leading-5 text-[#64748B]">
-                          {group.names.join(", ") || "Nom non renseigné"} · {group.clientCount} client(s) · {group.items.length} dossier(s)
+                          {group.names.join(", ") || "Nom non renseigné"} · {formatQuantity(group.clientCount, "client")} · {formatQuantity(group.items.length, "dossier")}
                         </p>
                       </div>
                       <div className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-4">

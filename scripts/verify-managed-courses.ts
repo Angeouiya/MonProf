@@ -484,10 +484,9 @@ assert.match(migration, /managed_session_rate_immutable/);
 console.log(
   "Service accompagné : matières/BAC, 14 grilles, prorata 1–64, récurrence 1–8 semaines, calendrier 2 h sans chevauchement, calcul serveur, commissions, échéances et historique vérifiés.",
 );
-const clientShell = readFileSync(
-  "src/components/managed/public-shell.tsx",
-  "utf8",
-);
+const clientShell = ["public-shell", "public-navigation"].map((name) =>
+  readFileSync("src/components/managed/" + name + ".tsx", "utf8"),
+).join("\n");
 assert.doesNotMatch(
   clientShell,
   /from "next\/link"/,
@@ -495,10 +494,11 @@ assert.doesNotMatch(
 );
 assert.doesNotMatch(
   clientShell,
-  /href=["']\/(?:professeur|admin)(?:\/|["'])/,
-  "L'espace principal parent/client ne doit pas exposer les accès professionnels",
+  /\/admin\b|[Aa]dministrat(?:ion|eur)/,
+  "Le menu public ne doit pas exposer l’administration",
 );
 assert.match(clientShell, /href="\/client"/);
+assert.match(clientShell, /href="\/professeur"/);
 assert.doesNotMatch(
   readFileSync("src/components/shared/web-push-realtime.tsx", "utf8"),
   /src="\/images\/[^"\n]+\?/,

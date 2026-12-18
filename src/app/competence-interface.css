@@ -1,6 +1,35 @@
+:root {
+  --ci-ink: #142a43;
+  --ci-primary: #17395e;
+  --ci-hover: #214d79;
+  --ci-muted: #506176;
+  --ci-line: #d8e2ed;
+  --ci-bg: #f5f7fb;
+  --ci-tint: #eaf2fc;
+  --ci-accent: #b28235;
+  --ci-radius: 18px;
+  --ci-shadow: 0 6px 24px #132e4e08;
+  --ci-page-size: clamp(1.4rem, 2.3vw, 1.85rem);
+}
+
+body { color: var(--ci-ink); }
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #37659a;
+  outline-offset: 3px;
+}
+:where(h1, h2, h3, p, li, label) { overflow-wrap: break-word; }
+:where(main) :where(h1,h2,h3) { text-wrap: pretty; }
+:where(button, summary, select, a[href]):not(:disabled) { cursor: pointer; }
+:where(button, input, select, textarea, a[href], summary) { scroll-margin-block: 6rem; }
+:where([data-client-content], [data-admin-content], [data-professor-content], [data-auth-surface]) :where(input:not([type=checkbox],[type=radio]), textarea, select) {
+  border-radius: .75rem;
+  border-color: var(--ci-line);
+  color: var(--ci-ink);
+}
+
 [data-auth-page] {
-  --login-ink: #142a43;
-  --login-primary: #17395e;
+  --login-ink: var(--ci-ink);
+  --login-primary: var(--ci-primary);
   background: #f3f6fa;
   border-block: 1px solid #e2e9f2;
 }
@@ -68,18 +97,6 @@
 
 [data-login-spaces] a svg { flex: none; }
 
-[data-auth-page] button[data-auth-submit] {
-  background-color: var(--login-primary);
-  border-color: var(--login-primary);
-  color: #fff;
-  border-radius: .7rem;
-}
-
-[data-auth-page] button[data-auth-submit]:hover {
-  background-color: #214d79;
-  border-color: #214d79;
-}
-
 :is([data-login-spaces] a, [data-client-back-button], [data-password-visibility-toggle]):focus-visible {
   outline: 2px solid #315f96;
   outline-offset: 2px;
@@ -105,4 +122,225 @@
 @media (max-width: 400px) {
   [data-login-spaces] a { font-size: .81rem; }
 
+}
+
+[data-access-shell] { display: flex; flex-direction: column; }
+[data-access-shell] > main, [data-access-shell] [data-auth-page] { flex: 1; background: var(--ci-bg); }
+[data-access-shell] > header { padding-inline: max(1rem, (100% - 1116px) / 2); }
+[data-access-shell] > footer a { display: inline-flex; align-items: center; min-height: 36px; font-size: .83rem; }
+[data-access-shell] > footer { padding: 12px 16px; gap: 5px 20px; }
+[data-access-shell] a:hover { text-decoration: underline; text-underline-offset: .2em; }
+[data-access-shell] [data-auth-surface] { overflow-wrap: anywhere; }
+[data-auth-page] [data-auth-surface] input:not([type=checkbox],[type=radio]) {
+  min-height: 48px;
+  font-size: 1rem;
+  border-color: #cdd6e0;
+  border-radius: .75rem;
+}
+[data-auth-page] [data-auth-surface] button[data-auth-submit] {
+  min-height: 48px;
+  background-color: var(--ci-primary);
+  color: white;
+  border: 1px solid var(--ci-primary);
+  border-radius: .75rem;
+  font-weight: 650;
+}
+[data-auth-page] [data-auth-surface] button[data-auth-submit]:hover { background: var(--ci-hover); }
+[data-auth-page] [data-auth-surface] button[data-auth-submit]:disabled { opacity: .65; cursor: not-allowed; }
+[data-auth-page] h1 { line-height: 1.2; text-wrap: balance; }
+[data-auth-page] form button { white-space: normal; }
+[data-auth-page] [data-password-visibility-toggle] { min-width: 44px; min-height: 36px; }
+
+:is([data-client-main],[data-admin-main],[data-professor-main],[data-managed-professor-shell]) { background: var(--ci-bg); color: var(--ci-ink); }
+:is([data-client-content],[data-admin-content],[data-professor-content]) {
+  width: 100%;
+  min-width: 0;
+  padding: clamp(16px, 2.2vw, 32px) clamp(14px, 2.1vw, 30px);
+  margin-inline: auto;
+  max-width: 86rem;
+}
+[data-managed-professor-shell] [data-professor-content] { max-width: 76rem; }
+[data-managed-professor-shell] > header { padding-inline: max(16px, (100% - 72rem) / 2); }
+[data-managed-professor-shell] > header nav a { align-items: center; gap: 8px; }
+[data-managed-professor-shell] > header nav a[aria-current] { background: var(--ci-primary); color: white; border-color: var(--ci-primary); }
+[data-managed-professor-shell] > footer { font-size: .84rem; gap: 5px 20px; }
+[data-managed-professor-shell] > footer a { display: inline-flex; align-items: center; min-height: 38px; text-underline-offset: 4px; }
+[data-managed-professor-shell] > nav a { border-radius: .75rem; }
+[data-managed-professor-shell] > nav a[aria-current] { background: var(--ci-tint); color: var(--ci-primary); }
+:is([data-admin-content],[data-client-content],[data-professor-content]) [data-app-page-header],
+:is([data-admin-content],[data-client-content],[data-professor-content]) [data-space-heading] {
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  background: #fff;
+  padding: clamp(16px, 2.1vw, 24px);
+  border: 1px solid var(--ci-line);
+  border-radius: var(--ci-radius);
+  box-shadow: var(--ci-shadow);
+  color: var(--ci-ink);
+  min-width: 0;
+}
+[data-app-page-header] > :first-child, [data-space-heading] > :first-child { min-width: 0; max-width: 100%; }
+[data-app-page-header]:not([data-client-page-header]) > :first-child { flex: 1 1 280px; }
+[data-client-page-header] > :first-child { flex-wrap: wrap; align-items: center; }
+[data-client-page-header] > :first-child > :first-child { flex: 1 1 280px; }
+:is([data-app-page-header], [data-space-heading]) h1 {
+  font-size: var(--ci-page-size);
+  line-height: 1.2;
+  font-weight: 680;
+  color: var(--ci-ink);
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+:is([data-app-page-header], [data-space-heading]) :is([data-client-page-header-description], [data-admin-page-description], [data-professor-page-description], h1 + p) {
+  max-width: 66ch;
+  margin-top: .4rem;
+  font-size: .91rem;
+  font-weight: 400;
+  color: var(--ci-muted);
+  line-height: 1.6;
+}
+[data-app-page-header] [data-page-actions] { display: flex; min-width: 0; max-width: 100%; gap: 8px; flex-wrap: wrap; align-items: center; }
+[data-app-page-header] [data-page-actions] > div { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+[data-app-page-header] [data-page-actions] :is(a,button), [data-space-heading] a {
+  min-height: 44px;
+  max-width: 100%;
+  height: auto;
+  padding-block: 10px;
+  white-space: normal;
+  line-height: 1.35;
+  border-radius: .75rem;
+}
+[data-space-heading] > a { background: var(--ci-primary); border: 1px solid var(--ci-primary); color: #fff; }
+[data-space-heading] > a:hover { background: var(--ci-hover); }
+[data-app-page-header] [data-client-back-button] { min-height: 40px; border-radius: .7rem; font-size: .85rem; }
+:is([data-admin-content],[data-client-content],[data-professor-content]) [data-slot="card"] {
+  background-color: #fff;
+  border-radius: var(--ci-radius);
+  border-color: var(--ci-line);
+  box-shadow: var(--ci-shadow);
+  min-width: 0;
+}
+:is([data-admin-content],[data-client-content],[data-professor-content]) table { font-variant-numeric: tabular-nums; }
+:is([data-admin-content],[data-client-content],[data-professor-content]) :where(button, a)[data-slot=button] { border-radius: .7rem; }
+[data-push-invite] {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  padding: 10px 16px;
+  background: var(--ci-tint);
+  border: 1px solid #d1e0f3;
+  color: var(--ci-primary);
+  font-size: .88rem;
+  line-height: 1.5;
+}
+[data-push-invite] > div:first-of-type { flex: 1 1 220px; }
+[data-push-invite] > div:last-child { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+[data-push-invite] strong { font-weight: 600; }
+[data-push-invite] [role=alert] { color: #942d28; }
+[data-push-invite] button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 7px 11px; font-size: .84rem; font-weight: 600; border-radius: 10px; }
+[data-push-invite] button:hover { text-decoration: underline; }
+[data-push-invite] button:last-child { background: white; border: 1px solid #b9cce0; }
+
+@media (max-width: 1023px) {
+  [data-managed-professor-shell] > header nav a { padding-inline: 8px; }
+  [data-managed-professor-shell] > header nav a svg { display: none; }
+}
+@media (max-width: 767px) {
+  [data-app-page-header] > :first-child, [data-client-page-header] > :first-child > :first-child { flex: none !important; width: 100%; }
+  :is([data-admin-content],[data-client-content],[data-professor-content]) [data-app-page-header] { align-items: stretch; }
+  :is([data-admin-content],[data-client-content],[data-professor-content]) input:not([type=checkbox],[type=radio],[type=range]),
+  :is([data-admin-content],[data-client-content],[data-professor-content]) :is(select,textarea) { font-size: 1rem; }
+  [data-push-invite] { gap: 6px; padding: 10px 12px; }
+  [data-push-invite] > div:last-child { width: 100%; justify-content: flex-end; }
+  [data-push-invite] button { padding-inline: 9px; }
+  [data-managed-professor-shell] > header { padding: 10px 14px; }
+  [data-managed-professor-shell] > footer { gap: 2px 15px; }
+}
+@media (max-width: 359px) {
+  [data-auth-page] form button { font-size: .8rem; }
+  [data-access-shell] > header a:last-child { padding-inline: 10px; font-size: .8rem; }
+  [data-push-invite] > div:first-of-type { flex-basis: 180px; }
+  [data-push-invite] button { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where([data-client-layout], [data-professor-layout], [data-managed-professor-shell], [data-admin-layout], [data-access-shell]) * {
+    scroll-behavior: auto;
+    transition-duration: 0s;
+  }
+}
+
+/* Keep controls within their available panel, including a docked sidebar. */
+[data-client-main] [data-client-notification-filter-rail] > button {
+  max-width: 100%;
+}
+@media (min-width: 720px) {
+  .client-shell [data-client-main] [data-client-notification-filter-rail] {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)) !important;
+    width: 100% !important;
+    margin-inline: 0;
+    padding-inline: 0;
+    gap: 8px;
+  }
+  .client-shell [data-client-main] [data-client-notification-filter-rail] > button {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding-inline: .45rem;
+  }
+}
+[data-admin-content] [data-payout-heading] > div {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-admin-content] [data-payout-heading] > div:first-child > div:last-child {
+  min-width: 0;
+  max-width: 100%;
+}
+[data-admin-content] [data-payout-heading] p > span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+[data-admin-content] [data-payout-heading] [data-slot=button] {
+  white-space: normal;
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding-block: 10px;
+}
+[data-admin-content] [data-teacher-overview] {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+[data-teacher-overview] span, [data-teacher-overview] a { max-width: 100%; }
+[data-teacher-overview] svg { flex: none; }
+[data-teacher-overview] > :last-child { flex-wrap: wrap; }
+@media (min-width: 700px) {
+  [data-admin-content] [data-teacher-overview] { grid-template-columns: 128px minmax(0, 1fr); }
+  [data-admin-content] [data-teacher-overview] > :nth-child(n+3) { grid-column: 1 / -1; }
+}
+@media (min-width: 1200px) {
+  [data-admin-content] [data-teacher-overview] { grid-template-columns: 128px minmax(0, 1fr) minmax(220px, 30%); }
+  [data-admin-content] [data-teacher-overview] > :nth-child(3) { grid-column: auto; }
+  [data-admin-content] [data-teacher-overview] > :last-child { justify-content: flex-end; }
+  [data-admin-content] [data-payout-heading] > div { width: auto; flex: 1 1 320px; }
+}
+@media (max-width: 360px) {
+  :is([data-public-site],[data-access-shell],[data-managed-professor-shell]) > header a[aria-label^="Compétence"] > span {
+    gap: 6px;
+  }
+  :is([data-public-site],[data-access-shell],[data-managed-professor-shell]) > header a[aria-label^="Compétence"] > span > span:last-child { font-size: .96rem; }
+  [data-admin-content] [data-payout-heading] { align-items: stretch; padding-inline: 14px; }
+  [data-admin-content] [data-payout-heading] > div:first-child { flex-direction: column; align-items: flex-start; }
+  [data-admin-content] [data-payout-heading] p { border-radius: 12px; }
+  [data-professor-photo-preview] { grid-template-columns: minmax(0,1fr); gap: 0; }
+  [data-professor-photo-preview] > div:first-child { margin: 0 auto -42px; }
+  [data-professor-photo-preview] > div:last-child { text-align: center; padding-top: .2rem; }
 }

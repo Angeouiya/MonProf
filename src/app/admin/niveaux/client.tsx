@@ -100,7 +100,7 @@ export function NiveauxClient({ level }: { level?: Level }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-10 w-10"><MoreHorizontal className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" className="h-10 w-10" aria-label="Actions sur ce niveau" title="Actions sur ce niveau"><MoreHorizontal className="h-4 w-4" /></Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => setOpen(true)}><Pencil className="mr-2 h-4 w-4" /> Modifier</DropdownMenuItem>

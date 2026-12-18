@@ -29,14 +29,14 @@ export function PageHeader({
       data-admin-root-header={rootPage ? "true" : "false"}
       className={cn("page-header flex flex-col gap-4 rounded-2xl border border-[#DDE6F0] bg-[#F5F8FC] p-4 min-[640px]:flex-row min-[640px]:items-center min-[640px]:justify-between min-[640px]:p-6", className)}
     >
-      <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
         {shouldShowBack && <BackButton fallbackHref={backHref} label={backLabel} />}
         <div className="min-w-0">
           <h1 className="text-xl font-semibold tracking-tight text-[#142A43] sm:text-2xl">{title}</h1>
           {description && <p data-admin-page-description className="mt-1 max-w-2xl text-sm leading-6 text-[#64748B]">{description}</p>}
         </div>
       </div>
-      {children && <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div>}
+      {children && <div data-page-actions className="flex min-w-0 flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
 }

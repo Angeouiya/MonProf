@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { notFound } from "next/navigation";
@@ -103,6 +104,8 @@ const paymentAdjustmentStatusLabel: Record<string, string> = {
   APPLIED: "Retenue appliquée",
   CANCELLED: "Retenue annulée",
 };
+
+export const metadata = { title: "Fiche professeur" };
 
 export default async function ProfesseurDetailPage({
   params,
@@ -553,11 +556,9 @@ export default async function ProfesseurDetailPage({
       <PageHeader
         title={teacher.professionalName || teacher.fullName}
         description={teacher.jobTitle}
+        backHref="/admin/professeurs"
       >
         <TeacherProfileLink teacherId={teacher.id} teacherName={teacher.professionalName || teacher.fullName} />
-        <Button asChild variant="outline">
-          <Link href="/admin/professeurs">Retour</Link>
-        </Button>
         <Button asChild>
           <Link href={`/admin/professeurs/${teacher.id}/modifier`}>
             <Pencil className="mr-2 h-4 w-4" /> Modifier
@@ -581,7 +582,7 @@ export default async function ProfesseurDetailPage({
 
       {/* Header card */}
       <Card>
-        <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+        <CardContent data-teacher-overview className="grid gap-5 p-5">
           <ProfessorImage
             photoUrl={teacher.photoUrl}
             name={teacher.professionalName || teacher.fullName}
@@ -589,7 +590,7 @@ export default async function ProfesseurDetailPage({
             shape="circle"
             verified={teacher.badgeVerified}
           />
-          <div className="flex-1">
+          <div className="min-w-0">
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-lg font-semibold text-foreground">{teacher.fullName}</h2>
@@ -612,12 +613,12 @@ export default async function ProfesseurDetailPage({
               {teacher.email && <span className="flex items-center gap-1"><Mail className="h-4 w-4" /> {teacher.email}</span>}
               <span className="flex items-center gap-1">
                 <ShieldCheck className="h-4 w-4" />
-                Portail prof {teacher.portalAccessEnabled ? "activé" : "désactivé"}
+                Accès professeur {teacher.portalAccessEnabled ? "activé" : "désactivé"}
               </span>
               {teacher.portalAccessEnabled && (
                 <span className="flex items-center gap-1">
                   <Phone className="h-4 w-4" />
-                  Connexion prof : {teacher.portalPhone || teacher.phone}
+                  Téléphone de connexion · {teacher.portalPhone || teacher.phone}
                 </span>
               )}
               {teacher.portalAccessEnabled && (
@@ -627,7 +628,7 @@ export default async function ProfesseurDetailPage({
               )}
             </div>
           </div>
-          <div className="w-full sm:w-80">
+          <div className="w-full min-w-0">
             <TeacherQualityScore score={qualityScore} />
           </div>
           <TeacherActionsClient teacherId={teacher.id} teacherName={teacher.professionalName || teacher.fullName} teacherPhone={teacher.phone} />
@@ -674,7 +675,7 @@ export default async function ProfesseurDetailPage({
                   Profil sous observation réputation
                 </p>
                 <h3 className="mt-1 text-xl font-black tracking-[-0.02em] text-red-950">
-                  {reputationReviews.length} avis/commentaire(s) peuvent nuire à la réputation de Compétence.CI.
+                  {reputationReviews.length} avis à examiner en priorité.
                 </h3>
                 <p className="mt-1 max-w-3xl text-sm font-medium leading-6 text-red-950/78">
                   Le professeur est à traiter en priorité : vérifier les faits, contacter le client si nécessaire, puis décider maintien en observation, avertissement, suspension ou blacklist.
@@ -767,7 +768,7 @@ export default async function ProfesseurDetailPage({
                 <Siren className="h-5 w-5 text-amber-700" />
               </div>
               <p className="mt-3 text-sm text-amber-950/72">
-                {criticalTasks} critique(s), {lateTasks} en retard. {coursesToday} cours prévu(s) aujourd'hui.
+                {formatQuantity(criticalTasks, "critique")}, {lateTasks} en retard. {formatQuantity(coursesToday, "cours prévu")} aujourd'hui.
               </p>
             </div>
 
@@ -921,7 +922,7 @@ export default async function ProfesseurDetailPage({
                 <Separator />
                 <InfoRow label="Titre" value={teacher.jobTitle} />
                 <InfoRow label="Type de profil" value={teacher.profileType} />
-                <InfoRow label="Expérience" value={`${teacher.experienceYears} an(s)`} />
+                <InfoRow label="Expérience" value={`${formatQuantity(teacher.experienceYears, "an")}`} />
                 <InfoRow label="Diplôme" value={teacher.diploma || "—"} />
                 <Separator />
                 <div>
@@ -1589,7 +1590,7 @@ export default async function ProfesseurDetailPage({
                 </p>
               </div>
               <Badge variant="outline" className="w-fit border-amber-200 bg-amber-50 text-amber-800">
-                {teacher.paymentAdjustments.length} ajustement(s)
+                {formatQuantity(teacher.paymentAdjustments.length, "ajustement")}
               </Badge>
             </CardHeader>
             <CardContent className="space-y-3">

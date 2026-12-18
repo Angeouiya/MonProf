@@ -5,6 +5,8 @@ import { getSessionUser } from "@/lib/session";
 import { isOwnerAdminAccount } from "@/lib/owner-account";
 import { parseTeacherJourney } from "@/lib/teacher-journeys";
 
+export const metadata = { title: "Trouver un professeur" };
+
 export default async function MarketplaceEntryPage({
   searchParams,
 }: {

@@ -8,13 +8,13 @@ import {
 export function ManagedLegal({ privacy = false }: { privacy?: boolean }) {
   return (
     <ManagedPublicShell>
-      <article className="mx-auto max-w-3xl space-y-6 leading-8">
+      <article data-reading-page className="mx-auto max-w-3xl space-y-6 leading-8">
         <h1 className="text-3xl font-semibold">
           {privacy
-            ? "Confidentialité du service accompagné"
-            : "Conditions du service accompagné"}
+            ? "Politique de confidentialité"
+            : "Conditions d’utilisation"}
         </h1>
-        <p className="text-sm text-slate-600">
+        <p data-version className="text-sm text-slate-600">
           Version {MANAGED_TERMS_VERSION} · Nouvelles demandes du service
           accompagné. Chaque dossier conserve les conditions effectivement
           acceptées.

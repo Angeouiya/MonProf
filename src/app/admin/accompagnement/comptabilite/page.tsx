@@ -1,9 +1,9 @@
+import { formatFCFA } from "@/lib/format";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import styles from "@/components/managed/workspace.module.css";
-const money = (value: number) =>
-  `${(value === 0 ? 0 : value).toLocaleString("fr-FR")} F CFA`;
+const money = (value: number) => formatFCFA(value === 0 ? 0 : value);
 const kinds: Record<string, string> = {
   EARNED: "Rémunération acquise",
   PAYMENT: "Règlement professeur",
@@ -14,6 +14,8 @@ const kinds: Record<string, string> = {
   RECEIPT_REVERSAL: "Correction d'encaissement",
 };
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Comptabilité" };
+
 export default async function ManagedAccounting({
   searchParams,
 }: {

@@ -1,4 +1,5 @@
 "use client";
+import { formatFCFA as money } from "@/lib/format";
 import { useState } from "react";
 import { managedInstallments } from "@/lib/managed-courses-core";
 import {
@@ -38,7 +39,6 @@ type Contract = {
     parentConfirmed: boolean;
   }[];
 };
-const money = (value: number) => `${value.toLocaleString("fr-FR")} F CFA`;
 const statuses: Record<string, string> = {
   PLANNED: "Prévue",
   DONE: "Déclarée effectuée · vérification en cours",
@@ -139,8 +139,8 @@ export function ManagedContract() {
     }
   }
   return (
-    <article className="mx-auto max-w-3xl space-y-5 rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 sm:p-8">
-      <h1 className="text-3xl font-semibold">Votre accompagnement</h1>
+    <article data-reading-page className="mx-auto max-w-3xl space-y-5 rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 sm:p-8">
+      <h1 className="text-3xl font-semibold">Récapitulatif de votre demande</h1>
       {!contract ? (
         <>
           <p>

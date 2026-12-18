@@ -486,9 +486,8 @@ record(
     /\[data-client-root-tab-header="true"\]\s+\[data-client-page-header-eyebrow\]\)\s*\{[\s\S]*?display:\s*none\s*!important;[\s\S]*?\}/.test(
       css,
     ) &&
-    /\[data-client-page-header-description\]\s*\{[\s\S]*?display:\s*none\s*!important;[\s\S]*?\}/.test(
-      css,
-    ) &&
+    !/\[data-client-page-header-description\]\s*\{[^}]*display:\s*none/.test(css) &&
+    !/data-client-page-header-description[^>]*line-clamp/.test(clientPrimitives) &&
     /\[data-client-section-description\],[\s\S]*?\[data-client-focus-description\]\s*\{[\s\S]*?-webkit-line-clamp:\s*1;[\s\S]*?\}/.test(
       css,
     ),
@@ -800,7 +799,7 @@ record(
 
 record(
   "Client support stays action-first and hides secondary details on mobile",
-  /title="Aide"/.test(clientSupportPage) &&
+  /title="Service client"/.test(clientSupportPage) &&
     !/data-client-support-action-rail/.test(clientSupportPage) &&
     /data-client-support-mobile-priority/.test(clientSupportPage) &&
     /data-client-support-filter-toggle/.test(clientSupportHistory) &&

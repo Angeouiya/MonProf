@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { PageHeader, EmptyState } from "@/components/shared/page-header";
@@ -29,6 +30,8 @@ import { teacherNeedsPreciseLevelReview } from "@/lib/teacher-precise-levels";
 
 export const dynamic = "force-dynamic";
 const TEACHERS_PER_PAGE = 30;
+
+export const metadata = { title: "Professeurs" };
 
 export default async function AdminProfesseursPage({
   searchParams,
@@ -190,7 +193,7 @@ export default async function AdminProfesseursPage({
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Professeurs" description={`${totalFilteredTeachers} professeur(s) · page ${page}/${totalPages}`} rootPage>
+      <PageHeader title="Professeurs" description={`${formatQuantity(totalFilteredTeachers, "professeur")} · page ${page}/${totalPages}`} rootPage>
         {admin.adminPermissions?.includes("TEACHERS_MANAGE") && (
           <Button asChild>
             <Link href="/admin/professeurs/nouveau">
@@ -202,7 +205,7 @@ export default async function AdminProfesseursPage({
 
       {schoolProfilesToReview > 0 && (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950">
-          {schoolProfilesToReview} profil(s) affiché(s) à revalider par combinaison matière-classe pour les missions scolaires V2.
+          {formatQuantity(schoolProfilesToReview, "profil")} à vérifier par matière et par classe avant une mission scolaire.
           Les anciennes matières et classes indépendantes ne créent pas d’habilitation V2 automatique.
         </p>
       )}
@@ -225,12 +228,12 @@ export default async function AdminProfesseursPage({
               </p>
               <p className={missingPhotoCount > 0 ? "mt-1 text-sm text-amber-950/75" : "mt-1 text-sm text-blue-950/75"}>
                 {missingPhotoCount > 0
-                  ? `${missingPhotoCount} professeur(s) sur ${totalTeachersCount} n'ont pas de photo exploitable. Les professeurs actifs sans photo sont bloqués côté public et doivent être corrigés.`
-                  : `Tous les ${totalTeachersCount} professeur(s) ont une photo enregistrée. Les nouveaux profils actifs restent protégés par la validation serveur.`}
+                  ? `${formatQuantity(missingPhotoCount, "profil")} sans photo valide sur ${totalTeachersCount}. Ajoutez une photo pour rendre chaque profil actif visible.`
+                  : `Une photo est enregistrée pour chaque profil.`}
               </p>
               {activeMissingPhotoCount > 0 && (
                 <p className="mt-2 text-xs font-bold text-red-700">
-                  Attention : {activeMissingPhotoCount} professeur(s) actif(s) hérités sans photo doivent être désactivés ou complétés.
+                  {formatQuantity(activeMissingPhotoCount, "profil actif", "profils actifs")} à compléter ou à désactiver.
                 </p>
               )}
             </div>
@@ -286,7 +289,7 @@ export default async function AdminProfesseursPage({
                       </div>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-lg">
+                          <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-lg" aria-label="Actions sur ce professeur" title="Actions sur ce professeur">
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -337,7 +340,7 @@ export default async function AdminProfesseursPage({
                       </Badge>
                       {incidents > 0 && (
                         <Badge variant="outline" className="border-red-100 bg-red-50 text-red-800">
-                          {incidents} alerte(s)
+                          {formatQuantity(incidents, "alerte")}
                         </Badge>
                       )}
                     </div>
@@ -461,7 +464,7 @@ export default async function AdminProfesseursPage({
                       <TableCell className="hidden xl:table-cell text-right">
                         <div className="flex flex-col items-end gap-1">
                           <span className={incidents > 0 ? "text-sm font-bold text-red-700" : "text-sm text-muted-foreground"}>{incidents}</span>
-                          {(criticalTasks + lateTasks) > 0 && <span className="text-[11px] text-red-700">{criticalTasks + lateTasks} urgente(s)</span>}
+                          {(criticalTasks + lateTasks) > 0 && <span className="text-[11px] text-red-700">{formatQuantity(criticalTasks + lateTasks, "urgente")}</span>}
                           {reputationAlerts > 0 && <span className="text-[11px] font-bold text-red-700">réputation {reputationAlerts}</span>}
                         </div>
                       </TableCell>
@@ -469,7 +472,7 @@ export default async function AdminProfesseursPage({
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-10 w-10">
+                            <Button variant="ghost" size="icon" className="h-10 w-10" aria-label="Actions sur ce professeur" title="Actions sur ce professeur">
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -507,7 +510,7 @@ export default async function AdminProfesseursPage({
       )}
       {totalFilteredTeachers > TEACHERS_PER_PAGE && (
         <nav aria-label="Pages des professeurs" className="flex items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3 text-sm">
-          <span className="font-medium text-[#34445A]">Page {page} sur {totalPages} · {totalFilteredTeachers} résultat(s)</span>
+          <span className="font-medium text-[#34445A]">Page {page} sur {totalPages} · {formatQuantity(totalFilteredTeachers, "résultat")}</span>
           <div className="flex gap-2">
             {page > 1 && <Button asChild variant="outline" size="sm"><Link href={pageHref(page - 1)}>Précédent</Link></Button>}
             {page < totalPages && <Button asChild variant="outline" size="sm"><Link href={pageHref(page + 1)}>Suivant</Link></Button>}

@@ -158,10 +158,13 @@ record("Service Worker icône Compétence + badge + vibration", [
 ].every((needle) => serviceWorker.includes(needle)));
 record(
   "Activation appareil proposée depuis chaque espace connecté",
-  realtime.includes("Recevez les alertes Compétence")
+  realtime.includes("Recevoir les alertes sur cet appareil")
+    && realtime.includes("dismissPermissionPrompt")
+    && realtime.includes("enableAndTestPush()")
+    && !realtime.includes("<AlertDialog")
     && realtime.includes("Notification.requestPermission()")
     && realtime.includes('fetch("/api/push/test"')
-      && realtime.includes('src="/images/brand/competence-notification-monogram-tile-512.png"'),
+    && ["client", "admin", "professor"].every(role => read("src/components/layouts/" + role + "-layout.tsx").includes("<WebPushRealtime")),
 );
 record(
   "Appareil accordé auto-réparé et testé sans silence",

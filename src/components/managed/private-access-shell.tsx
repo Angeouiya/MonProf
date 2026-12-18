@@ -7,7 +7,7 @@ export function PrivateAccessShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className={styles.accessShell}>
+    <div data-access-shell className={styles.accessShell}>
       <header className={styles.profHeader}>
         <a href="/" aria-label="Compétence · accueil">
           <BrandLogo size="sm" priority />
@@ -16,9 +16,9 @@ export function PrivateAccessShell({
           Besoin d’aide ?
         </a>
       </header>
-      <main>{children}</main>
+      <main id="contenu">{children}</main>
       <footer className="flex flex-wrap justify-center gap-6 border-t p-6 text-xs text-slate-600">
-        <a href="/conditions-utilisation">CGU</a>
+        <a href="/conditions-utilisation">Conditions d’utilisation</a>
         <a href="/politique-confidentialite">Confidentialité</a>
       </footer>
     </div>

@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { PageHeader, EmptyState } from "@/components/shared/page-header";
@@ -12,6 +13,8 @@ import { getLevelCategory } from "@/lib/catalog-taxonomy";
 import { NiveauxClient } from "./client";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Niveaux" };
 
 export default async function AdminNiveauxPage() {
   await requireAdmin("CATALOG_MANAGE");
@@ -29,7 +32,7 @@ export default async function AdminNiveauxPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Niveaux" description={`${levels.length} niveau(x)`} rootPage />
+      <PageHeader title="Niveaux" description={`${formatQuantity(levels.length, "niveau", "niveaux")}`} rootPage />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Niveaux disponibles" value={levels.length} icon={BookOpen} tone="primary" />
@@ -43,7 +46,7 @@ export default async function AdminNiveauxPage() {
           <div key={label} className="rounded-lg border border-violet-100 bg-violet-50/45 p-4">
             <p className="text-xs font-bold uppercase tracking-wide text-violet-950/60">{label}</p>
             <p className="mt-1 text-2xl font-black text-violet-950">{count}</p>
-            <p className="mt-1 text-xs text-violet-950/65">niveau(x)</p>
+            <p className="mt-1 text-xs text-violet-950/65">Niveaux</p>
           </div>
         ))}
       </div>
@@ -72,7 +75,7 @@ export default async function AdminNiveauxPage() {
                       <p className="mt-1 font-mono text-xs text-muted-foreground">{l.slug}</p>
                       <div className="mt-2 flex flex-wrap gap-2 text-xs font-semibold text-violet-800">
                         <span>Ordre {l.order}</span>
-                        <span>{l._count.teachers} professeur(s)</span>
+                        <span>{formatQuantity(l._count.teachers, "professeur")}</span>
                       </div>
                     </div>
                     <NiveauxClient level={l} />

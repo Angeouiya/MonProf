@@ -173,7 +173,7 @@ function ProfesseurConnexionContent() {
                       required
                       value={loginId}
                       onChange={(event) => setLoginId(event.target.value)}
-                      placeholder="07 00 00 00 00 ou votre email"
+                      placeholder="Téléphone ou email"
                       className="h-12 rounded-lg border-[#DDE6F7] bg-white pl-10 text-sm focus-visible:ring-[#9AAAD0]"
                     />
                   </div>
@@ -265,7 +265,7 @@ function ProfesseurConnexionContent() {
                     className="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[#111B4D] hover:underline"
                   >
                     <Mail className="h-4 w-4" />
-                    Écrire à diplomateimmobilier99@gmail.com
+                    Écrire au service client
                   </a>
                 </section>
               )}
@@ -277,10 +277,10 @@ function ProfesseurConnexionContent() {
                   Si plusieurs professeurs partagent un email ou un numéro de contact, utilisez votre numéro de connexion personnel. Le service client active votre accès.
                 </p>
                 <p className="mt-2">
-                  En cas d'oubli, le service client vous remet un mot de passe temporaire valable {TEMPORARY_PASSWORD_TTL_HOURS} heures et pour une seule première connexion. Vous devrez alors le remplacer immédiatement.
+                  Un lien d’activation reçu par email est valable une heure. Si le service client vous confie un mot de passe temporaire, il reste valable {TEMPORARY_PASSWORD_TTL_HOURS} heures pour une seule connexion. Vous devrez le remplacer immédiatement.
                 </p>
                 <p className="mt-2">
-                  Avant l'activation des identifiants, le professeur doit lire et accepter le cadre Compétence présenté par le service client :{" "}
+                  Avant votre première connexion, lisez et acceptez les conditions présentées par le service client.{" "}
                   <Link href="/conditions-utilisation" className="font-semibold text-[#111B4D] hover:underline">
                     conditions d'utilisation
                   </Link>{" "}

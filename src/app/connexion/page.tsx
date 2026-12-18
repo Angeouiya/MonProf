@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Info, Lock, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { signIn } from "next-auth/react";
-import { PublicLayout } from "@/components/layouts/public-layout";
+import { PrivateAccessShell } from "@/components/managed/private-access-shell";
 import { PasswordInput } from "@/components/shared/password-input";
 import { LoginSpaceLinks } from "@/components/shared/login-space-links";
 import { Button } from "@/components/ui/button";
@@ -75,9 +75,9 @@ function ConnexionContent() {
   }
 
   return (
-    <PublicLayout>
+    <PrivateAccessShell>
       <section data-auth-page>
-        <div className="mx-auto max-w-xl px-4 py-7 sm:px-6 sm:py-12">
+        <div data-private-login-layout>
           <div className="mx-auto w-full max-w-md">
             <div className="mb-5 text-center">
               <div data-auth-icon aria-hidden="true">
@@ -113,7 +113,7 @@ function ConnexionContent() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="email">Email ou téléphone</Label>
+                  <Label htmlFor="email">Téléphone ou email</Label>
                   <div className="relative">
                     <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
                     <Input
@@ -124,7 +124,7 @@ function ConnexionContent() {
                       spellCheck={false}
                       autoComplete="username"
                       required
-                      placeholder="Email ou 07 00 00 00 00"
+                      placeholder="Téléphone ou email"
                       className={FIELD_CLASS}
                     />
                   </div>
@@ -184,7 +184,7 @@ function ConnexionContent() {
           </div>
         </div>
       </section>
-    </PublicLayout>
+    </PrivateAccessShell>
   );
 }
 

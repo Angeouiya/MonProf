@@ -29,6 +29,8 @@ const statusLabel: Record<string, string> = {
   CLOSED: "Clôturé",
 };
 
+export const metadata = { title: "Messages" };
+
 export default async function ProfesseurMessagesPage() {
   const { teacher } = await requireTeacher();
 

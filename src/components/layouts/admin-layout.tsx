@@ -1,5 +1,6 @@
 "use client";
 
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -125,7 +126,7 @@ const navSections: { title: string; items: NavItem[] }[] = [
       },
       {
         href: "/admin/marketplace",
-        label: "Missions & portefeuilles",
+        label: "Missions et portefeuilles",
         icon: ClipboardList,
         permission: "FINANCE_VIEW",
       },
@@ -196,7 +197,7 @@ const secondaryNavItems: NavItem[] = [
   },
   {
     href: "/admin/avis",
-    label: "Avis & notes",
+    label: "Avis et notes",
     icon: MessageSquare,
     permission: "REVIEWS_MANAGE",
   },
@@ -214,7 +215,7 @@ const secondaryNavItems: NavItem[] = [
   },
   {
     href: "/admin/communes",
-    label: "Communes & quartiers",
+    label: "Communes et quartiers",
     icon: MapPin,
     permission: "CATALOG_MANAGE",
   },
@@ -388,7 +389,6 @@ export function AdminLayout({
       data-mobile-menu-open={open ? "true" : "false"}
       className="admin-shell flex min-h-screen flex-col bg-white text-[#111827] antialiased"
     >
-      <WebPushRealtime initialNotificationCount={summary.total} />
       <div className="pointer-events-none fixed inset-0 -z-10 bg-white" />
       <header
         data-admin-topbar
@@ -433,10 +433,10 @@ export function AdminLayout({
             danger={summary.urgent > 0}
             notices={[
               summary.urgent > 0
-                ? `${summary.urgent} urgence(s) restent visibles dans le centre opérationnel.`
+                ? `${formatQuantity(summary.urgent, "urgence")} dans le centre opérationnel.`
                 : "Aucune urgence critique n'est signalée dans le radar actuel.",
               summary.payment > 0
-                ? `${summary.payment} notification(s) paiement ou remboursement sont à traiter.`
+                ? `${formatQuantity(summary.payment, "notification")} à traiter pour les paiements et remboursements.`
                 : "Les remboursements et paiements non validés restent en attente.",
               "Sauvegardez les paiements, sanctions, remplacements, messages et remboursements avant de sortir.",
             ]}
@@ -513,6 +513,7 @@ export function AdminLayout({
             data-admin-content
             className="mx-auto w-full max-w-[86rem] px-3 py-5 min-[380px]:px-4 sm:px-6 lg:px-8 lg:py-8"
           >
+            <WebPushRealtime initialNotificationCount={summary.total} />
             {children}
           </div>
         </main>
@@ -870,8 +871,8 @@ function NotificationHeaderRadar({
           <Bell className="mr-1.5 h-4 w-4" />
         )}
         {summary.urgent > 0
-          ? `${summary.urgent} urgente(s)`
-          : `${summary.total} notification(s)`}
+          ? `${formatQuantity(summary.urgent, "urgente")}`
+          : `${formatQuantity(summary.total, "notification")}`}
       </Link>
     </Button>
   );

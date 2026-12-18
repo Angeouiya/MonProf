@@ -1,15 +1,16 @@
 import { ArrowRight, BriefcaseBusiness, CalendarDays, Check, Clock3, MessageCircle, ShieldCheck } from "lucide-react";
+import { PublicIntro } from "./public-intro";
 import { ManagedPublicShell } from "./public-shell";
 import { ManagedCountryFlag } from "./country-flag";
 import { MANAGED_CLASSES, MANAGED_MONTHLY_PRICES, MANAGED_PROFESSIONAL_SESSION_PRICE } from "@/lib/managed-courses-core";
 import styles from "./managed-public.module.css";
 
 const professionalPath = "/demande-cours?systeme=professionnel";
-const professionalPrice = `${MANAGED_PROFESSIONAL_SESSION_PRICE.toLocaleString("fr-FR")} FCFA`;
+const professionalPrice = `${MANAGED_PROFESSIONAL_SESSION_PRICE.toLocaleString("fr-FR")} F CFA`;
 
 export function ManagedLanding() {
   return (
-    <ManagedPublicShell>
+    <ManagedPublicShell home>
       <section className={styles.hero}>
         <div className={styles.heroCopy}>
           <h1>Cours particuliers et <span>formations professionnelles.</span></h1>
@@ -18,7 +19,7 @@ export function ManagedLanding() {
             <a className={styles.primaryButton} href="/demande-cours">Demander un cours<ArrowRight size={17} aria-hidden="true" /></a>
             <a className={styles.secondaryButton} href="/tarifs">Voir les tarifs</a>
           </div>
-          <p className={styles.quietNote}><Check size={15} aria-hidden="true" />Demande sans compte ni paiement en ligne</p>
+          <p className={styles.quietNote}><Check size={15} aria-hidden="true" />Sans compte ni paiement en ligne</p>
         </div>
         <div className={styles.heroPhoto} aria-hidden="true" />
       </section>
@@ -37,7 +38,7 @@ export function ManagedLanding() {
           </a>
           <a className={`${styles.journey} ${styles.professionalJourney}`} href={professionalPath}>
             <span className={styles.flag}><BriefcaseBusiness size={20} aria-hidden="true" /></span>
-            <span><strong>Professionnel</strong><small>{professionalPrice} / séance de 2 h</small></span>
+            <span><strong>Professionnel</strong><small>{professionalPrice} · séance de 2 h</small></span>
             <ArrowRight size={17} aria-hidden="true" />
           </a>
         </div>
@@ -61,16 +62,13 @@ export function ManagedLanding() {
 export function ManagedTariffs() {
   return (
     <ManagedPublicShell>
-      <header className={styles.pageHeader}>
-        <h1>Tarifs des cours et formations</h1>
-        <p>4 séances de 2 h. Le montant s'adapte au nombre de séances choisi.</p>
-      </header>
+      <PublicIntro title="Tarifs des cours et formations">Chaque séance dure 2 h. Comparez les tarifs scolaires pour 4 ou 8 séances, ou consultez le prix d’une formation professionnelle.</PublicIntro>
       <div className={styles.tariffGrid}>
         {(["ivoirien", "francais"] as const).map((journey) => (
           <section className={styles.tariffCard} key={journey}>
             <h2><span className={styles.flag}><ManagedCountryFlag journey={journey} /></span>Système {journey === "ivoirien" ? "ivoirien" : "français"}</h2>
             <table>
-              <caption className="sr-only">Tarifs en FCFA — système {journey === "ivoirien" ? "ivoirien" : "français"}</caption>
+              <caption className="sr-only">Tarifs en F CFA — système {journey === "ivoirien" ? "ivoirien" : "français"}</caption>
               <thead><tr><th scope="col">Classe</th><th scope="col">4 séances</th><th scope="col">8 séances</th></tr></thead>
               <tbody>{MANAGED_CLASSES.map((level, index) => (
                 <tr key={level}>
@@ -90,8 +88,8 @@ export function ManagedTariffs() {
           <a className={styles.textLink} href={professionalPath}>Demander une formation<ArrowRight size={17} aria-hidden="true" /></a>
         </section>
       </div>
-      <p className={styles.tariffNote}>Montants en FCFA. Règlement auprès de Compétence selon l'échéancier accepté. Pour le primaire ou une demande particulière, <a href="/contact">contactez-nous</a>.</p>
-      <div className="text-center"><a className={styles.primaryButton} href="/demande-cours">Préparer ma demande<ArrowRight size={17} aria-hidden="true" /></a></div>
+      <p className={styles.tariffNote}>Montants en F CFA. Règlement auprès de Compétence selon l'échéancier accepté. Pour le primaire ou une demande particulière, <a href="/contact">contactez-nous</a>.</p>
+      <div className="text-center"><a className={styles.primaryButton} href="/demande-cours">Demander un cours<ArrowRight size={17} aria-hidden="true" /></a></div>
       <p className={styles.quietNote}><Clock3 size={14} aria-hidden="true" />Tout supplément doit être accepté avant engagement.</p>
     </ManagedPublicShell>
   );

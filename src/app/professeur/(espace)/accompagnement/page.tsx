@@ -1,3 +1,4 @@
+import { formatFCFA as money } from "@/lib/format";
 import Link from "next/link";
 import { CalendarDays, Phone, ArrowUpRight } from "lucide-react";
 import { db } from "@/lib/db";
@@ -17,13 +18,14 @@ import {
 } from "@/lib/managed-workspace";
 import styles from "@/components/managed/workspace.module.css";
 
-const money = (amount: number) => `${amount.toLocaleString("fr-FR")} F CFA`;
 const dateLabel = (date: Date) =>
   date.toLocaleDateString("fr-FR", {
     day: "numeric",
     month: "short",
     timeZone: "Africa/Abidjan",
   });
+export const metadata = { title: "Mes missions" };
+
 export default async function ManagedProfessorPage({
   searchParams,
 }: {
@@ -91,7 +93,7 @@ export default async function ManagedProfessorPage({
   const endpoint = "/api/professor/managed-courses";
   return (
     <div className={styles.page}>
-      <header className={styles.heading}>
+      <header data-space-heading className={styles.heading}>
         <div>
           <p className={styles.eyebrow}>Espace professeur</p>
           <h1>Bonjour {teacher.fullName.split(" ")[0]}</h1>

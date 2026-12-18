@@ -5,7 +5,7 @@ import { ManagedLegal } from "@/components/managed/legal";
 import { LegalDocumentPage, type LegalSection } from "@/components/legal/legal-document-page";
 
 export const metadata: Metadata = {
-  title: "Conditions générales d'utilisation | Compétence.CI",
+  title: "Conditions générales d'utilisation",
   description: "Conditions générales d'utilisation de la plateforme Compétence.CI.",
 };
 

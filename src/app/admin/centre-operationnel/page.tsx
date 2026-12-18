@@ -51,6 +51,8 @@ function hasTeacherConfirmation(booking: { assignedAt: Date | null; missionLinks
     || Boolean(booking.teacherTasks?.some((task) => ["CONFIRMED", "DONE"].includes(task.status)));
 }
 
+export const metadata = { title: "Centre opérationnel" };
+
 export default async function CentreOperationnelPage() {
   await requireAdmin("OPERATIONS_MANAGE");
   const now = new Date();

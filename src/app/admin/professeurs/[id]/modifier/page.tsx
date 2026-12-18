@@ -48,6 +48,8 @@ async function moderateTeacherCover(formData: FormData) {
   revalidatePath(`/professeurs/${teacherId}`);
 }
 
+export const metadata = { title: "Modifier la fiche professeur" };
+
 export default async function ModifierProfesseurPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin("TEACHERS_MANAGE");
   const { id } = await params;

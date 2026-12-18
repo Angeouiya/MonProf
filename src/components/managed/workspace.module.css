@@ -1,8 +1,8 @@
 .page {
-  --ink: #142a43;
-  --muted: #506176;
-  --line: #dce4ed;
-  max-width: 1160px;
+  --ink: var(--ci-ink);
+  --muted: var(--ci-muted);
+  --line: var(--ci-line);
+  max-width: 100%;
   margin: auto;
   padding: 28px 24px 48px;
   color: var(--ink);
@@ -11,6 +11,8 @@
 .page > * + * {
   margin-top: 24px;
 }
+:global([data-client-content]) > .page,
+:global([data-professor-content]) > .page,
 :global([data-admin-content]) > .page {
   padding: 0;
 }
@@ -26,7 +28,7 @@
   background: #f1f6fc;
 }
 .heading h1 {
-  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  font-size: var(--ci-page-size);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.2;
@@ -438,13 +440,6 @@ a.row:hover {
   max-width: 488px;
   margin: auto;
   padding: 40px 20px;
-}
-.accessShell button[type="submit"]:not([data-auth-submit]) {
-  background: #fff;
-  color: #102b4c;
-  border: 1px solid #102b4c;
-  border-radius: 13px;
-  box-shadow: 0 3px 10px #102b4c08;
 }
 .accessShell form {
   text-align: left;

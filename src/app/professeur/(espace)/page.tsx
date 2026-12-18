@@ -24,6 +24,8 @@ import {
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Mon espace professeur" };
+
 export default async function ProfesseurDashboardPage() {
   if (managedCoursesEnabled()) redirect("/professeur/accompagnement");
   if (marketplaceEnabled()) redirect("/professeur/marche");

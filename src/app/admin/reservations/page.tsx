@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { PageHeader, EmptyState } from "@/components/shared/page-header";
@@ -34,6 +35,8 @@ function categoryLabel(value?: string | null) {
 function schoolSystemLabel(value?: string | null) {
   return SCHOOL_SYSTEMS.find((system) => system.value === value)?.label ?? value ?? "";
 }
+
+export const metadata = { title: "Réservations" };
 
 export default async function AdminReservationsPage({
   searchParams,
@@ -117,13 +120,13 @@ export default async function AdminReservationsPage({
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Réservations" description={`${totalCount} dossier(s) · ${bookings.length} affiché(s)`} rootPage />
+      <PageHeader title="Réservations" description={`${formatQuantity(totalCount, "dossier")} · ${formatQuantity(bookings.length, "affiché")}`} rootPage />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SignalCard
           title="Volume affiché"
           value={formatFCFA(totalPaidScope)}
-          description={`${paidOrBlocked.length} réservation(s) vérifiées sur cette page.`}
+          description={`${formatQuantity(paidOrBlocked.length, "réservation vérifiée", "réservations vérifiées")} sur cette page.`}
           tone="violet"
         />
         <SignalCard
@@ -141,7 +144,7 @@ export default async function AdminReservationsPage({
         <SignalCard
           title="Urgences"
           value={`${operationalUrgencies.length} signal${operationalUrgencies.length > 1 ? "aux" : ""}`}
-          description={`${disputedCount} litige(s) ou dossier(s) sensibles sur cette page.`}
+          description={`${formatQuantity(disputedCount, "dossier sensible", "dossiers sensibles")} sur cette page.`}
           tone={operationalUrgencies.length ? "red" : "blue"}
         />
       </div>

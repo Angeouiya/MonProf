@@ -88,7 +88,7 @@ export function MessagesClient({ filter, message }: { filter?: string; message?:
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8" disabled={loading}>
+        <Button variant="ghost" size="icon" className="h-8 w-8" disabled={loading} aria-label="Actions sur ce message" title="Actions sur ce message">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreHorizontal className="h-4 w-4" />}
         </Button>
       </DropdownMenuTrigger>

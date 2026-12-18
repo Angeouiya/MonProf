@@ -77,6 +77,8 @@ const TARIFF_JOURNEY_HREFS = {
   professionnel: "/tarifs?journey=professionnel",
 } as const;
 
+export const metadata = { title: "Tarifs des cours et formations", description: "Consultez les tarifs scolaires des systèmes ivoirien et français et le prix des formations professionnelles par séance de 2 h." };
+
 export default async function TarifsPage({
   searchParams,
 }: {

@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { Activity, AlertTriangle, ArrowLeft, BellRing, RadioTower, Smartphone, TimerReset, type LucideIcon } from "lucide-react";
 import { db } from "@/lib/db";
@@ -10,6 +11,8 @@ import { formatDateTime } from "@/lib/format";
 import { WebPushHealthActions } from "./actions-client";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Suivi des notifications" };
 
 export default async function AdminWebPushHealthPage() {
   await requireAdmin("COMMUNICATIONS_VIEW");
@@ -87,8 +90,8 @@ export default async function AdminWebPushHealthPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Santé notifications push"
-        description="Pilotage haute charge : appareils, outbox, livraisons, latence et réparations."
+        title="Suivi des notifications"
+        description="Contrôlez les appareils, les délais d’envoi et les notifications en attente."
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
           <Button asChild variant="outline" className="rounded-xl border-[#D9E1EF] text-[#111B4D]">
@@ -102,7 +105,7 @@ export default async function AdminWebPushHealthPage() {
       </PageHeader>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <HealthMetric icon={Smartphone} label="Appareils actifs" value={activeDevices} hint={`${inactiveDevices} désactivé(s) ou révoqué(s)`} />
+        <HealthMetric icon={Smartphone} label="Appareils actifs" value={activeDevices} hint={`${formatQuantity(inactiveDevices, "appareil désactivé ou révoqué", "appareils désactivés ou révoqués")}`} />
         <HealthMetric icon={RadioTower} label="Outbox ouverte" value={openOutboxCount} hint={`Lag le plus ancien : ${formatDuration(queueLagSeconds)}`} danger={queueLagSeconds > 120} />
         <HealthMetric icon={BellRing} label="Acceptées 24h" value={Number(latency.accepted_count ?? 0)} hint={`Moyenne ${Math.round(Number(latency.avg_ms ?? 0))} ms`} />
         <HealthMetric icon={TimerReset} label="Sans appareil 24h" value={noSubscriptionCount} hint="Destinataires non activés push" danger={noSubscriptionCount > 0} />
@@ -143,7 +146,7 @@ export default async function AdminWebPushHealthPage() {
                 <div key={`${item.platform ?? "unknown"}-${item.enabled}`} className="flex items-center justify-between rounded-xl border border-[#E6EAF3] bg-white px-3 py-2">
                   <span className="text-sm font-black text-[#111827]">{item.platform || "Non détecté"}</span>
                   <span className={item.enabled ? "text-sm font-black text-emerald-700" : "text-sm font-black text-slate-500"}>
-                    {item._count._all} {item.enabled ? "actif(s)" : "inactif(s)"}
+                    {formatQuantity(item._count._all, item.enabled ? "actif" : "inactif")}
                   </span>
                 </div>
               ))}

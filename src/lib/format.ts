@@ -1,17 +1,22 @@
-/** Formate un montant en FCFA */
+/** Formate une quantité avec le libellé adapté. */
+export function formatQuantity(value: number, singular: string, plural = singular + "s") {
+  return value.toLocaleString("fr-FR") + " " + (value === 1 ? singular : plural);
+}
+
+/** Formate un montant en F CFA */
 export function formatFCFA(amount: number | null | undefined): string {
   const n = amount ?? 0;
   return new Intl.NumberFormat("fr-FR", {
     maximumFractionDigits: 0,
-  }).format(n) + " FCFA";
+  }).format(n) + " F CFA";
 }
 
 /** Formate un montant court (k) */
 export function formatFCFAShort(amount: number): string {
   if (amount >= 1000) {
-    return Math.round(amount / 1000) + "k FCFA";
+    return Math.round(amount / 1000) + " k F CFA";
   }
-  return amount + " FCFA";
+  return amount + " F CFA";
 }
 
 /** Date FR courte */

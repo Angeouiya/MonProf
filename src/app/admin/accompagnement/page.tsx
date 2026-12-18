@@ -1,3 +1,4 @@
+import { formatFCFA as money } from "@/lib/format";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/session";
 import { hasAdminPermission } from "@/lib/admin-permissions";
@@ -6,8 +7,9 @@ import { managedStatusLabel } from "@/lib/managed-courses-labels";
 import { ArrowUpRight, Plus } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import styles from "@/components/managed/workspace.module.css";
-const money = (value: number) => `${value.toLocaleString("fr-FR")} F`;
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Demandes de cours" };
+
 export default async function ManagedAdminPage({
   searchParams,
 }: {
@@ -95,9 +97,9 @@ export default async function ManagedAdminPage({
   const page = rows.slice(0, 30);
   return (
     <div className={styles.page}>
-      <header className={styles.heading}>
+      <header data-space-heading className={styles.heading}>
         <div>
-          <p className={styles.eyebrow}>Espace administration</p>
+          <p className={styles.eyebrow}>Administration</p>
           <h1>Demandes de cours</h1>
           <p className={`${styles.muted} mt-2`}>
             Attribuez les demandes et suivez les séances.

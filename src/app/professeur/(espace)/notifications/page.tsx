@@ -11,6 +11,8 @@ import { DeleteTeacherNotificationButton } from "./delete-button";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Notifications" };
+
 export default async function ProfesseurNotificationsPage() {
   const { teacher } = await requireTeacher();
   const now = new Date();

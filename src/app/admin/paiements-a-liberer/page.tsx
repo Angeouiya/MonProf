@@ -20,6 +20,8 @@ import { PayTeacherButton } from "./pay-button";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Paiements à libérer" };
+
 export default async function AdminPaiementsALibererPage() {
   await requireAdmin("FINANCE_VIEW");
   const now = new Date();

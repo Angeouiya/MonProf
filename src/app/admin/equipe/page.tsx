@@ -6,6 +6,8 @@ import { resolveAdminPermissions } from "@/lib/admin-permissions";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Équipe et accès" };
+
 export default async function AdminTeamPage() {
   const current = await requireAdmin("TEAM_MANAGE");
   const admins = await db.user.findMany({
@@ -30,7 +32,7 @@ export default async function AdminTeamPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Équipe administratrice"
+        title="Équipe et accès"
         description="Rôles, droits d'accès, suspensions et traçabilité des comptes internes."
         rootPage
       />

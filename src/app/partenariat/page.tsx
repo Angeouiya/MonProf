@@ -18,6 +18,8 @@ import {
 } from "@/lib/partner-referrals";
 import { PartnerInterestForm } from "./partner-interest-form";
 
+export const metadata = { title: "Partenariat" };
+
 export default function PartenariatPage() {
   if (CUSTOMER_PROMOTIONS_CLOSED) redirect("/contact");
   const { startsAt, endsAt } = getPartnerPromotionWindow();

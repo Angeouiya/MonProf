@@ -154,7 +154,7 @@ export function NotificationsClient({
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-10 w-10" disabled={loading}>
+          <Button variant="ghost" size="icon" className="h-10 w-10" disabled={loading} aria-label="Actions sur cette notification" title="Actions sur cette notification">
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreHorizontal className="h-4 w-4" />}
           </Button>
         </DropdownMenuTrigger>

@@ -108,7 +108,7 @@ export function ResetPasswordForm({ loginHref = "/connexion", teacher = false }:
           {formError}
         </div>
       )}
-      <Button type="submit" disabled={!valid || loading} className="min-h-11 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]">
+      <Button data-auth-submit type="submit" disabled={!valid || loading} className="min-h-11 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]">
         {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Lock className="mr-2 h-4 w-4" />}
         {teacher ? "Activer mon espace" : "Modifier le mot de passe"}
       </Button>

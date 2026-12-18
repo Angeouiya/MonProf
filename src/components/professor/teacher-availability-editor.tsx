@@ -1,5 +1,6 @@
 "use client";
 
+import { formatQuantity } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Save } from "lucide-react";
@@ -109,7 +110,7 @@ export function TeacherAvailabilityEditor({ initialAvailability }: { initialAvai
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
                   <p className="text-sm font-semibold text-[#111827]">{day.label}</p>
-                  <p className="text-xs font-semibold text-[#64748B]">{dayCount} créneau(x) de 2h</p>
+                  <p className="text-xs font-semibold text-[#64748B]">{formatQuantity(dayCount, "créneau", "créneaux")} de 2h</p>
                 </div>
                 <div className="flex gap-1.5">
                   <Button type="button" variant="outline" size="sm" className="rounded-lg bg-white px-2 text-[11px]" onClick={() => setDay(day.key, true)}>Tout</Button>

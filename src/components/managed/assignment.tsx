@@ -1,9 +1,10 @@
 "use client";
+import { formatFCFA as money } from "@/lib/format";
+import { formatQuantity } from "@/lib/format";
 import { useState } from "react";
 import { managedSplit } from "@/lib/managed-courses-core";
 import { ManagedAction } from "./action";
 import styles from "./workspace.module.css";
-const money = (amount: number) => `${amount.toLocaleString("fr-FR")} F CFA`;
 export function ManagedAssignment({
   endpoint,
   teachers,
@@ -98,7 +99,7 @@ export function ManagedAssignment({
             teacherSharePercent: percentage,
           }}
           label="Envoyer la mission"
-          confirmText={`Le professeur recevra une proposition de rémunération de ${money(teacherNet)} pour ${amounts.length} séance(s). Son montant ne changera plus après acceptation. Les horaires et habilitations seront revérifiés.`}
+          confirmText={`Le professeur recevra une proposition de rémunération de ${money(teacherNet)} pour ${formatQuantity(amounts.length, "séance")}. Son montant ne changera plus après acceptation. Les horaires et habilitations seront revérifiés.`}
         />
       ) : null}
     </div>

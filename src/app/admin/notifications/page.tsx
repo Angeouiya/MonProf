@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { PageHeader, EmptyState } from "@/components/shared/page-header";
@@ -15,6 +16,8 @@ import { DeleteCommunicationCampaignButton } from "./campaign-actions-client";
 import { formatDateTime } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Communication" };
 
 export default async function AdminNotificationsPage({
   searchParams,
@@ -108,7 +111,7 @@ export default async function AdminNotificationsPage({
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Communication" description={`${notifications.length} notification(s) actives • ${unreadCount} non lue(s)`} rootPage>
+      <PageHeader title="Communication" description={`${formatQuantity(notifications.length, "notification active", "notifications actives")} • ${formatQuantity(unreadCount, "non lue")}`} rootPage>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
           <Button asChild variant="outline" className="rounded-xl border-[#D9E1EF] text-[#111B4D]">
             <Link href="/admin/notifications/sante">
@@ -176,7 +179,7 @@ export default async function AdminNotificationsPage({
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
             <span>
               <span className="block text-sm font-black text-[#111B4D]">Campagnes de communication</span>
-              <span className="block text-xs font-semibold text-[#64748B]">{campaigns.length} campagne(s) historisée(s)</span>
+              <span className="block text-xs font-semibold text-[#64748B]">{formatQuantity(campaigns.length, "campagne enregistrée", "campagnes enregistrées")}</span>
             </span>
             <ChevronDown className="h-4 w-4 shrink-0 text-[#64748B] transition group-open:rotate-180" />
           </summary>
@@ -235,7 +238,7 @@ export default async function AdminNotificationsPage({
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
             <span>
               <span className="block text-sm font-black text-[#111B4D]">{filter ? "Notifications filtrées" : "Toutes les notifications"}</span>
-              <span className="block text-xs font-semibold text-[#64748B]">{notifications.length} élément(s). Ouvrir pour traiter ligne par ligne.</span>
+              <span className="block text-xs font-semibold text-[#64748B]">{formatQuantity(notifications.length, "élément")}. Ouvrir pour traiter ligne par ligne.</span>
             </span>
             <ChevronDown className="h-4 w-4 shrink-0 text-[#64748B] transition group-open:rotate-180" />
           </summary>

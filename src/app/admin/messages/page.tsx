@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import Link from "next/link";
@@ -24,6 +25,8 @@ const TEACHER_MESSAGE_STATUS_LABELS: Record<string, string> = {
   RESOLVED: "Résolu",
   CLOSED: "Clôturé",
 };
+
+export const metadata = { title: "Messages" };
 
 export default async function AdminMessagesPage({
   searchParams,
@@ -253,7 +256,7 @@ export default async function AdminMessagesPage({
             <p className="text-sm font-medium text-[#64748B]">Échanges issus de l'espace professeur.</p>
           </div>
           <Badge variant="outline" className="border-[#D7DEE9] bg-white text-[#111B4D]">
-            {unreadTeacherMessages} non lu(s)
+            {formatQuantity(unreadTeacherMessages, "non lu")}
           </Badge>
         </summary>
 

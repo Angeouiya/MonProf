@@ -69,6 +69,8 @@ const CLIENT_PAYMENT_STATUS_LABELS: Record<string, string> = {
   RETAINED: "Frais appliqués",
 };
 
+export const metadata = { title: "Détail du cours" };
+
 export default async function ReservationDetailPage({
   params,
   searchParams,

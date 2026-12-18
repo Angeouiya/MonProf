@@ -13,6 +13,8 @@ import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Communes et quartiers" };
+
 export default async function AdminCommunesPage({ searchParams }: { searchParams?: Promise<{ q?: string; status?: string; transport?: string; page?: string }> }) {
   await requireAdmin("CATALOG_MANAGE");
   const query = searchParams ? await searchParams : {};
@@ -67,7 +69,7 @@ export default async function AdminCommunesPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Communes & quartiers" description="Référentiel géographique, disponibilité et calcul automatique des déplacements" rootPage>
+      <PageHeader title="Communes et quartiers" description="Référentiel géographique, disponibilité et calcul automatique des déplacements" rootPage>
         <CommunesClient />
       </PageHeader>
 
@@ -79,7 +81,7 @@ export default async function AdminCommunesPage({ searchParams }: { searchParams
       </div>
 
       <Card className="border-[#DDE6F7] bg-white"><CardContent className="p-4 sm:p-5">
-        <div className="mb-4 flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#111B4D] text-white"><MapPin className="h-5 w-5" /></span><div><h2 className="text-sm font-semibold text-[#111827]">Matrice de déplacement active</h2><p className="mt-1 text-xs leading-5 text-[#64748B]">Même quartier : 0 FCFA. Les frais sont séparés du cours, sans commission, et reversés au professeur.</p></div></div>
+        <div className="mb-4 flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#111B4D] text-white"><MapPin className="h-5 w-5" /></span><div><h2 className="text-sm font-semibold text-[#111827]">Matrice de déplacement active</h2><p className="mt-1 text-xs leading-5 text-[#64748B]">Même quartier : 0 F CFA. Les frais sont séparés du cours, sans commission, et reversés au professeur.</p></div></div>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label="Même commune" value={formatFCFA(settings.transportFees.sameCommune)} compact />
           <Stat label="Commune proche" value={formatFCFA(settings.transportFees.nearCommune)} compact />

@@ -6,6 +6,8 @@ import { getPlatformRuntimeSettings } from "@/lib/platform-settings";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Ajouter un professeur" };
+
 export default async function NouveauProfesseurPage() {
   await requireAdmin("TEACHERS_MANAGE");
   const [[subjects, levels, communes], settings] = await Promise.all([db.$transaction([

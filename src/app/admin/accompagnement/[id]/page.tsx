@@ -1,3 +1,5 @@
+import { formatFCFA as money } from "@/lib/format";
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/session";
@@ -14,7 +16,6 @@ import {
   managedTeacherQualificationWhere,
 } from "@/lib/managed-workspace";
 import styles from "@/components/managed/workspace.module.css";
-const money = (value: number) => `${value.toLocaleString("fr-FR")} F CFA`;
 const methods = [
   { value: "CASH", label: "Espèces" },
   { value: "WAVE", label: "Wave" },
@@ -23,6 +24,8 @@ const methods = [
   { value: "BANK", label: "Banque" },
   { value: "OTHER", label: "Autre" },
 ];
+export const metadata = { title: "Détail de la demande" };
+
 export default async function ManagedAdminDetail({
   params,
   searchParams,
@@ -156,7 +159,7 @@ export default async function ManagedAdminDetail({
       >
         Retour aux demandes
       </Link>
-      <header className={styles.heading}>
+      <header data-space-heading className={styles.heading}>
         <div>
           <p className={styles.eyebrow}>{dossier.reference}</p>
           <h1>{dossier.parentName}</h1>
@@ -179,9 +182,9 @@ export default async function ManagedAdminDetail({
           : !agreed
             ? "Prochaine étape : accord du parent"
             : unassigned
-              ? `${unassigned} séance(s) à attribuer`
+              ? `${formatQuantity(unassigned, "séance")} à attribuer`
               : needsValidation.length
-                ? `${needsValidation.length} séance(s) à vérifier`
+                ? `${formatQuantity(needsValidation.length, "séance")} à vérifier`
                 : managedStatusLabel(dossier.status)}
       </p>
       <div className={styles.stats}>
@@ -290,7 +293,7 @@ export default async function ManagedAdminDetail({
       </section>
       {expiredUnassigned > 0 && (
         <p className={styles.notice}>
-          {expiredUnassigned} horaire(s) non attribué(s) sont déjà passés.
+          Créneaux passés sans professeur affecté · {expiredUnassigned}
           Utilisez « Annulations, litiges et corrections » pour proposer un
           report, puis recueillez le nouvel accord du parent.
         </p>
@@ -508,7 +511,7 @@ export default async function ManagedAdminDetail({
               fields={[
                 {
                   name: "amount",
-                  label: "Montant reçu (FCFA)",
+                  label: "Montant reçu (F CFA)",
                   type: "number",
                 },
                 { name: "method", label: "Moyen", options: methods },

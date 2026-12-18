@@ -253,7 +253,7 @@ export function TeacherPayoutRequestForm({
           {draftReservedAmount > 0
             ? `${formatFCFA(draftReservedAmount)} en confirmation Jèko.`
             : pendingRequested > 0
-              ? `${formatFCFA(pendingRequested)} ancienne(s) demande(s) à libérer sans blocage du wallet.`
+              ? `${formatFCFA(pendingRequested)} de demandes antérieures à régler sans bloquer le portefeuille.`
               : `Confirmation Jèko automatique. Historique indicatif : ${minimumProcessingHours}h à ${maximumProcessingHours}h selon le réseau.`}
         </p>
         <Button type="button" onClick={submit} disabled={!canSubmit} className="min-h-12 w-full rounded-lg bg-[#111B4D] px-6 text-white hover:bg-[#1E2A78] min-[640px]:w-auto">

@@ -1,9 +1,12 @@
+import { PageHeader } from "@/components/shared/page-header";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/session";
 import { db } from "@/lib/db";
 import { managedCoursesEnabled } from "@/lib/managed-courses-core";
 import { ManagedRequestForm } from "@/components/managed/request-form";
 import { managedSubjectWhere, managedSubjectOptions } from "@/lib/managed-subjects";
+export const metadata = { title: "Nouvelle demande" };
+
 export default async function ManagedNewAdminPage() {
   await requireAdmin("BOOKINGS_MANAGE");
   if (!managedCoursesEnabled()) notFound();
@@ -13,9 +16,9 @@ export default async function ManagedNewAdminPage() {
     orderBy: { name: "asc" },
   }));
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-4 text-slate-900 sm:p-7">
-      <h1 className="text-3xl font-semibold">Demande reçue par téléphone</h1>
+    <section className="mx-auto max-w-3xl space-y-6">
+      <PageHeader title="Nouvelle demande" description="Enregistrez les coordonnées du client et les séances convenues par téléphone." backHref="/admin/accompagnement" />
       <ManagedRequestForm subjects={subjects} admin />
-    </main>
+    </section>
   );
 }

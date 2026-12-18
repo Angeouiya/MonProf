@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ENTRY_COOKIE, validEntry } from "@/lib/admin-entry";
 import { getSessionUser } from "@/lib/session";
 
-export const metadata = { robots: { index: false, follow: false } };
+export const metadata = { title: "Connexion privée", robots: { index: false, follow: false } };
 
 export default async function PrivateSignIn({ children }: { children: React.ReactNode }) {
   if (!validEntry((await cookies()).get(ENTRY_COOKIE)?.value)) notFound();

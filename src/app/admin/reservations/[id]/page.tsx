@@ -43,6 +43,8 @@ function schoolSystemLabel(value?: string | null) {
   return SCHOOL_SYSTEMS.find((system) => system.value === value)?.label ?? value ?? "—";
 }
 
+export const metadata = { title: "Détail de la réservation" };
+
 export default async function ReservationDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const admin = await requireAdmin("BOOKINGS_VIEW");
   const canManageFinance = hasAdminPermission(admin.adminPermissions, "FINANCE_MANAGE");

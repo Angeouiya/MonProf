@@ -1,11 +1,13 @@
+import { formatFCFA as money } from "@/lib/format";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireClient } from "@/lib/session";
 import { ManagedAction } from "@/components/managed/action";
 import { managedStatusLabel } from "@/lib/managed-courses-labels";
 import styles from "@/components/managed/workspace.module.css";
-const money = (n: number) => `${n.toLocaleString("fr-FR")} F CFA`;
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Mes cours" };
+
 export default async function ManagedClientCourses({
   searchParams,
 }: {
@@ -59,12 +61,12 @@ export default async function ManagedClientCourses({
   });
   return (
     <div className={styles.page}>
-      <header className={styles.heading}>
+      <header data-space-heading className={styles.heading}>
         <div>
-          <p className={styles.eyebrow}>Mon espace</p>
+          <p className={styles.eyebrow}>Espace client</p>
           <h1>Mes cours</h1>
           <p className={styles.muted}>
-            Vos dates, vos règlements et le suivi des séances.
+            Retrouvez vos séances, confirmez les cours effectués et suivez vos règlements.
           </p>
         </div>
         <Link className={styles.button} href="/demande-cours">
@@ -73,7 +75,7 @@ export default async function ManagedClientCourses({
       </header>
       {!dossiers.length && (
         <section className={styles.empty}>
-          <h2>Aucun nouveau dossier rattaché</h2>
+          <h2>Aucun cours pour le moment</h2>
           <p>
             Vos demandes faites depuis ce compte apparaîtront ici. Pour une
             demande transmise par téléphone ou sans connexion, ouvrez le lien
@@ -114,7 +116,7 @@ export default async function ManagedClientCourses({
               ) || undefined
             }
           >
-            <summary>Dates et suivi · {d.sessions.length} séance(s)</summary>
+            <summary>Dates et suivi · {d.sessions.length} {d.sessions.length === 1 ? "séance" : "séances"}</summary>
             {d.sessions.map((s) => (
               <div className={styles.session} key={s.id}>
                 <strong>

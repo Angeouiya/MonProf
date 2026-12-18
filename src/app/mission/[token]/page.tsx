@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import { notFound } from "next/navigation";
 import { BookOpen, Clock, LockKeyhole, Mail, MapPin, MessageCircle, Phone, ShieldCheck, TimerReset, Users, Wallet } from "lucide-react";
 import { db } from "@/lib/db";
@@ -14,6 +15,8 @@ import { hasVerifiedPayDunyaClientPayment } from "@/lib/payment-security";
 import { getTeacherMissionTiming } from "@/lib/teacher-mission-policy";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Votre mission", robots: { index: false, follow: false } };
 
 export default async function TeacherMissionPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -90,7 +93,7 @@ export default async function TeacherMissionPage({ params }: { params: Promise<{
     `Heure : ${booking.scheduledTime || booking.preferredTime || "À confirmer"}`,
     `Format : ${booking.courseFormat === "HOME" ? "Cours à domicile" : "Cours en ligne"}`,
     `Type : ${groupLabel}`,
-    `Nombre de séance(s) : ${booking.sessionsCount} séance(s) de 2h`,
+    `Séances prévues · ${formatQuantity(booking.sessionsCount, "séance")} de 2 h`,
     `Lieu : ${locationLabel || "À confirmer"}`,
     pricingSnapshot?.transportRouteLabel ? `Trajet : ${pricingSnapshot.transportRouteLabel}` : "",
     booking.isQuoteOnly ? "Montant : prix finalisé par le service client" : `Part cours : ${formatFCFA(booking.teacherPayoutAmount || booking.teacherNetAmount)}`,
@@ -170,7 +173,7 @@ export default async function TeacherMissionPage({ params }: { params: Promise<{
             <Info label="Heure" value={booking.scheduledTime || booking.preferredTime} />
             <Info label="Format" value={booking.courseFormat === "HOME" ? "Cours à domicile" : "Cours en ligne"} />
             <Info label="Type" value={groupLabel} icon={<Users className="h-4 w-4" />} />
-            <Info label="Séances" value={`${booking.sessionsCount} séance(s) de 2h`} />
+            <Info label="Séances" value={`${formatQuantity(booking.sessionsCount, "séance")} de 2 h`} />
             <Info label="Part cours" value={booking.isQuoteOnly ? "Prix à finaliser" : formatFCFA(booking.teacherPayoutAmount || booking.teacherNetAmount)} icon={<Wallet className="h-4 w-4" />} />
             <Info label="Déplacement" value={booking.isQuoteOnly ? "À confirmer" : formatFCFA(booking.transportFee)} icon={<Wallet className="h-4 w-4" />} />
             <Info label="Total à recevoir" value={booking.isQuoteOnly ? "Prix à finaliser" : formatFCFA(booking.teacherNetAmount)} icon={<Wallet className="h-4 w-4" />} />

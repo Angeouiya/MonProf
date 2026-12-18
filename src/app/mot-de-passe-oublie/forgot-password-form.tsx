@@ -108,7 +108,7 @@ export function ForgotPasswordForm() {
           </div>
         )}
 
-        <Button type="submit" disabled={loading} className="min-h-11 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]">
+        <Button data-auth-submit type="submit" disabled={loading} className="min-h-11 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]">
           {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : mode === "email" ? <Mail className="mr-2 h-4 w-4" /> : <Headphones className="mr-2 h-4 w-4" />}
           {mode === "email" ? "Envoyer le lien email" : "Récupérer mon accès"}
         </Button>

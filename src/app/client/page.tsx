@@ -110,6 +110,8 @@ const dashboardBookingSelect = {
   teacher: { select: dashboardTeacherSelect },
 } as const;
 
+export const metadata = { title: "Mon espace client" };
+
 export default async function ClientDashboardPage() {
   if (managedCoursesEnabled()) redirect("/client/accompagnement");
   if (marketplaceEnabled()) redirect("/client/trouver");
@@ -824,5 +826,5 @@ function getFirstName(name: string) {
 }
 
 function formatFCFACompact(amount: number) {
-  return `${amount.toLocaleString("fr-FR")} FCFA`;
+  return `${amount.toLocaleString("fr-FR")} F CFA`;
 }

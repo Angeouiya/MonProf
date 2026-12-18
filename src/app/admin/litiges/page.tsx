@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { PageHeader, EmptyState } from "@/components/shared/page-header";
@@ -28,6 +29,8 @@ const BADGE_CLS: Record<string, string> = {
   REFUNDED: "border-blue-200 bg-blue-50 text-blue-700",
   REJECTED: "border-slate-200 bg-slate-50 text-slate-700",
 };
+
+export const metadata = { title: "Litiges" };
 
 export default async function AdminLitigesPage({
   searchParams,
@@ -69,7 +72,7 @@ export default async function AdminLitigesPage({
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Litiges" description={`${disputes.length} litige(s)`} rootPage />
+      <PageHeader title="Litiges" description={`${formatQuantity(disputes.length, "litige")}`} rootPage />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <DisputeSummaryCard label="À traiter" value={`${openCount}`} detail="Ouverts ou en investigation" icon={ShieldAlert} tone={openCount ? "red" : "blue"} />

@@ -18,6 +18,8 @@ import { hasVerifiedPayDunyaClientPayment, verifiedPayDunyaBookingWhere } from "
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Fonds bloqués" };
+
 export default async function AdminFondsBloquesPage() {
   await requireAdmin("FINANCE_VIEW");
   const now = new Date();

@@ -1,3 +1,4 @@
+import { formatFCFA as money } from "@/lib/format";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -6,7 +7,6 @@ import { hasAdminPermission } from "@/lib/admin-permissions";
 import { managedPartnerBalance } from "@/lib/managed-partners";
 import { ManagedAction } from "@/components/managed/action";
 import styles from "@/components/managed/workspace.module.css";
-const money = (n: number) => `${n.toLocaleString("fr-FR")} F CFA`;
 const methods = [
   { value: "CASH", label: "Espèces" },
   { value: "WAVE", label: "Wave" },
@@ -16,6 +16,8 @@ const methods = [
   { value: "OTHER", label: "Autre" },
 ];
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Fiche partenaire" };
+
 export default async function ManagedPartnerDetail({
   params,
   searchParams,
@@ -68,7 +70,7 @@ export default async function ManagedPartnerDetail({
       <Link className={styles.button} href="/admin/accompagnement/partenaires">
         Tous les partenaires
       </Link>
-      <header className={styles.heading}>
+      <header data-space-heading className={styles.heading}>
         <div>
           <h1>{partner.name}</h1>
           <p className={styles.muted}>

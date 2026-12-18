@@ -3,10 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Info, Mail, Phone, ShieldCheck, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, Info, Mail, Phone, ShieldCheck, User } from "lucide-react";
 import { toast } from "sonner";
 import { signIn } from "next-auth/react";
-import { PublicLayout } from "@/components/layouts/public-layout";
+import { PrivateAccessShell } from "@/components/managed/private-access-shell";
 import { PasswordInput } from "@/components/shared/password-input";
 import { PasswordRuleList } from "@/components/shared/password-rule-list";
 import { Button } from "@/components/ui/button";
@@ -135,49 +135,19 @@ export function InscriptionForm({ returnTo }: { returnTo?: string | null }) {
   const loginHref = returnTo ? `/connexion?from=${encodeURIComponent(returnTo)}` : "/connexion";
 
   return (
-    <PublicLayout>
-      <section className="min-h-[calc(100svh-8rem)] bg-[#F7F9FC] sm:bg-white">
-        <div className="mx-auto grid max-w-5xl gap-8 px-4 py-5 sm:px-6 sm:py-10 lg:grid-cols-[minmax(0,1fr)_430px] lg:items-center lg:py-14">
-          <aside className="hidden overflow-hidden rounded-3xl bg-[#0D1745] p-9 text-white shadow-[0_24px_70px_rgba(13,23,69,0.16)] lg:block">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold">
-              <ShieldCheck className="h-4 w-4" />
-              Compte sécurisé
-            </span>
-            <h1 className="mt-7 text-4xl font-semibold leading-tight tracking-tight">
-              Réservez.<br />On s’occupe du reste.
-            </h1>
-            <p className="mt-4 max-w-sm text-sm leading-6 text-white/70">
-              Vos cours, paiements et confirmations restent réunis au même endroit.
-            </p>
-            <div className="mt-10 grid gap-3">
-              {["Professeurs vérifiés", "Prix clair avant paiement", "Suivi de chaque cours"].map((item) => (
-                <div key={item} className="flex items-center gap-3 rounded-2xl bg-white/[0.07] px-4 py-3 text-sm font-semibold">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#D6AD48] text-[#0D1745]">
-                    <Check className="h-4 w-4" />
-                  </span>
-                  {item}
-                </div>
-              ))}
+    <PrivateAccessShell>
+      <section data-auth-page>
+        <div data-private-login-layout>
+          <div className="mx-auto w-full max-w-md">
+            <div className="mb-5 text-center">
+              <div data-auth-icon aria-hidden="true"><ShieldCheck /></div>
+              <h1 className="mt-4 text-2xl sm:text-3xl">
+                {step === 1 ? "Créer un compte client" : "Choisir votre mot de passe"}
+              </h1>
+              <p className="mt-2 text-sm text-slate-600">Étape {step} sur 2 · {step === 1 ? "Vos coordonnées" : "Sécurité du compte"}</p>
             </div>
-          </aside>
-
-          <div className="mx-auto w-full max-w-[430px]">
-            <div className="rounded-2xl border border-[#E3E8F2] bg-white p-4 shadow-[0_16px_50px_rgba(15,23,42,0.06)] sm:p-7">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
-                    Étape {step} sur 2
-                  </span>
-                  <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#111827]">
-                    {step === 1 ? "Créer votre compte" : "Choisir votre mot de passe"}
-                  </h1>
-                </div>
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#111B4D]">
-                  <ShieldCheck className="h-5 w-5" />
-                </div>
-              </div>
-
-              <div className="mt-5 grid grid-cols-2 gap-2" aria-label={`Étape ${step} sur 2`}>
+            <div data-auth-surface>
+              <div className="mb-5 grid grid-cols-2 gap-2" aria-label={`Étape ${step} sur 2`}>
                 <span className="h-1.5 rounded-full bg-[#111B4D]" />
                 <span className={`h-1.5 rounded-full ${step === 2 ? "bg-[#111B4D]" : "bg-[#E3E8F2]"}`} />
               </div>
@@ -241,7 +211,7 @@ export function InscriptionForm({ returnTo }: { returnTo?: string | null }) {
                       Avec un email, vous pourrez récupérer votre mot de passe par lien.
                     </p>
 
-                    <Button type="button" onClick={continueToPassword} className="min-h-12 w-full rounded-xl bg-[#111B4D] text-white hover:bg-[#1E2A78]">
+                    <Button data-auth-submit type="button" onClick={continueToPassword} className="min-h-12 w-full rounded-xl bg-[#111B4D] text-white hover:bg-[#1E2A78]">
                       Continuer
                       <ArrowRight className="h-4 w-4" />
                     </Button>
@@ -302,7 +272,7 @@ export function InscriptionForm({ returnTo }: { returnTo?: string | null }) {
                         <ArrowLeft className="h-4 w-4" />
                         Retour
                       </Button>
-                      <Button type="submit" disabled={loading} className="min-h-12 rounded-xl bg-[#111B4D] text-white hover:bg-[#1E2A78]">
+                      <Button data-auth-submit type="submit" disabled={loading} className="min-h-12 rounded-xl bg-[#111B4D] text-white hover:bg-[#1E2A78]">
                         {loading ? "Création..." : "Créer mon compte"}
                         {!loading && <ArrowRight className="h-4 w-4" />}
                       </Button>
@@ -321,7 +291,7 @@ export function InscriptionForm({ returnTo }: { returnTo?: string | null }) {
           </div>
         </div>
       </section>
-    </PublicLayout>
+    </PrivateAccessShell>
   );
 }
 function Field({

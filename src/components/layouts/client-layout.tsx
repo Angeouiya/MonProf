@@ -1,5 +1,6 @@
 "use client";
 
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -438,7 +439,6 @@ export function ClientLayout({
       onFocusCapture={handleClientFocusPrefetch}
       className="client-shell client-app-root flex min-h-screen flex-col bg-white text-[#111827] antialiased"
     >
-      <WebPushRealtime initialNotificationCount={notificationCount} />
       <div className="pointer-events-none fixed inset-0 -z-10 bg-white" />
       <a
         href="#client-main-content"
@@ -558,7 +558,7 @@ export function ClientLayout({
             badge="Déconnexion"
             notices={[
               notificationCount > 0
-                ? `${notificationCount} notification(s) client restent à consulter.`
+                ? `${formatQuantity(notificationCount, "notification")} à consulter.`
                 : "Aucune information sensible ne sera validée automatiquement après la sortie.",
               "Une réservation non payée, une annulation ou un remboursement incomplet devra être repris à la prochaine connexion.",
               "Restez sur la page si vous devez encore confirmer un cours, payer via Jèko ou renseigner un numéro de remboursement.",
@@ -756,6 +756,7 @@ export function ClientLayout({
             data-client-content
             className="client-content mx-auto w-full max-w-[86rem] px-3 py-4 min-[380px]:px-4 sm:px-5 lg:px-7 lg:py-6"
           >
+            <WebPushRealtime initialNotificationCount={notificationCount} />
             {children}
           </div>
         </main>
@@ -899,7 +900,7 @@ function SidebarContent({
               badge="Déconnexion"
               notices={[
                 notificationCount > 0
-                  ? `${notificationCount} notification(s) client restent à consulter.`
+                  ? `${formatQuantity(notificationCount, "notification")} à consulter.`
                   : "Aucune information sensible ne sera validée automatiquement après la sortie.",
                 "Une réservation non payée, une annulation ou un remboursement incomplet devra être repris à la prochaine connexion.",
                 "Restez sur la page si vous devez encore confirmer un cours, payer via Jèko ou renseigner un numéro de remboursement.",

@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarClock, CalendarDays, MapPin, Phone, ShieldCheck } from "lucide-react";
@@ -21,6 +22,8 @@ import {
 import { BookingSessionLedger } from "@/components/shared/booking-session-ledger";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Détail de la mission" };
 
 export default async function ProfesseurMissionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { teacher } = await requireTeacher();
@@ -118,7 +121,7 @@ export default async function ProfesseurMissionDetailPage({ params }: { params: 
             <div className="mt-4 grid gap-3 min-[680px]:grid-cols-2">
               <DetailTile icon={<CalendarDays className="h-4 w-4" />} label="Date prévue" value={formatDate(booking.scheduledDate ?? booking.startDate ?? booking.createdAt)} />
               <DetailTile label="Heure" value={booking.scheduledTime || booking.preferredTime} />
-              <DetailTile label="Nombre de séances" value={`${booking.sessionsCount} séance(s) · ${durationLabel}`} />
+              <DetailTile label="Nombre de séances" value={`${formatQuantity(booking.sessionsCount, "séance")} · ${durationLabel}`} />
               <DetailTile label="Participants" value={participantLabel} />
               <DetailTile icon={<MapPin className="h-4 w-4" />} label="Lieu" value={booking.courseFormat === "ONLINE" ? "En ligne" : [booking.commune, booking.quartier, booking.addressHint].filter(Boolean).join(" · ") || "Adresse à confirmer"} />
               <DetailTile label="Lien en ligne" value={booking.onlineLink || "À transmettre si cours en ligne"} />

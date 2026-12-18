@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+export const metadata = { title: "Accès refusé" };
+
 export default function AdminAccessDeniedPage() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center text-center">

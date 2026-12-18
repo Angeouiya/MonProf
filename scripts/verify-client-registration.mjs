@@ -62,7 +62,8 @@ check(
     && /isClientPasswordCompliant/.test(registerRoute)
     && /validatePasswordForAccount\(password, resetToken\.user\)/.test(resetRoute)
     && /CLIENT_PASSWORD_MIN_LENGTH/.test(resetForm)
-    && /isClientPasswordCompliant/.test(resetForm)
+    && resetForm.includes("teacher ? TEACHER_PASSWORD_MIN_LENGTH : CLIENT_PASSWORD_MIN_LENGTH")
+    && resetForm.includes("isPasswordCompliant(password, minLength)")
     && /CLIENT_PASSWORD_MIN_LENGTH/.test(clientSettings),
 );
 check(

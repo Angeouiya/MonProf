@@ -95,7 +95,7 @@ export function TeacherProfileMediaForm({
           </div>
           <div className="min-w-0 pt-4 text-left sm:pt-5">
             <p className="break-words text-lg font-semibold leading-tight text-[#111827] sm:text-xl">{teacherName}</p>
-            <p className="mt-1 text-sm font-semibold leading-6 text-[#64748B]">Votre présentation publique, optimisée sur mobile et ordinateur.</p>
+            <p className="mt-1 text-sm font-semibold leading-6 text-[#64748B]">Aperçu du profil</p>
           </div>
         </div>
       </div>

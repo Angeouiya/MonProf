@@ -3725,10 +3725,6 @@ b {
     padding-bottom: 0.75rem !important;
   }
 
-  .client-shell :where([data-client-page-header] h1) {
-    font-size: clamp(1.55rem, 7vw, 2.15rem) !important;
-    line-height: 1.08 !important;
-  }
 
   .client-shell :where([data-client-page-header] p, [data-client-page-header] div) {
     max-width: 100%;
@@ -3958,9 +3954,6 @@ b {
     margin-inline: -0.125rem;
   }
 
-  .client-shell :where([data-client-page-header] h1) {
-    max-width: 18rem;
-  }
 
   .client-shell :where([data-client-page-header] [class*="line-clamp-2"]) {
     display: -webkit-box;
@@ -4063,10 +4056,6 @@ b {
     padding-inline: 0.75rem !important;
   }
 
-  .client-shell :where([data-client-page-header] h1) {
-    max-width: 16.5rem;
-    font-size: 1.45rem !important;
-  }
 
   .client-shell :where(.client-booking-step-card) {
     margin-inline: -0.75rem;
@@ -4343,9 +4332,7 @@ b {
 }
 
 /* Client app final polish: compact headers and always-available mobile action rails. */
-.client-shell [data-client-page-header] {
-  padding-top: 0 !important;
-}
+
 
 .client-shell [data-client-app-rail] {
   display: flex !important;
@@ -4456,11 +4443,6 @@ b {
 }
 
 @media (max-width: 720px) {
-  .client-shell :where([data-client-page-header] h1) {
-    max-width: 100% !important;
-    font-size: clamp(1.36rem, 5.8vw, 1.82rem) !important;
-    line-height: 1.08 !important;
-  }
 
   .client-shell :where([data-client-page-header] [class*="line-clamp"]) {
     -webkit-line-clamp: 1 !important;
@@ -4494,9 +4476,6 @@ b {
     min-width: 8.4rem !important;
   }
 
-  .client-shell :where([data-client-page-header] h1) {
-    font-size: 1.34rem !important;
-  }
 }
 
 /* Critical mobile fix: client rails must read like app controls, not squeezed web tabs. */
@@ -5392,18 +5371,12 @@ b {
     gap: 0.35rem !important;
   }
 
-  .client-shell :where([data-client-page-header]) h1 {
-    font-size: clamp(1.18rem, 6.2vw, 1.48rem) !important;
-    line-height: 1.08 !important;
-  }
 
   .client-shell :where([data-client-root-tab-header="true"] h1) {
     font-size: clamp(1.08rem, 5.4vw, 1.32rem) !important;
   }
 
-  .client-shell [data-client-page-header-description] {
-    display: none !important;
-  }
+
 
   .client-shell [data-client-section-description],
   .client-shell [data-client-focus-description] {

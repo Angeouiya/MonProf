@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { PageHeader, EmptyState } from "@/components/shared/page-header";
@@ -18,6 +19,8 @@ import { initials, formatDate } from "@/lib/format";
 import { verifiedPayDunyaBookingWhere } from "@/lib/payment-security";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Clients" };
 
 export default async function AdminClientsPage({
   searchParams,
@@ -68,7 +71,7 @@ export default async function AdminClientsPage({
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Clients" description={`${clients.length} client(s)`} rootPage />
+      <PageHeader title="Clients" description={`${formatQuantity(clients.length, "client")}`} rootPage />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Clients" value={clients.length} icon={Users} tone="primary" />
@@ -80,7 +83,7 @@ export default async function AdminClientsPage({
       <div className="rounded-lg border border-[#E6EAF3] bg-white p-4 text-sm font-semibold leading-6 text-[#64748B]">
         <p className="font-bold text-[#111827]">Portefeuille client suivi</p>
         <p className="mt-1">
-          {clientsWithBooking} client(s) ont déjà réservé pour un volume sécurisé de <strong>{<Money amount={totalSecured} />}</strong>.
+          {formatQuantity(clientsWithBooking, "client")} avec réservation, pour un total de <strong>{<Money amount={totalSecured} />}</strong>.
           Les dossiers avec fonds bloqués, litige ou confirmation client doivent rester visibles depuis cette liste.
         </p>
       </div>

@@ -4,14 +4,14 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Compétence",
     short_name: "Compétence",
-    description: "Réserver un professeur vérifié pour des formations académiques et professionnelles en Côte d'Ivoire.",
+    description: "Cours particuliers et formations professionnelles à domicile ou en ligne en Côte d’Ivoire.",
     id: "/",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
     background_color: "#FFFFFF",
-    theme_color: "#111B4D",
+    theme_color: "#17395E",
     categories: ["education", "productivity"],
     lang: "fr-CI",
     icons: [

@@ -6,6 +6,8 @@ import { TeacherAvailabilityEditor } from "@/components/professor/teacher-availa
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Mes disponibilités" };
+
 export default async function ProfesseurDisponibilitesPage() {
   const { teacher } = await requireTeacher();
   const current = await db.teacher.findUnique({
@@ -16,8 +18,8 @@ export default async function ProfesseurDisponibilitesPage() {
   return (
     <div className="space-y-6">
       <ProfessorPageHeader
-        title="Disponibilités"
-        description="Ouvrez les créneaux de 2h que vous pouvez réellement assurer."
+        title="Mes disponibilités"
+        description="Indiquez les créneaux de 2 h pendant lesquels vous pouvez donner cours."
         rootTab
       />
       <PortalCard>

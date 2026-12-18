@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/session";
@@ -24,6 +25,8 @@ import { clientPaymentChannelLabel } from "@/lib/client-payment-display";
 import { PaymentHistoryClient, type ClientPaymentHistoryItem } from "./payment-history-client";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Mes paiements" };
 
 export default async function PaiementsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const user = await getSessionUser();
@@ -423,7 +426,7 @@ function PaymentCommandCenter({
 
             <p className="text-xs font-medium leading-5 text-[#64748B]">
               {pendingCount > 0
-                ? `${pendingCount} dossier(s) attendent encore la confirmation Jèko.`
+                ? `${formatQuantity(pendingCount, "dossier")} en attente de confirmation par Jèko.`
                 : "Aucun dossier en attente de paiement."}
             </p>
           </div>
@@ -468,7 +471,7 @@ function PendingPaymentsPanel({ bookings }: { bookings: PendingPaymentBooking[] 
           </p>
         </div>
         <span className="inline-flex min-h-9 items-center rounded-lg border border-[#D8DEE9] bg-white px-3 text-xs font-semibold text-[#111B4D]">
-          {bookings.length} dossier(s)
+          {formatQuantity(bookings.length, "dossier")}
         </span>
       </div>
 

@@ -30,6 +30,8 @@ import { parsePricingSnapshot } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Tableau de bord" };
+
 export default async function AdminDashboard() {
   const user = await requireAdmin();
   if (managedCoursesEnabled()) {

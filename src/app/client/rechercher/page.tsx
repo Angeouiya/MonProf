@@ -65,6 +65,8 @@ const professionalQuickSearches = [
   { label: "Art et métiers", query: "q=design" },
 ];
 
+export const metadata = { title: "Rechercher un professeur" };
+
 export default async function RechercherPage({
   searchParams,
 }: {

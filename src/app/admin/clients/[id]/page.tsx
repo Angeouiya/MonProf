@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { notFound } from "next/navigation";
@@ -21,6 +22,8 @@ import { ClientTemporaryPasswordForm } from "@/components/admin/client-temporary
 import { CLIENT_PASSWORD_ASSISTANCE_NOTIFICATION_TYPE } from "@/lib/client-password-assistance";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Fiche client" };
 
 export default async function ClientDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const admin = await requireAdmin("CLIENTS_VIEW");
@@ -262,7 +265,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
               <div>
                 <p className="text-sm font-bold text-[#111827]">Dossier client à surveiller</p>
                 <p className="text-sm font-semibold leading-6 text-[#64748B]">
-                  {actionRequired.length} réservation(s) demandent un suivi : confirmation client, fonds bloqués, litige ou paiement professeur.
+                  {formatQuantity(actionRequired.length, "réservation")} à suivre pour une confirmation, un litige ou un paiement.
                 </p>
               </div>
             </div>
@@ -287,7 +290,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
                 </div>
               </div>
               <Badge variant="outline" className="w-fit border-[#DDE6F7] bg-white text-[#111B4D]">
-                {draftBookings.length} brouillon(s)
+                {formatQuantity(draftBookings.length, "brouillon")}
               </Badge>
             </div>
             <div className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
@@ -438,10 +441,10 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1.5">
                       <Button asChild size="sm" variant="outline" className="h-8 px-2">
-                        <Link href={`/admin/reservations/${b.id}`}><ExternalLink className="h-3.5 w-3.5" /></Link>
+                        <Link href={`/admin/reservations/${b.id}`} aria-label="Voir la réservation" title="Voir la réservation"><ExternalLink className="h-3.5 w-3.5" /></Link>
                       </Button>
                       <Button asChild size="sm" variant="outline" className="h-8 px-2">
-                        <Link href={`/admin/reservations/${b.id}?action=replace`}><UserCog className="h-3.5 w-3.5" /></Link>
+                        <Link href={`/admin/reservations/${b.id}?action=replace`} aria-label="Remplacer le professeur" title="Remplacer le professeur"><UserCog className="h-3.5 w-3.5" /></Link>
                       </Button>
                     </div>
                   </TableCell>

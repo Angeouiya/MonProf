@@ -6,6 +6,11 @@ import { getSessionUser } from "@/lib/session";
 import { marketplaceEnabled } from "@/lib/marketplace-core";
 import { managedCoursesEnabled } from "@/lib/managed-courses-core";
 
+export const metadata = {
+  title: { default: "Espace client", template: "%s · Espace client · Compétence" },
+  robots: { index: false, follow: false },
+};
+
 export const dynamic = "force-dynamic";
 
 export default async function ClientRootLayout({

@@ -15,6 +15,8 @@ const STATUS: Record<string, string> = {
 
 const PAGE_SIZE = 20;
 
+export const metadata = { title: "Mes demandes de cours" };
+
 export default async function ClientDemandesPage({
   searchParams,
 }: {

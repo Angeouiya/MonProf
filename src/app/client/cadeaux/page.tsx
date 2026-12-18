@@ -10,6 +10,8 @@ import { CUSTOMER_PROMOTIONS_CLOSED } from "@/lib/customer-promotions";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Mes cadeaux" };
+
 export default async function ClientGiftsPage() {
   if (CUSTOMER_PROMOTIONS_CLOSED) redirect("/client");
   const session = await getServerSession(authOptions);

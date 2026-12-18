@@ -1,3 +1,4 @@
+import { formatFCFA as money } from "@/lib/format";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -5,7 +6,8 @@ import { requireTeacher } from "@/lib/teacher-auth";
 import { marketplaceEnabled } from "@/lib/marketplace-core";
 import { formatMarketplaceDuration } from "@/lib/marketplace-pricing";
 
-const money = (value: number) => `${new Intl.NumberFormat("fr-FR").format(value)} F`;
+
+export const metadata = { title: "Missions proposées" };
 
 export default async function MarcheProfesseurPage() {
   if (!marketplaceEnabled()) redirect("/professeur/missions");

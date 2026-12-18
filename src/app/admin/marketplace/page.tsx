@@ -1,3 +1,4 @@
+import { formatFCFA as money } from "@/lib/format";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -9,11 +10,12 @@ import { AdminMarketplaceDisputeActions } from "@/components/marketplace/admin-m
 import { AdminMarketplaceReviewAction } from "@/components/marketplace/admin-marketplace-review-action";
 
 export const dynamic = "force-dynamic";
-const money = (value: number) => `${new Intl.NumberFormat("fr-FR").format(value)} FCFA`;
 const statusLabels: Record<string, string> = {
   OFFERED: "Recherche", ACCEPTED: "Accepté", IN_PROGRESS: "En cours", AWAITING_CLIENT: "À confirmer",
   COMPLETED: "Terminé", DISPUTED: "Litige", EXPIRED: "Sans professeur", CANCELLED: "Annulé",
 };
+
+export const metadata = { title: "Missions et portefeuilles" };
 
 export default async function AdminMarketplacePage({
   searchParams,
@@ -57,7 +59,7 @@ export default async function AdminMarketplacePage({
   const visibleDisputes = disputeRows.slice(0, 20);
   const nextDisputeCursor = hasMoreDisputes ? visibleDisputes.at(-1)?.id : null;
   return <main className="mx-auto max-w-6xl space-y-7 bg-white px-4 py-6 text-[#12243A] sm:px-7">
-    <header><p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#9A6A10]">Suivi · nouveau parcours</p><h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Missions & portefeuilles</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-[#526174]">Suivi des offres, cours et recharges Jèko. Les paiements de cours sont convenus directement entre client et professeur : ils ne sont pas encaissés ni vérifiés par Compétence.</p></header>
+    <header><p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#9A6A10]">Suivi · nouveau parcours</p><h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Missions et portefeuilles</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-[#526174]">Suivi des offres, cours et recharges Jèko. Les paiements de cours sont convenus directement entre client et professeur : ils ne sont pas encaissés ni vérifiés par Compétence.</p></header>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       {[["Solde professeurs", walletTotals._sum.balance ?? 0], ["Disponible", walletTotals._sum.available ?? 0], ["Réservé", walletTotals._sum.reserved ?? 0], ["Recharges confirmées", topUps._sum.amount ?? 0], ["Commissions prélevées · brut", -(commissions._sum.balanceDelta ?? 0)]].map(([label, value]) => <div key={label} className="rounded-2xl border border-[#DCE2E8] bg-white p-5"><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#526174]">{label}</p><strong className="mt-2 block text-xl text-[#092A55]">{money(Number(value))}</strong></div>)}
     </div>

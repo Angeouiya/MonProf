@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { PageHeader, EmptyState } from "@/components/shared/page-header";
@@ -20,6 +21,8 @@ import { PayAllTeacherButton } from "./pay-all-button";
 import { CopyTeacherPaymentSummaryButton } from "./copy-summary-button";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Professeurs à payer" };
 
 export default async function AdminProfesseursAPayerPage() {
   await requireAdmin("FINANCE_VIEW");
@@ -173,8 +176,8 @@ export default async function AdminProfesseursAPayerPage() {
             const hasPendingPayout = g.teacher.payoutRecords.some((payout: { status: string }) => payout.status === "DRAFT");
             return (
             <Card key={g.teacher.id}>
-              <CardHeader className="flex flex-col gap-3 space-y-0 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex items-center gap-3">
+              <CardHeader data-payout-heading className="flex min-w-0 flex-col items-stretch gap-3 space-y-0 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+                <div className="flex min-w-0 items-center gap-3">
                   <ProfessorImage
                     photoUrl={g.teacher.photoUrl}
                     name={g.teacher.professionalName || g.teacher.fullName}
@@ -182,12 +185,12 @@ export default async function AdminProfesseursAPayerPage() {
                     shape="circle"
                     verified={g.teacher.badgeVerified}
                   />
-                  <div>
+                  <div className="min-w-0 break-words">
                     <Link href={`/admin/professeurs/${g.teacher.id}?tab=paiements`} className="text-sm font-medium text-foreground hover:text-primary">
                       {g.teacher.professionalName || g.teacher.fullName}
                     </Link>
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                      <span>{g.rows.length} ligne(s) avec reste dû</span>
+                      <span>{formatQuantity(g.rows.length, "ligne")} avec reste dû</span>
                       {g.teacher.phone && (
                         <span className="inline-flex items-center gap-1">
                           <Phone className="h-3.5 w-3.5" />
@@ -205,7 +208,7 @@ export default async function AdminProfesseursAPayerPage() {
                     <LastPayoutLine payout={g.teacher.payoutRecords[0]} />
                   </div>
                 </div>
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="flex max-w-full flex-col flex-wrap gap-3 sm:flex-row sm:items-center">
                   <div className="text-right">
                     <p className="text-xs text-muted-foreground">Net à payer</p>
                     <p className="text-base font-semibold"><Money amount={g.total} /></p>
@@ -352,10 +355,10 @@ function LastPayoutLine({
   const isCancelled = payout.status === "CANCELLED";
   return (
     <p className={isPending
-      ? "mt-2 inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-900"
+      ? "mt-2 inline-flex max-w-full min-w-0 flex-wrap items-center break-words gap-x-1.5 gap-y-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-900"
       : isCancelled
-        ? "mt-2 inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-medium text-red-800"
-        : "mt-2 inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-full border border-blue-100 bg-blue-50/70 px-2.5 py-1 text-[11px] font-medium text-blue-950/78"}
+        ? "mt-2 inline-flex max-w-full min-w-0 flex-wrap items-center break-words gap-x-1.5 gap-y-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-medium text-red-800"
+        : "mt-2 inline-flex max-w-full min-w-0 flex-wrap items-center break-words gap-x-1.5 gap-y-1 rounded-full border border-blue-100 bg-blue-50/70 px-2.5 py-1 text-[11px] font-medium text-blue-950/78"}
     >
       <Clock className="h-3.5 w-3.5" />
       <span>{isPending ? "Transfert en cours" : isCancelled ? "Tentative annulée" : "Dernier paiement"} : {formatFCFA(payout.amount)}</span>

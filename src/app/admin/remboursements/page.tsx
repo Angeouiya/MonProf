@@ -58,6 +58,8 @@ type RefundBookingRow = {
   }[];
 };
 
+export const metadata = { title: "Remboursements" };
+
 export default async function AdminRefundsPage({
   searchParams,
 }: {

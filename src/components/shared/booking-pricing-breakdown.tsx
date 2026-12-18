@@ -297,7 +297,7 @@ export function BookingPricingBreakdown(props: BookingPricingBreakdownProps) {
               ) : (transportFee > 0 || transportRouteLabel) && (
                 <PricingLine
                   label="Déplacement"
-                  detail={`${transportRouteLabel ?? "Frais selon zone"}${safeSessionsCount > 1 ? ` · ${Math.round(transportFee / safeSessionsCount).toLocaleString("fr-FR")} FCFA x ${safeSessionsCount} séances` : ""}`}
+                  detail={`${transportRouteLabel ?? "Frais selon zone"}${safeSessionsCount > 1 ? ` · ${Math.round(transportFee / safeSessionsCount).toLocaleString("fr-FR")} F CFA x ${safeSessionsCount} séances` : ""}`}
                   value={<Money amount={transportFee} />}
                 />
               )}
@@ -472,5 +472,5 @@ function formatCourseEquation(
 }
 
 function formatXof(amount: number) {
-  return `${Math.max(0, Math.round(Number(amount) || 0)).toLocaleString("fr-FR")} FCFA`;
+  return `${Math.max(0, Math.round(Number(amount) || 0)).toLocaleString("fr-FR")} F CFA`;
 }

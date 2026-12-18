@@ -27,6 +27,8 @@ const DISPUTE_STATUS_LABELS: Record<string, string> = {
 
 type SearchParams = Promise<{ vue?: string; page?: string; q?: string }>;
 
+export const metadata = { title: "Service client" };
+
 export default async function ServiceClientPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await getSessionUser();
   if (!user) return null;
@@ -56,7 +58,7 @@ export default async function ServiceClientPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-5">
-      <ClientPageHeader eyebrow="Assistance" title="Aide" description="Une question sur un cours ? Nous sommes là." showBack={false} />
+      <ClientPageHeader eyebrow="Assistance" title="Service client" description="Une question sur un cours ? Nous sommes là." showBack={false} />
       <ClientSurface compact className="space-y-5 p-5" data-client-support-mobile-priority>
         <div className="flex items-start gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#111B4D] text-white">

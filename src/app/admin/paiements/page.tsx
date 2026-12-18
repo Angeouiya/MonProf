@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
@@ -37,6 +38,8 @@ function safePage(raw?: string) {
   const value = Number(raw ?? 1);
   return Number.isFinite(value) ? Math.max(1, Math.min(10_000, Math.trunc(value))) : 1;
 }
+
+export const metadata = { title: "Paiements" };
 
 export default async function AdminPaiementsPage({
   searchParams,
@@ -768,7 +771,7 @@ export default async function AdminPaiementsPage({
                             </Link>
                           ))}
                           {payout.allocations.length > 3 && (
-                            <p className="text-xs text-muted-foreground">+{payout.allocations.length - 3} autre(s) allocation(s)</p>
+                            <p className="text-xs text-muted-foreground">+{formatQuantity(payout.allocations.length - 3, "autre allocation", "autres allocations")}</p>
                           )}
                         </div>
                       )}

@@ -5,7 +5,7 @@ import { ManagedLegal } from "@/components/managed/legal";
 import { LegalDocumentPage, type LegalSection } from "@/components/legal/legal-document-page";
 
 export const metadata: Metadata = {
-  title: "Politique de confidentialité | Compétence.CI",
+  title: "Politique de confidentialité",
   description: "Politique de confidentialité et protection des données personnelles de la plateforme Compétence.CI.",
 };
 

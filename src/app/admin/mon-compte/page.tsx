@@ -10,6 +10,8 @@ import { WebPushControl } from "@/components/shared/web-push-control";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Mon compte" };
+
 export default async function AdminAccountPage() {
   const admin = await requireAdmin();
   const account = await db.user.findUniqueOrThrow({

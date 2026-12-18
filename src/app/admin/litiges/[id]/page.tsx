@@ -28,6 +28,8 @@ const LABELS: Record<string, string> = {
   OPEN: "Ouvert", INVESTIGATING: "Investigation", RESOLVED: "Résolu", REFUNDED: "Remboursé", REJECTED: "Rejeté",
 };
 
+export const metadata = { title: "Détail du litige" };
+
 export default async function LitigeDetailPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin("DISPUTES_MANAGE");
   const { id } = await params;

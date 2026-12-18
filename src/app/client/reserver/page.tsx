@@ -20,6 +20,8 @@ import {
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Réserver un cours" };
+
 export default async function ReserverPage({
   searchParams,
 }: {

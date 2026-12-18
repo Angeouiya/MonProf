@@ -109,7 +109,7 @@ export function AvisClient({
                 <Search className="mr-1.5 h-4 w-4" />
                 Rechercher
               </Button>
-              <Button type="button" variant="ghost" size="icon" onClick={() => router.push("/admin/avis")}><X className="h-4 w-4" /></Button>
+              <Button type="button" variant="ghost" size="icon" aria-label="Réinitialiser les filtres" title="Réinitialiser les filtres" onClick={() => router.push("/admin/avis")}><X className="h-4 w-4" /></Button>
             </div>
           </div>
         </CardContent>
@@ -180,7 +180,7 @@ export function AvisClient({
     <div className="flex items-center justify-end gap-1.5">
       <Dialog open={treatmentOpen} onOpenChange={setTreatmentOpen}>
         <DialogTrigger asChild>
-          <Button variant="outline" size="sm" disabled={loading} className="h-8 gap-1.5 rounded-lg px-2.5">
+          <Button variant="outline" size="sm" disabled={loading} aria-label="Traiter cet avis" title="Traiter cet avis" className="min-h-10 gap-1.5 rounded-lg px-2.5">
             <ClipboardCheck className="h-4 w-4" />
             <span className="hidden lg:inline">Traiter</span>
           </Button>
@@ -230,7 +230,7 @@ export function AvisClient({
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-10 w-10" disabled={loading}>
+          <Button variant="ghost" size="icon" className="h-10 w-10" disabled={loading} aria-label="Actions sur cet avis" title="Actions sur cet avis">
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreHorizontal className="h-4 w-4" />}
           </Button>
         </DropdownMenuTrigger>

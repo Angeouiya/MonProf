@@ -7,6 +7,8 @@ import { ProfileClient, type ClientCommuneOption, type ClientProfile } from "./p
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Mon profil" };
+
 export default async function ProfilPage() {
   const sessionUser = await getSessionUser();
   if (!sessionUser) redirect("/connexion?from=/client/profil");

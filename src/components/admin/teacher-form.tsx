@@ -1,5 +1,6 @@
 "use client";
 
+import { formatQuantity } from "@/lib/format";
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, Controller, useWatch, type FieldErrors } from "react-hook-form";
@@ -618,7 +619,7 @@ export function TeacherForm({
     }
     if (showToast) {
       setCvSavedMessage(applied
-        ? `${applied} champ(s) professionnel(s) appliqué(s). Contrôlez puis enregistrez.`
+        ? `${formatQuantity(applied, "champ professionnel appliqué", "champs professionnels appliqués")}. Contrôlez puis enregistrez.`
         : "Aucun champ exploitable supplémentaire à appliquer.");
     }
   };
@@ -701,7 +702,7 @@ export function TeacherForm({
       setCvAnalysis(data);
       applyCvAnalysis({ ...data.fields, cvUrl: data.cvUrl });
       const catalogMatches = applyCvCatalogSuggestions(data);
-      setCvSavedMessage(`CV analysé : profil prérempli${catalogMatches.subjects || catalogMatches.levels ? `, ${catalogMatches.subjects} matière(s) et ${catalogMatches.levels} niveau(x) suggérés` : ""}.`);
+      setCvSavedMessage(`CV analysé : profil prérempli${catalogMatches.subjects || catalogMatches.levels ? `, ${formatQuantity(catalogMatches.subjects, "matière")} et ${formatQuantity(catalogMatches.levels, "niveau", "niveaux")}` : ""}.`);
     } catch (e: any) {
       setCvError(e.message || "Erreur pendant l'analyse du CV.");
     } finally {
@@ -753,7 +754,7 @@ export function TeacherForm({
         return;
       }
       if ((mode === "create" || !initial?.hasPortalPassword) && !portalPassword) {
-        toast.error("Définissez le mot de passe d'accès professeur. Aucun OTP ne sera demandé.");
+        toast.error("Définissez un mot de passe temporaire pour le professeur.");
         return;
       }
       if (portalPassword && !isPasswordCompliant(portalPassword)) {
@@ -1081,7 +1082,7 @@ export function TeacherForm({
               </Field>
               <Field label="Mis en avant">
                 <Controller control={control} name="featured" render={({ field }) => (
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  <Switch aria-label="Mettre ce professeur en avant" checked={field.value} onCheckedChange={field.onChange} />
                 )} />
               </Field>
             </CardContent>
@@ -1107,10 +1108,10 @@ export function TeacherForm({
                     <div>
                       <p className="text-sm font-black text-foreground">Activer l'espace professeur</p>
                       <p className="mt-1 text-xs font-semibold leading-5 text-muted-foreground">
-                        Donne accès à /professeur avec uniquement ses missions, disponibilités, paiements, notifications, avis et profil.
+                        Le professeur peut consulter ses missions, ses disponibilités, ses paiements, ses notifications, ses avis et son profil.
                       </p>
                     </div>
-                    <Switch checked={!!field.value} onCheckedChange={field.onChange} />
+                    <Switch aria-label="Activer l’espace professeur" checked={!!field.value} onCheckedChange={field.onChange} />
                   </label>
                 )} />
               </div>
@@ -1702,7 +1703,7 @@ export function TeacherForm({
                       return (
                         <div key={journey} className="rounded-lg border border-[#DDE6F7] bg-white p-3">
                           <p className="text-sm font-bold text-[#111B4D]">
-                            Système {journey === "ivoirien" ? "ivoirien" : "français"} · {enabled ? `${selectedCount} combinaison(s)` : "désactivé"}
+                            Système {journey === "ivoirien" ? "ivoirien" : "français"} · {enabled ? `${formatQuantity(selectedCount, "combinaison")}` : "désactivé"}
                           </p>
                           {!enabled ? (
                             <p className="mt-2 text-xs text-[#64748B]">Activez ce système pour choisir ses classes.</p>
@@ -2054,7 +2055,7 @@ export function TeacherForm({
                       render={({ field }) => (
                         <label className="mt-3 flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg border border-[#E2E8F0] px-3">
                           <span className="text-sm font-semibold text-[#111827]">Visible publiquement</span>
-                          <Switch checked={field.value} onCheckedChange={field.onChange} />
+                          <Switch aria-label="Visible publiquement" checked={field.value} onCheckedChange={field.onChange} />
                         </label>
                       )}
                     />
@@ -2135,7 +2136,7 @@ function FormatSwitch({ control, name, label }: {
     <Controller control={control} name={name} render={({ field }) => (
       <label className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-violet-100 bg-white px-3 py-2 transition hover:border-violet-200 hover:bg-violet-50/60">
         <span className="text-sm font-medium">{label}</span>
-        <Switch checked={!!field.value} onCheckedChange={field.onChange} />
+        <Switch aria-label={label} checked={!!field.value} onCheckedChange={field.onChange} />
       </label>
     )} />
   );
@@ -2199,7 +2200,7 @@ function BadgeToggle({ control, name, label }: { control: any; name: any; label:
     <Controller control={control} name={name} render={({ field }) => (
       <label className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 transition ${field.value ? "border-violet-200 bg-violet-50 text-violet-900" : "border-violet-100 bg-white hover:bg-violet-50/60"}`}>
         <span className="text-sm font-medium">{label}</span>
-        <Switch checked={!!field.value} onCheckedChange={field.onChange} />
+        <Switch aria-label={label} checked={!!field.value} onCheckedChange={field.onChange} />
       </label>
     )} />
   );

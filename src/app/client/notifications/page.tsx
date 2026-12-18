@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/session";
@@ -49,6 +50,8 @@ type ClientNotificationRow = {
   teacherPhotoUrl: string | null;
   teacherBadgeVerified: boolean | null;
 };
+
+export const metadata = { title: "Notifications" };
 
 export default async function ClientNotificationsPage() {
   const user = await getSessionUser();
@@ -400,12 +403,12 @@ function NotificationCommandCenter({
             steps={[
               {
                 label: "Message reçu",
-                hint: `${totalCount} notification(s) dans votre centre.`,
+                hint: `${formatQuantity(totalCount, "notification")} dans votre centre.`,
                 state: totalCount > 0 ? "done" : "current",
               },
               {
                 label: "Lecture client",
-                hint: hasUnread ? `${unreadCount} message(s) à lire.` : "Tout est lu.",
+                hint: hasUnread ? `${formatQuantity(unreadCount, "message")} à lire.` : "Tout est lu.",
                 state: hasUnread ? "current" : totalCount > 0 ? "done" : "pending",
               },
               {

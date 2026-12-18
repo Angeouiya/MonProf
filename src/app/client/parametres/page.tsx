@@ -1,3 +1,4 @@
+import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, Bell, CheckCircle2, Lock, Mail, ShieldCheck, UserCog } from "lucide-react";
@@ -18,6 +19,8 @@ import { ClientPasswordSettingsForm } from "./settings-client";
 import { WebPushControl } from "@/components/shared/web-push-control";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Paramètres" };
 
 export default async function ClientParametresPage() {
   const sessionUser = await getSessionUser();
@@ -79,8 +82,8 @@ export default async function ClientParametresPage() {
         eyebrow={ownerAdmin ? "Compte propriétaire" : "Compte"}
         title="Paramètres"
         description={ownerAdmin
-          ? "Modifiez le mot de passe du compte administrateur propriétaire depuis l'espace compte rattaché, sans OTP."
-          : "Pilotez la sécurité de votre compte client, votre accès email et vos actions sensibles sans code OTP."
+          ? "Gérez les accès du compte propriétaire."
+          : "Gérez votre mot de passe, vos coordonnées et vos notifications."
         }
         showBack={false}
       />
@@ -90,7 +93,7 @@ export default async function ClientParametresPage() {
           { icon: ShieldCheck, label: "Compte", value: ownerAdmin ? "Admin propriétaire" : accountReady ? "Prêt" : "À compléter", attention: !accountReady },
           { icon: Mail, label: "Récupération", value: hasEmail ? "Lien email" : hasPhone ? "Assistance téléphone" : "Contact requis", attention: !recoveryReady },
           { icon: Bell, label: "Alertes", value: unreadNotifications, attention: unreadNotifications > 0 },
-          { icon: Lock, label: "OTP", value: "Non utilisé" },
+          { icon: Lock, label: "Connexion", value: "Mot de passe" },
         ]}
       />
 
@@ -130,8 +133,8 @@ export default async function ClientParametresPage() {
               <h2 className="text-base font-semibold text-[#111827]">{ownerAdmin ? "Accès propriétaire" : "Accès client"}</h2>
               <p className="mt-1 text-sm font-medium leading-6 text-[#64748B]">
                 {ownerAdmin
-                  ? "Seul le compte propriétaire autorisé peut changer ici le mot de passe administrateur. En cas d'oubli, le lien sécurisé arrive par email, sans OTP."
-                  : "Le client peut changer son mot de passe ici. En cas d'oubli, le lien email est automatique ; sans email accessible, le service client fournit un accès temporaire après vérification."
+                  ? "Seul le compte propriétaire autorisé peut changer ici le mot de passe administrateur. En cas d’oubli, contactez le responsable des accès."
+                  : "Si vous avez oublié votre mot de passe, demandez un lien par email. Si vous n’avez plus accès à cette adresse, le service client vérifiera votre identité."
                 }
               </p>
             </div>
@@ -237,7 +240,7 @@ function SettingsCommandCenter({
               </h3>
               <p className="mt-1 text-sm font-medium leading-6 text-[#64748B]">
                 {activeBookings > 0
-                  ? `${activeBookings} dossier(s) actif(s) dépendent d'informations de contact fiables.`
+                  ? `${formatQuantity(activeBookings, "dossier")} en cours. Vérifiez vos coordonnées.`
                   : ownerAdmin
                     ? "Votre accès propriétaire reste séparé des comptes clients ordinaires."
                     : "Votre compte reste prêt pour une prochaine réservation."}
@@ -268,7 +271,7 @@ function SettingsCommandCenter({
             <div className="mt-auto rounded-lg border border-[#E3E8F2] bg-white p-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">Règle de sécurité</p>
               <p className="mt-1 text-sm font-semibold leading-6 text-[#111827]">
-                Aucun OTP : lien email automatique, ou accès temporaire créé manuellement par le service client après vérification.
+                Demandez un lien par email ou contactez le service client pour vérifier votre identité.
               </p>
             </div>
           </div>
