@@ -43,7 +43,7 @@ const input = {
   schedule: { mode: "DATES" },
   sessions: [{ date: new Date(now + 45 * 86_400_000).toISOString().slice(0, 10), time: "10:00" }],
   accepted: true,
-  quotedTotal: 40_000,
+  quotedTotal: 25_000,
 };
 const create = (changes = {}) => storeD1ManagedRequest(database, secret, { ...input, ...changes }, now);
 const [receipt, retry] = await Promise.all([create(), create()]);
@@ -54,15 +54,15 @@ assert.match(token, /^d1_[A-Za-z0-9_-]{43}$/);
 
 const recap = await readD1ManagedRequest(database, token, undefined, now);
 assert.equal(recap.reference, receipt.reference);
-assert.equal(recap.totalPrice, 40_000);
+assert.equal(recap.totalPrice, 25_000);
 assert.equal(recap.sessions.length, 1);
-assert.equal(recap.sessions[0].amount, 40_000);
+assert.equal(recap.sessions[0].amount, 25_000);
 assert.equal(recap.intakeOnly, true);
 assert.ok(!("phone" in recap) && !("addressHint" in recap) && !("objective" in recap));
 assert.equal(sql.prepare("SELECT COUNT(*) AS count FROM course_intake").get().count, 1);
 assert.notEqual(sql.prepare("SELECT token_digest FROM course_intake").get().token_digest, token);
 
-await assert.rejects(create({ quotedTotal: 39_999 }), { status: 409 });
+await assert.rejects(create({ clientKey: randomUUID(), quotedTotal: 40_000 }), { status: 409 });
 await assert.rejects(create({ subjectId: "catalogue-inexistant" }), { status: 400 });
 await assert.rejects(create({ commune: "" }), { status: 400 });
 await assert.rejects(create({ parentName: "Autre demande" }), { status: 409 });
@@ -81,9 +81,37 @@ await Promise.all([
 assert.equal(sql.prepare("SELECT COUNT(*) AS count FROM course_followup").get().count, 1);
 const operatorRow = sql.prepare("SELECT montant_fcfa, parcours, dernier_message FROM demandes_a_traiter WHERE reference = ?")
   .get(receipt.reference);
-assert.equal(operatorRow.montant_fcfa, 40_000);
+assert.equal(operatorRow.montant_fcfa, 25_000);
 assert.equal(operatorRow.parcours, "professionnel");
 assert.match(operatorRow.dernier_message, /^CANCELLATION/);
+// Simulate a request accepted before this price change. Readers must use its saved amounts.
+sql.prepare(`UPDATE course_intake SET course_json = json_set(course_json,
+  '$.totalPrice', 40000, '$.sessions[0].amount', 40000) WHERE reference = ?`).run(receipt.reference);
+const previous = await readD1ManagedRequest(database, token, undefined, now);
+assert.equal(previous.totalPrice, 40_000);
+assert.equal(previous.sessions[0].amount, 40_000);
+
+const { isManagedSubject } = await jiti.import("../src/lib/managed-subjects.ts");
+const levels = ["6e", "5e", "4e", "3e", "Seconde", "Première", "Terminale"];
+for (const [journey, start] of [["ivoirien", 10_000], ["francais", 15_000]]) {
+  for (const [index, className] of levels.entries()) {
+    const course = managedD1Subjects().find(({ name }) => isManagedSubject(name, journey, className));
+    assert.ok(course);
+    const price = start + index * 2_500;
+    const request = {
+      journey, className, subjectId: course.id, clientKey: randomUUID(),
+      phone: `07000001${journey === "ivoirien" ? 1 : 2}${index}`,
+      courseFormat: index % 2 ? "HOME" : "ONLINE",
+    };
+    await assert.rejects(create({ ...request, quotedTotal: price + 1 }), { status: 409 });
+    const saved = await create({ ...request, quotedTotal: price });
+    const details = await readD1ManagedRequest(database, saved.path.split("#")[1], undefined, now);
+    assert.equal(details.totalPrice, price);
+    assert.equal(details.sessions[0].amount, price);
+    assert.equal(sql.prepare("SELECT montant_fcfa FROM demandes_a_traiter WHERE reference = ?")
+      .get(saved.reference).montant_fcfa, price);
+  }
+}
 sql.close();
 console.log("D1 OK — tarif, enregistrement concurrent, récapitulatif privé, quota et annulation.");
 

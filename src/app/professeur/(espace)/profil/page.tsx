@@ -1,3 +1,5 @@
+import { managedCoursesEnabled } from "@/lib/managed-courses-core";
+import { managedPriceLabel } from "@/lib/managed-pricing";
 import { formatQuantity } from "@/lib/format";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { db } from "@/lib/db";
@@ -124,9 +126,9 @@ export default async function ProfesseurProfilPage() {
           <div className="mt-4 space-y-3">
             {journeyCatalogs.map(({ journey, config, subjects, levels }) => (
               <section key={journey} className="rounded-2xl border border-[#DDE3EE] bg-white p-4">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <h4 className="text-sm font-semibold text-[#111827]">{config.label}</h4>
-                  <span className="shrink-0 text-xs font-semibold text-[#111B4D]">{config.priceLabel}</span>
+                  <span className="shrink-0 text-xs font-semibold text-[#111B4D]">{managedCoursesEnabled() ? managedPriceLabel(journey) : config.priceLabel}</span>
                 </div>
                 <div className="mt-3 space-y-3">
                   <TagGroup title={config.subjectLabel} items={subjects.map((item) => item.subject.name)} />

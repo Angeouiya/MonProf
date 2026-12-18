@@ -80,7 +80,7 @@ export async function verifyManagedConcurrency({ client, check }) {
       status = response.status;
       const body = await response.text();
       accepted = status === 200 && (path !== "/api/auth/me" || JSON.parse(body).user?.id === id);
-      if (path.startsWith("/demande-cours")) accepted &&= /40\s000/.test(body) && body.includes("Professionnel");
+      if (path.startsWith("/demande-cours")) accepted &&= /25\s000/.test(body) && body.includes("Professionnel");
       return accepted;
     } catch (error) {
       failure = error.name;
@@ -96,7 +96,7 @@ export async function verifyManagedConcurrency({ client, check }) {
       await delay(500);
     }
     assert.ok(await request("/api/auth/me", sessions[0], false), "Local production build and synthetic session must be ready");
-    assert.ok(await request(cases[2], {}, false), "Professional form must display the 40,000 FCFA price");
+    assert.ok(await request(cases[2], {}, false), "Professional form must display the 25,000 FCFA price");
     const start = performance.now();
     const end = start + rampMs + holdMs;
     console.log(`Local concurrency QA: ${users} distinct sessions over ${Math.round((end - start) / 1_000)}s (${burst ? "burst" : "standard navigation"})`);

@@ -88,9 +88,9 @@ assert.equal(
   "teacher-owned",
 );
 assert.ok(managedProfessorOfferWhere("teacher-owned", true).NOT);
-const expectedEight = {
-  ivoirien: [100_000, 120_000, 140_000, 170_000, 180_000, 200_000, 240_000],
-  francais: [150_000, 150_000, 150_000, 200_000, 260_000, 290_000, 300_000],
+const expectedUnit = {
+  ivoirien: [10_000, 12_500, 15_000, 17_500, 20_000, 22_500, 25_000],
+  francais: [15_000, 17_500, 20_000, 22_500, 25_000, 27_500, 30_000],
 };
 for (const journey of ["ivoirien", "francais"])
   for (const className of MANAGED_CLASSES)
@@ -203,14 +203,17 @@ for (const journey of ["ivoirien", "francais"] as const) {
   for (const [index, level] of MANAGED_CLASSES.entries()) {
     assert.equal(
       managedPrice(journey, level, 4).total,
-      expectedEight[journey][index] / 2,
+      expectedUnit[journey][index] * 4,
     );
     assert.equal(
       managedPrice(journey, level, 8).total,
-      expectedEight[journey][index],
+      expectedUnit[journey][index] * 8,
     );
     for (let count = 1; count <= MANAGED_MAX_SESSIONS; count++) {
       const price = managedPrice(journey, level, count);
+      assert.equal(price.perSession, expectedUnit[journey][index]);
+      assert.equal(price.total, expectedUnit[journey][index] * count);
+      assert.equal(price.monthly, price.perSession * 4);
       assert.equal(
         price.total,
         (MANAGED_MONTHLY_PRICES[journey][index] * count) / 4,
@@ -222,7 +225,7 @@ for (const journey of ["ivoirien", "francais"] as const) {
   }
 }
 assert.equal(MANAGED_DURATION_MINUTES, 120);
-assert.equal(managedPrice("ivoirien", "5e", 6).total, 90_000);
+assert.equal(managedPrice("ivoirien", "5e", 6).total, 75_000);
 assert.throws(() => managedPrice("ivoirien", "CP1", 4));
 assert.throws(() => managedPrice("ivoirien", "6e", 1.5));
 const base = {
@@ -309,19 +312,22 @@ const input = managedRequestSchema.parse({
   cadence: "WEEKLY",
   sessions: [{ date: "2027-01-01", time: "16:00" }],
   accepted: true,
-  quotedTotal: 12_500,
+  quotedTotal: 10_000,
 });
 const professionalInput = {
   ...input,
   journey: "professionnel",
   className: MANAGED_PROFESSIONAL_CLASS,
-  quotedTotal: 40_000,
+  quotedTotal: 25_000,
 };
 assert.ok(managedRequestSchema.safeParse(professionalInput).success);
 assert.equal(managedRequestSchema.safeParse({ ...professionalInput, className: "6e" }).success, false);
 assert.equal(managedRequestSchema.safeParse({ ...input, className: MANAGED_PROFESSIONAL_CLASS }).success, false);
-assert.equal(managedPrice("professionnel", MANAGED_PROFESSIONAL_CLASS, 1).perSession, 40_000);
-assert.equal(managedPrice("professionnel", MANAGED_PROFESSIONAL_CLASS, 4).total, 160_000);
+assert.equal(managedPrice("professionnel", MANAGED_PROFESSIONAL_CLASS, 1).perSession, 25_000);
+assert.equal(managedPrice("professionnel", MANAGED_PROFESSIONAL_CLASS, 4).total, 100_000);
+for (let count = 1; count <= MANAGED_MAX_SESSIONS; count++) {
+  assert.equal(managedPrice("professionnel", MANAGED_PROFESSIONAL_CLASS, count).total, count * 25_000);
+}
 assert.equal(
   managedSlots(input, new Date("2026-12-01"))[0].durationMinutes,
   120,
@@ -353,7 +359,7 @@ for (const slot of weekly.weeklySlots)
     ).length,
     4,
   );
-assert.equal(managedPrice("ivoirien", "6e", sixteen.length).total, 200_000);
+assert.equal(managedPrice("ivoirien", "6e", sixteen.length).total, 160_000);
 assert.equal(
   managedSlots({ sessions: sixteen, schedule: weekly }, new Date("2026-12-01"))
     .length,

@@ -280,7 +280,7 @@ try {
     cadence: "FORTNIGHTLY",
     sessions: [{ date: futureDate(offset), time: "10:00" }],
     accepted: true,
-    quotedTotal: 12_500,
+    quotedTotal: 10_000,
   });
   const firstInput = input(20);
   const first = await service.createManagedDossier(firstInput);
@@ -529,7 +529,7 @@ try {
     cancellation.id,
     {
       ...receipt,
-      amount: 12_500,
+      amount: 10_000,
       reference: "QA-CANCEL-COLLECT",
       idempotencyKey: randomUUID(),
     },
@@ -545,7 +545,7 @@ try {
     "qa-admin",
   );
   const refund = {
-    ...payment(12_500, "QA-PARENT-REFUND"),
+    ...payment(10_000, "QA-PARENT-REFUND"),
     note: "QA verified refund for cancelled lesson",
   };
   await service.refundManagedCancelledSessions(
@@ -689,13 +689,13 @@ try {
   check(
     "Reschedule releases only the changed session and requires new parent/professor consent",
   );
-  assert.equal(core.managedPrice("ivoirien", "6e", 6).total, 75000);
+  assert.equal(core.managedPrice("ivoirien", "6e", 6).total, 60_000);
   const bacInput = {
     ...input(50, "0700000088"),
     journey: "francais",
     className: "Terminale",
     subjectId: bacFr.id,
-    quotedTotal: 37_500,
+    quotedTotal: 30_000,
   };
   const bacDossier = await service.createManagedDossier(bacInput);
   assert.ok(bacDossier.id);
@@ -704,7 +704,7 @@ try {
       ...bacInput,
       clientKey: randomUUID(),
       journey: "ivoirien",
-      quotedTotal: 30_000,
+      quotedTotal: 25_000,
     }),
     /matière|classe|système/i,
   );
@@ -723,7 +723,7 @@ try {
     ...input(60, "0700000089"),
     schedule: repeatRule,
     sessions: repeatedDates,
-    quotedTotal: 200_000,
+    quotedTotal: 160_000,
   };
   const repeatDossier = await service.createManagedDossier(repeatInput);
   assert.equal(
@@ -735,7 +735,7 @@ try {
   const savedRepeat = await db.managedCourseDossier.findUniqueOrThrow({
     where: { id: repeatDossier.id },
   });
-  assert.equal(savedRepeat.totalPrice, 200_000);
+  assert.equal(savedRepeat.totalPrice, 160_000);
   assert.equal(savedRepeat.acceptanceEvidence.schedule.weeks, 4);
   const repeatOffer = await service.offerManagedDossier(
     repeatDossier.id,
@@ -781,7 +781,7 @@ try {
       ...repeatInput,
       clientKey: randomUUID(),
       sessions: repeatedDates.slice(0, 8),
-      quotedTotal: 100_000,
+      quotedTotal: 80_000,
     }),
     /correspondent|planning/i,
   );
@@ -825,10 +825,10 @@ try {
     className: core.MANAGED_PROFESSIONAL_CLASS,
     subjectId: professionalSubject.id,
     sessions: [50, 51].map((offset) => ({ date: futureDate(offset), time: "10:00" })),
-    quotedTotal: 80_000,
+    quotedTotal: 50_000,
   };
   await assert.rejects(
-    service.createManagedDossier({ ...professionalInput, quotedTotal: 25_000 }),
+    service.createManagedDossier({ ...professionalInput, quotedTotal: 80_000 }),
     /tarif/i,
   );
   await assert.rejects(
@@ -837,7 +837,7 @@ try {
   );
   const professionalDossier = await service.createManagedDossier(professionalInput);
   const contract = await service.managedContract(professionalDossier.path.split("#")[1]);
-  assert.equal(contract.totalPrice, 80_000);
+  assert.equal(contract.totalPrice, 50_000);
   assert.equal(contract.sessions.length, 2);
   await assert.rejects(
     service.offerManagedDossier(professionalDossier.id, teacher.id, 20, "qa-admin"),
@@ -855,9 +855,9 @@ try {
   const professionalOffer = await service.offerManagedDossier(professionalDossier.id, teacher.id, 20, "qa-admin");
   await service.respondManagedOffer(professionalOffer.id, teacher.id, true, "");
   const professionalSessions = await db.managedCourseSession.findMany({ where: { dossierId: professionalDossier.id } });
-  assert.deepEqual(professionalSessions.map((session) => session.amount), [40_000, 40_000]);
+  assert.deepEqual(professionalSessions.map((session) => session.amount), [25_000, 25_000]);
   assert.ok(professionalSessions.every((session) => session.teacherId === teacher.id && session.durationMinutes === 120));
-  check("Professional intake prices sessions at 40,000 CFA, validates the catalogue, and assigns only a qualified trainer");
+  check("Professional intake prices sessions at 25,000 CFA, validates the catalogue, and assigns only a qualified trainer");
   const partnerQa = await import("./lib/managed-partners-qa.mjs");
   const partnerQaContext = await partnerQa.verifyManagedPartners({
     db,
@@ -985,7 +985,7 @@ try {
         clientKey: randomUUID(),
         phone: "0700000160",
         sessions: professionalInput.sessions.slice(0, 1),
-        quotedTotal: 40_000,
+        quotedTotal: 25_000,
       };
       const professionalPost = await post("/api/managed-courses", oneProfessionalSession);
       assert.equal(professionalPost.status, 200, await professionalPost.clone().text());
@@ -994,9 +994,9 @@ try {
       assert.equal(professionalContract.status, 200, await professionalContract.clone().text());
       const professionalDetails = await professionalContract.json();
       assert.equal(professionalDetails.journey, "professionnel");
-      assert.equal(professionalDetails.totalPrice, 40_000);
+      assert.equal(professionalDetails.totalPrice, 25_000);
       assert.equal(professionalDetails.sessions.length, 1);
-      check("Public HTTP flow creates a professional session and its private contract for exactly 40,000 CFA");
+      check("Public HTTP flow creates a professional session and its private contract for exactly 25,000 CFA");
       assert.equal(
         (await post("/api/admin/managed-teacher-payments", {})).status,
         403,

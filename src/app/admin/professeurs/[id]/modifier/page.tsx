@@ -1,3 +1,4 @@
+import { managedCoursesEnabled } from "@/lib/managed-courses-core";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { notFound } from "next/navigation";
@@ -113,6 +114,7 @@ export default async function ModifierProfesseurPage({ params }: { params: Promi
         </section>
       ) : null}
       <TeacherForm
+        managedPricing={managedCoursesEnabled()}
         mode="edit"
         teacherId={teacher.id}
         initial={initial}

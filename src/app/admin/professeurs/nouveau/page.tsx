@@ -1,3 +1,4 @@
+import { managedCoursesEnabled } from "@/lib/managed-courses-core";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { PageHeader } from "@/components/shared/page-header";
@@ -20,6 +21,7 @@ export default async function NouveauProfesseurPage() {
     <div className="space-y-5">
       <PageHeader title="Ajouter un professeur" description="Renseignez les informations du professeur. Tous les champs marqués * sont obligatoires." />
       <TeacherForm
+        managedPricing={managedCoursesEnabled()}
         mode="create"
         subjects={subjects.map((s) => ({ id: s.id, name: s.name }))}
         levels={levels.map((l) => ({ id: l.id, name: l.name, order: l.order }))}

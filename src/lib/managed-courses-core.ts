@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MANAGED_CLASSES, MANAGED_PROFESSIONAL_CLASS, MANAGED_PROFESSIONAL_SESSION_PRICE, MANAGED_SESSION_PRICES } from "./managed-pricing";
 import { TEACHER_JOURNEYS, type TeacherJourney } from "./teacher-journeys";
 import {
   MANAGED_MAX_SESSIONS,
@@ -12,21 +13,8 @@ export const MANAGED_TERMS_VERSION = "managed-2026-12-17-v5";
 export const MANAGED_DURATION_MINUTES = 120;
 export const MANAGED_MIN_COMMISSION_BPS = 0;
 export const MANAGED_MAX_COMMISSION_BPS = 10_000;
-export const MANAGED_CLASSES = [
-  "6e",
-  "5e",
-  "4e",
-  "3e",
-  "Seconde",
-  "Première",
-  "Terminale",
-] as const;
-export const MANAGED_PROFESSIONAL_CLASS = "Professionnel";
-export const MANAGED_PROFESSIONAL_SESSION_PRICE = 40_000;
-export const MANAGED_MONTHLY_PRICES = {
-  ivoirien: [50_000, 60_000, 70_000, 85_000, 90_000, 100_000, 120_000],
-  francais: [75_000, 75_000, 75_000, 100_000, 130_000, 145_000, 150_000],
-} as const;
+export { MANAGED_CLASSES, MANAGED_PROFESSIONAL_CLASS, MANAGED_PROFESSIONAL_SESSION_PRICE, MANAGED_MONTHLY_PRICES } from "./managed-pricing";
+
 export function managedCoursesEnabled() {
   return process.env.MANAGED_LESSONS_ENABLED === "true";
 }
@@ -117,9 +105,8 @@ export function managedPrice(
   const index = MANAGED_CLASSES.findIndex((level) => level === className);
   if (journey === "professionnel" || index < 0)
     throw new Error("Classe ou nombre de séances invalide.");
-  const monthly = MANAGED_MONTHLY_PRICES[journey][index];
-  const perSession = monthly / 4;
-  return { monthly, perSession, total: perSession * count };
+  const perSession = MANAGED_SESSION_PRICES[journey][index];
+  return { monthly: perSession * 4, perSession, total: perSession * count };
 }
 export function managedSplit(amount: number, commissionRateBps: number) {
   if (!Number.isSafeInteger(amount) || amount < 0)

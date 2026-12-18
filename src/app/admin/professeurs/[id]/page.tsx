@@ -47,6 +47,8 @@ import { TeacherCourseQuickActionsClient } from "./teacher-course-quick-actions-
 import { TeacherWarningActionsClient } from "./teacher-warning-actions-client";
 import { TeacherControlPanelClient } from "./teacher-control-panel-client";
 import { TeacherAdminMessagesClient, type TeacherAdminMessageItem } from "@/components/admin/teacher-admin-messages-client";
+import { managedCoursesEnabled } from "@/lib/managed-courses-core";
+import { MANAGED_PRICE_GROUPS } from "@/lib/managed-pricing";
 import { PRICE_TIERS, parsePricingSnapshot } from "@/lib/pricing";
 import { AvisClient } from "@/app/admin/avis/client";
 import { formatFCFA, formatDate, formatDateTime, timeAgo } from "@/lib/format";
@@ -1077,28 +1079,34 @@ export default async function ProfesseurDetailPage({
             <CardHeader><CardTitle className="text-base">Grille officielle et répartition</CardTitle></CardHeader>
             <CardContent>
               <div className="grid gap-3 lg:grid-cols-3">
-                <OfficialPriceCard
-                  title="Système ivoirien"
-                  rows={[
-                    ["CP1 à CM1", PRICE_TIERS.IVOIRIEN_CP1_CM1_15000.amount],
-                    ["CM2 à 4e", PRICE_TIERS.IVOIRIEN_CM2_4E_20000.amount],
-                    ["3e à 1ère", PRICE_TIERS.IVOIRIEN_3E_1ERE_25000.amount],
-                    ["Terminale", PRICE_TIERS.IVOIRIEN_TERMINALE_30000.amount],
-                  ]}
-                />
-                <OfficialPriceCard
-                  title="Système français"
-                  rows={[
-                    ["CP1 à CM1", PRICE_TIERS.FRANCAIS_CP_CM1_37500.amount],
-                    ["CM2 à 4e", PRICE_TIERS.FRANCAIS_CM2_4E_50000.amount],
-                    ["3e à 1ère", PRICE_TIERS.FRANCAIS_3E_1ERE_62500.amount],
-                    ["Terminale", PRICE_TIERS.FRANCAIS_TERMINALE_75000.amount],
-                  ]}
-                />
-                <OfficialPriceCard
-                  title="Professionnel"
-                  rows={[["Toute compétence", PRICE_TIERS.PROFESSIONNEL_40000.amount]]}
-                />
+                {managedCoursesEnabled() ? MANAGED_PRICE_GROUPS.map((group) => (
+                  <OfficialPriceCard key={group.title} {...group} />
+                )) : (
+                  <>
+                    <OfficialPriceCard
+                      title="Système ivoirien"
+                      rows={[
+                        ["CP1 à CM1", PRICE_TIERS.IVOIRIEN_CP1_CM1_15000.amount],
+                        ["CM2 à 4e", PRICE_TIERS.IVOIRIEN_CM2_4E_20000.amount],
+                        ["3e à 1ère", PRICE_TIERS.IVOIRIEN_3E_1ERE_25000.amount],
+                        ["Terminale", PRICE_TIERS.IVOIRIEN_TERMINALE_30000.amount],
+                      ]}
+                    />
+                    <OfficialPriceCard
+                      title="Système français"
+                      rows={[
+                        ["CP1 à CM1", PRICE_TIERS.FRANCAIS_CP_CM1_37500.amount],
+                        ["CM2 à 4e", PRICE_TIERS.FRANCAIS_CM2_4E_50000.amount],
+                        ["3e à 1ère", PRICE_TIERS.FRANCAIS_3E_1ERE_62500.amount],
+                        ["Terminale", PRICE_TIERS.FRANCAIS_TERMINALE_75000.amount],
+                      ]}
+                    />
+                    <OfficialPriceCard
+                      title="Professionnel"
+                      rows={[["Toute compétence", PRICE_TIERS.PROFESSIONNEL_40000.amount]]}
+                    />
+                  </>
+                )}
               </div>
               <Separator className="my-4" />
               <div className="grid gap-3 sm:grid-cols-3">
@@ -1107,7 +1115,7 @@ export default async function ProfesseurDetailPage({
                 <InfoBox label="Part professeur" value={`${100 - teacher.commissionRate}% du cours + déplacement`} />
               </div>
               <p className="mt-3 rounded-lg border border-blue-100 bg-blue-50/70 px-4 py-3 text-sm font-medium text-blue-950/75">
-                À la réservation, cette grille fixe le cours selon le parcours et la classe ; le transport et les frais de service sont ajoutés séparément. Aucun prix propre au professeur n'intervient.
+                Cette grille indique le tarif par séance de 2 h selon le parcours et la classe. Aucun prix propre au professeur n'intervient.
               </p>
               <details className="mt-3 rounded-lg border border-[#E3E8F2] bg-white px-4 py-3 text-xs text-muted-foreground">
                 <summary className="cursor-pointer font-semibold text-foreground">Données historiques du profil</summary>

@@ -2,11 +2,12 @@ import { ArrowRight, BriefcaseBusiness, CalendarDays, Check, Clock3, MessageCirc
 import { PublicIntro } from "./public-intro";
 import { ManagedPublicShell } from "./public-shell";
 import { ManagedCountryFlag } from "./country-flag";
-import { MANAGED_CLASSES, MANAGED_MONTHLY_PRICES, MANAGED_PROFESSIONAL_SESSION_PRICE } from "@/lib/managed-courses-core";
+import { MANAGED_CLASSES, MANAGED_LEVEL_INCREMENT, MANAGED_SESSION_PRICES, managedPriceLabel } from "@/lib/managed-pricing";
 import styles from "./managed-public.module.css";
 
 const professionalPath = "/demande-cours?systeme=professionnel";
-const professionalPrice = `${MANAGED_PROFESSIONAL_SESSION_PRICE.toLocaleString("fr-FR")} F CFA`;
+const professionalPrice = managedPriceLabel("professionnel");
+const sessionCounts = [1, 4, 8] as const;
 
 export function ManagedLanding() {
   return (
@@ -28,12 +29,12 @@ export function ManagedLanding() {
         <div className={styles.journeys}>
           <a className={styles.journey} href="/demande-cours?systeme=ivoirien">
             <span className={styles.flag}><ManagedCountryFlag journey="ivoirien" /></span>
-            <span><strong>Système ivoirien</strong><small>De la 6e à la Terminale</small></span>
+            <span><strong>Système ivoirien</strong><small>{managedPriceLabel("ivoirien")} · 2 h</small></span>
             <ArrowRight size={17} aria-hidden="true" />
           </a>
           <a className={styles.journey} href="/demande-cours?systeme=francais">
             <span className={styles.flag}><ManagedCountryFlag journey="francais" /></span>
-            <span><strong>Système français</strong><small>De la 6e à la Terminale</small></span>
+            <span><strong>Système français</strong><small>{managedPriceLabel("francais")} · 2 h</small></span>
             <ArrowRight size={17} aria-hidden="true" />
           </a>
           <a className={`${styles.journey} ${styles.professionalJourney}`} href={professionalPath}>
@@ -62,19 +63,27 @@ export function ManagedLanding() {
 export function ManagedTariffs() {
   return (
     <ManagedPublicShell>
-      <PublicIntro title="Tarifs des cours et formations">Chaque séance dure 2 h. Comparez les tarifs scolaires pour 4 ou 8 séances, ou consultez le prix d’une formation professionnelle.</PublicIntro>
+      <PublicIntro title="Tarifs des cours et formations">Chaque séance dure 2 h. De la 6e à la Terminale, le prix par séance augmente de {MANAGED_LEVEL_INCREMENT.toLocaleString("fr-FR")} F CFA à chaque niveau.</PublicIntro>
       <div className={styles.tariffGrid}>
         {(["ivoirien", "francais"] as const).map((journey) => (
           <section className={styles.tariffCard} key={journey}>
-            <h2><span className={styles.flag}><ManagedCountryFlag journey={journey} /></span>Système {journey === "ivoirien" ? "ivoirien" : "français"}</h2>
+            <h2><span className={styles.flag}><ManagedCountryFlag journey={journey} /></span>Système {journey === "ivoirien" ? "ivoirien" : "français"}<span className={styles.currency}>F CFA</span></h2>
             <table>
               <caption className="sr-only">Tarifs en F CFA — système {journey === "ivoirien" ? "ivoirien" : "français"}</caption>
-              <thead><tr><th scope="col">Classe</th><th scope="col">4 séances</th><th scope="col">8 séances</th></tr></thead>
+              <thead>
+                <tr>
+                  <th scope="col">Classe</th>
+                  {sessionCounts.map((count) => (
+                    <th key={count} scope="col">{count} {count === 1 ? "séance" : "séances"}</th>
+                  ))}
+                </tr>
+              </thead>
               <tbody>{MANAGED_CLASSES.map((level, index) => (
                 <tr key={level}>
                   <th scope="row">{level}</th>
-                  <td>{MANAGED_MONTHLY_PRICES[journey][index].toLocaleString("fr-FR")} F</td>
-                  <td>{(MANAGED_MONTHLY_PRICES[journey][index] * 2).toLocaleString("fr-FR")} F</td>
+                  {sessionCounts.map((count) => (
+                    <td key={count}>{(MANAGED_SESSION_PRICES[journey][index] * count).toLocaleString("fr-FR")}</td>
+                  ))}
                 </tr>
               ))}</tbody>
             </table>

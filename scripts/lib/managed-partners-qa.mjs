@@ -41,7 +41,7 @@ export async function verifyManagedPartners({
   const request = {
     ...input(70, "0700000082"),
     sessions: [70, 71, 72].map((n) => ({ date: futureDate(n), time: "10:00" })),
-    quotedTotal: 37500,
+    quotedTotal: 30_000,
   };
   const dossier = await service.createManagedDossier(
     request,
@@ -58,7 +58,7 @@ export async function verifyManagedPartners({
   let stored = await db.managedCourseDossier.findUniqueOrThrow({
     where: { id: dossier.id },
   });
-  assert.equal(stored.initialTotalPrice, 37500);
+  assert.equal(stored.initialTotalPrice, 30_000);
   assert.equal(stored.totalPrice, 90000);
   const access = await service.createManagedContractLink(dossier.id, admin.id);
   const token = access.path.split("#")[1];
@@ -292,7 +292,7 @@ export async function verifyManagedPartners({
     oddStored.sessions.reduce((sum, s) => sum + s.amount, 0),
     90001,
   );
-  assert.equal(oddStored.initialTotalPrice, 37500);
+  assert.equal(oddStored.initialTotalPrice, 30_000);
   const freeLink = await service.createManagedContractLink(odd.id, admin.id);
   await service.managedContract(freeLink.path.split("#")[1], 2);
   assert.ok(

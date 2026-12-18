@@ -26,6 +26,7 @@ import { PasswordRuleList } from "@/components/shared/password-rule-list";
 import { SearchableCatalogSelect } from "@/components/shared/searchable-catalog-select";
 import { createEmptyAvailability, normalizeAvailability, TWO_HOUR_SLOTS, WEEK_DAYS } from "@/lib/scheduling";
 import { validateTeacherPhotoUrl } from "@/lib/teacher-photo";
+import { MANAGED_PRICE_GROUPS } from "@/lib/managed-pricing";
 import { PLATFORM_COMMISSION_PERCENT, PRICE_TIERS } from "@/lib/pricing";
 import { formatFCFA } from "@/lib/format";
 import { paymentServiceFeeDescription } from "@/lib/payment-service-fees";
@@ -303,6 +304,7 @@ export function TeacherForm({
   subjects,
   levels,
   communes,
+  managedPricing,
   defaultCommissionPercent = PLATFORM_COMMISSION_PERCENT,
 }: {
   mode: "create" | "edit";
@@ -311,6 +313,7 @@ export function TeacherForm({
   subjects: Subject[];
   levels: Level[];
   communes: Commune[];
+  managedPricing: boolean;
   defaultCommissionPercent?: number;
 }) {
   const router = useRouter();
@@ -1507,7 +1510,7 @@ export function TeacherForm({
                     control={control}
                     name="offersProfessionalTraining"
                     label="Professionnel"
-                    detail="Compétences, métiers et adultes · 40 000 F / séance"
+                    detail="Formations pour adultes et compétences métier"
                   />
                 </div>
                 {errors.offersIvorianSystem?.message && (
@@ -1951,11 +1954,11 @@ export function TeacherForm({
                 <div>
                   <p className="text-sm font-black text-foreground">Référence grille officielle</p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Le professeur ne fixe aucun prix. Le parcours et la classe déterminent le cours ; le format, le pack, le groupe et le déplacement complètent le calcul.
+                    Le professeur ne fixe aucun prix. La grille indique le tarif par séance de 2 h selon le parcours et la classe.
                   </p>
                 </div>
                 <div className="grid gap-2 lg:grid-cols-3">
-                  {OFFICIAL_PRICE_GROUPS.map((group) => (
+                  {(managedPricing ? MANAGED_PRICE_GROUPS : OFFICIAL_PRICE_GROUPS).map((group) => (
                     <div key={group.title} className="rounded-lg border border-violet-100 bg-white p-3">
                       <p className="text-sm font-semibold text-foreground">{group.title}</p>
                       <div className="mt-2 space-y-1.5">
