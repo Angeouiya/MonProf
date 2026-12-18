@@ -102,9 +102,11 @@ const bookingTypes = new Set(["NEW_BOOKING", "BOOKING_CONFIRMED", "REMINDER", "C
 const disputeTypes = new Set(["DISPUTE", "DISPUTE_OPENED"]);
 
 export function ClientNotificationCenter({
+  managedMode = false,
   notifications,
   bookings,
 }: {
+  managedMode?: boolean;
   notifications: ClientNotification[];
   bookings: NotificationBooking[];
 }) {
@@ -191,7 +193,7 @@ export function ClientNotificationCenter({
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Rechercher professeur, paiement, réservation..."
+                placeholder="Rechercher une alerte"
                 className="h-12 rounded-lg border-[#D8DEE9] bg-white pl-9 pr-10 text-sm font-medium focus:border-[#111B4D] focus:ring-[#111B4D]"
                 data-client-notification-search
               />
@@ -258,7 +260,7 @@ export function ClientNotificationCenter({
           description="Les confirmations de cours, les paiements et les messages du service client apparaîtront ici."
           action={
             <Button asChild size="sm" className="min-h-11 rounded-lg">
-              <Link href="/client/rechercher">Trouver un professeur <ArrowRight className="h-4 w-4" /></Link>
+              <Link href={managedMode ? "/demande-cours" : "/client/rechercher"}>{managedMode ? "Demander un cours" : "Trouver un professeur"} <ArrowRight className="h-4 w-4" /></Link>
             </Button>
           }
         />

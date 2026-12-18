@@ -136,7 +136,7 @@ export function ProfessorLayout({
       </div>
     </header>
     <main data-professor-content><WebPushRealtime initialNotificationCount={notificationCount} />{children}</main>
-    <footer className="mx-auto flex max-w-6xl flex-wrap gap-5 border-t p-5 text-sm text-slate-700"><Link className="underline" href="/conditions-utilisation">CGU</Link><Link className="underline" href="/politique-confidentialite">Confidentialité</Link><Link className="underline" href="/engagements-accompagnement">Engagements</Link><Link className="underline" href="/professeur/missions">Anciennes missions</Link><Link className="underline" href="/professeur/paiements">Anciens paiements</Link></footer>
+    <footer className="mx-auto flex max-w-6xl flex-wrap gap-5 border-t p-5 text-sm text-slate-700"><Link className="underline" href="/aide#professeurs">Centre d’aide</Link><Link className="underline" href="/conditions-utilisation">Conditions d’utilisation</Link><Link className="underline" href="/politique-confidentialite">Confidentialité</Link><Link className="underline" href="/engagements-accompagnement">Engagements</Link><Link className="underline" href="/professeur/missions">Anciennes missions</Link><Link className="underline" href="/professeur/paiements">Anciens paiements</Link></footer>
     <nav aria-label="Navigation professeur" className={workspace.mobileNav}>{managedNavItems.map((item) => <Link key={item.href} aria-current={isActive(item) ? "page" : undefined} href={item.href} prefetch={false}><item.icon /><span>{item.label}</span></Link>)}</nav>
   </div>;
   return (

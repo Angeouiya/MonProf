@@ -2,13 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { BookOpen, ChevronDown, CircleHelp, GraduationCap, Menu, MessageCircle, UserRound, WalletCards } from "lucide-react";
+import { BookOpen, ChevronDown, CircleHelp, LifeBuoy, GraduationCap, Menu, MessageCircle, UserRound, WalletCards } from "lucide-react";
 import styles from "./managed-public.module.css";
 
 const links = [
   { href: "/demande-cours", label: "Demander un cours", icon: BookOpen },
   { href: "/tarifs", label: "Tarifs", icon: WalletCards },
   { href: "/comment-ca-marche", label: "Comment ça marche", icon: CircleHelp },
+  { href: "/aide", label: "Aide", icon: LifeBuoy },
   { href: "/contact", label: "Contact", icon: MessageCircle },
 ];
 

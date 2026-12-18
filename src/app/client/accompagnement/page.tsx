@@ -77,9 +77,7 @@ export default async function ManagedClientCourses({
         <section className={styles.empty}>
           <h2>Aucun cours pour le moment</h2>
           <p>
-            Vos demandes faites depuis ce compte apparaîtront ici. Pour une
-            demande transmise par téléphone ou sans connexion, ouvrez le lien
-            privé reçu de Compétence et choisissez « Rattacher à mon compte ».
+            Vos dossiers rattachés à ce compte apparaissent ici. Après une demande, conservez votre lien privé. Lorsque « Rattacher à mon compte » vous est proposé, utilisez ce bouton pour retrouver le cours dans votre espace.
           </p>
           <Link className={styles.button} href="/client/reservations">
             Mes anciens cours

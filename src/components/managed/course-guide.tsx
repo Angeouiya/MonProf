@@ -1,6 +1,6 @@
 import { ArrowRight, CalendarDays, ClipboardList, MessagesSquare, ReceiptText } from "lucide-react";
 import { ManagedPublicShell } from "./public-shell";
-import { PublicIntro } from "./public-intro";
+import { InformationHeader, SupportPrompt } from "./information";
 import { MANAGED_PROFESSIONAL_SESSION_PRICE } from "@/lib/managed-courses-core";
 import styles from "./managed-public.module.css";
 
@@ -14,7 +14,7 @@ const steps = [
 export function CourseGuide() {
   return (
     <ManagedPublicShell>
-      <PublicIntro title="Comment ça marche ?">Vous pouvez demander un cours sans créer de compte et sans payer en ligne.</PublicIntro>
+      <InformationHeader kind="guide" title="Comment ça marche ?" intro="Demandez un cours en quatre étapes, sans créer de compte et sans payer en ligne." />
       <ol className={styles.guide}>
         {steps.map(({ icon: Icon, title, body }, index) => (
           <li key={title}>
@@ -28,6 +28,7 @@ export function CourseGuide() {
         <a className={styles.primaryButton} href="/demande-cours">Demander un cours <ArrowRight size={17} aria-hidden="true" /></a>
         <a className={styles.secondaryButton} href="/tarifs">Voir les tarifs</a>
       </div>
+      <SupportPrompt />
     </ManagedPublicShell>
   );
 }

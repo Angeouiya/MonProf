@@ -450,14 +450,17 @@ record(
 record(
   "Client profile header contains commands instead of static button-like labels",
   !/Compte sécurisé/.test(clientProfilePage) &&
-    /Trouver un professeur/.test(clientProfilePage),
+    /Trouver un professeur/.test(clientProfilePage) &&
+    /Demander un cours/.test(clientProfilePage) &&
+    clientProfilePage.includes('managedMode ? "/demande-cours"') &&
+    clientProfilePage.includes('courseLink={courseLink}'),
 );
 
 record(
   "Client profile saves with inline state instead of a routine success toast",
   /data-client-profile-saved-state/.test(clientProfilePage) &&
     /role="status"\s+aria-live="polite"/.test(clientProfilePage) &&
-    /Vos prochaines réservations utiliseront ces informations/.test(
+    /Vos coordonnées ont bien été enregistrées/.test(
       clientProfilePage,
     ) &&
     !/toast\.success\("Profil mis à jour"\)/.test(clientProfilePage),

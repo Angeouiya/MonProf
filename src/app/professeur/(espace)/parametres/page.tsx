@@ -46,6 +46,7 @@ export default async function ProfesseurParametresPage() {
       />
 
       <WebPushControl audienceLabel="professeur" />
+      <Link href="/aide#professeurs" className="inline-flex min-h-11 items-center font-semibold text-[#17395e] underline underline-offset-4">Aide pour les professeurs</Link>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-5">
@@ -72,7 +73,7 @@ export default async function ProfesseurParametresPage() {
             <div>
               <h2 className="text-lg font-semibold text-[#111827]">Coordonnées de paiement</h2>
               <p className="mt-1 text-sm font-semibold leading-6 text-[#64748B]">
-                Ces informations préremplissent vos retraits Jèko. Le professeur déclenche le retrait ; Jèko confirme le transfert et Compétence suit la comptabilité.
+                Vérifiez le numéro et le moyen de règlement. Pour une mission accompagnée, Compétence enregistre votre paiement après validation des séances et encaissement du règlement du client.
               </p>
             </div>
           </div>

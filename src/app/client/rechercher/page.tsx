@@ -1,4 +1,6 @@
+import { managedCoursesEnabled } from "@/lib/managed-courses-core";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import {
   CLIENT_COMMAND_CENTERS_ENABLED,
@@ -73,6 +75,10 @@ export default async function RechercherPage({
   searchParams: Promise<SearchParams>;
 }) {
   const sp = await searchParams;
+  if (managedCoursesEnabled()) {
+    const system = sp.journey === "professionnel" ? "professionnel" : parseTeacherJourney(sp.journey);
+    redirect(system ? "/demande-cours?systeme=" + system : "/demande-cours");
+  }
   const journey = parseTeacherJourney(sp.journey) ?? "ivoirien";
   const journeyConfig = TEACHER_JOURNEY_CONFIG[journey];
   const requestedSubject = sp.subject?.trim() ?? "";

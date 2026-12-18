@@ -261,7 +261,7 @@ function ProfesseurConnexionContent() {
                   )}
 
                   <a
-                    href="mailto:diplomateimmobilier99@gmail.com?subject=Mot%20de%20passe%20temporaire%20professeur%20Comp%C3%A9tence"
+                    href="/contact?sujet=compte"
                     className="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[#111B4D] hover:underline"
                   >
                     <Mail className="h-4 w-4" />

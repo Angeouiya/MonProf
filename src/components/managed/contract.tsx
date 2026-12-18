@@ -144,16 +144,16 @@ export function ManagedContract() {
       {!contract ? (
         <>
           <p>
-            Ce lien privé permet de consulter la proposition de Compétence. Ne
-            le transférez pas.
+            Ouvrez le récapitulatif pour vérifier les séances, le montant et les conditions. Gardez ce lien privé pour vous.
           </p>
           <button
             disabled={busy}
-            className="rounded-xl border-2 px-5 py-3 font-semibold"
+            className="inline-flex min-h-11 items-center rounded-xl bg-[#17395e] px-5 py-3 font-semibold text-white hover:bg-[#214d79]"
             onClick={() => void load()}
           >
             Consulter ma proposition
           </button>
+          <p className="text-sm">Votre lien a expiré ? <a href="/contact?sujet=seance" className="font-semibold">Demander de l’aide</a> avec votre référence.</p>
         </>
       ) : (
         <>

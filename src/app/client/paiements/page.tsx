@@ -1,3 +1,4 @@
+import { managedCoursesEnabled } from "@/lib/managed-courses-core";
 import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -147,7 +148,8 @@ export default async function PaiementsPage({ searchParams }: { searchParams: Pr
     <div className="space-y-5">
       <ClientPageHeader
         eyebrow="Paiements"
-        title="Paiements"
+        title={managedCoursesEnabled() ? "Anciens paiements" : "Paiements"}
+        description={managedCoursesEnabled() ? "Historique des réservations réglées en ligne. Les nouveaux cours sont réglés auprès de Compétence selon votre échéancier." : undefined}
         showBack={false}
       />
 
@@ -227,13 +229,13 @@ function PaymentMobilePriorityCard({
     ? `/client/reservations/${pendingBooking.id}?payment=pending`
     : lastSecureTransaction
       ? `/client/reservations/${lastSecureTransaction.booking.id}`
-      : "/client/rechercher";
+      : managedCoursesEnabled() ? "/demande-cours" : "/client/rechercher";
   const amountLabel = pendingBooking
     ? formatFCFA(getPendingBookingAmount(pendingBooking))
     : lastSecureTransaction
       ? formatFCFA(lastSecureTransaction.amount)
       : "Aucun paiement en attente";
-  const actionLabel = pendingBooking ? "Payer via Jèko" : lastSecureTransaction ? "Voir le dossier" : "Réserver";
+  const actionLabel = pendingBooking ? "Payer via Jèko" : lastSecureTransaction ? "Voir le dossier" : managedCoursesEnabled() ? "Demander un cours" : "Réserver";
   const eyebrow = pendingBooking
     ? "À payer maintenant"
     : lastSecureTransaction
@@ -332,12 +334,12 @@ function PaymentCommandCenter({
     ? `/client/reservations/${pendingBooking.id}?payment=pending`
     : lastSecureTransaction
       ? `/client/reservations/${lastSecureTransaction.booking.id}`
-      : "/client/rechercher";
+      : managedCoursesEnabled() ? "/demande-cours" : "/client/rechercher";
   const actionLabel = pendingBooking
     ? "Payer via Jèko"
     : lastSecureTransaction
       ? "Ouvrir le dernier dossier"
-      : "Trouver un professeur";
+      : managedCoursesEnabled() ? "Demander un cours" : "Trouver un professeur";
 
   return (
     <ClientSurface compact className="overflow-hidden rounded-lg border border-[#DDE3EE] p-0" data-client-payment-command-center>
@@ -600,6 +602,13 @@ function transactionPaymentProvider(transaction: {
 }
 
 function PaymentEmptyState() {
+  if (managedCoursesEnabled()) return (
+    <ClientSurface compact className="space-y-3 p-5">
+      <h2 className="text-lg font-semibold">Aucun ancien paiement</h2>
+      <p className="text-sm leading-6 text-[#506176]">Pour une question sur le montant ou l’échéancier d’un cours, retrouvez votre récapitulatif privé ou contactez Compétence.</p>
+      <Link className="inline-flex min-h-11 items-center font-semibold text-[#17395e] underline underline-offset-4" href="/aide#tarifs">Comprendre les règlements</Link>
+    </ClientSurface>
+  );
   return (
     <div data-client-payment-empty>
       <ClientSurface compact className="space-y-4">

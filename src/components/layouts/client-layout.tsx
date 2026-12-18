@@ -132,11 +132,13 @@ const quickSearchItems = [
 ];
 
 const connectedLegalLinks = [
+  { href: "/aide", label: "Centre d’aide" },
+  { href: "/contact", label: "Contact" },
   { href: "/conditions-utilisation", label: "CGU" },
   { href: "/politique-confidentialite", label: "Confidentialité" },
 ];
 
-// Dynamic client pages read operational data from Supabase. Automatic viewport
+// Dynamic client pages read operational data from PostgreSQL. Automatic viewport
 // prefetching can fan out those reads before the user has chosen a destination.
 // The shell prefetches on pointer, hover or keyboard intent instead.
 const CLIENT_NAV_PREFETCH = false;
@@ -924,7 +926,7 @@ function SidebarContent({
           <div
             data-client-connected-legal-links
             className="mt-2 grid grid-cols-2 gap-2 rounded-lg border border-[#E6EAF3] bg-white p-2"
-            aria-label="Documents légaux Compétence.CI"
+            aria-label="Aide et documents Compétence"
           >
             {connectedLegalLinks.map((item) => (
               <Link

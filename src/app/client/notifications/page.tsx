@@ -1,3 +1,4 @@
+import { managedCoursesEnabled } from "@/lib/managed-courses-core";
 import { formatQuantity } from "@/lib/format";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -198,7 +199,7 @@ export default async function ClientNotificationsPage() {
       <ClientPageHeader
         eyebrow="Messages"
         title="Notifications"
-        description={`${formatCount(notifications.length, "notification")}, ${formatCount(unreadCount, "non lue")}.`}
+        description={notifications.length ? unreadCount ? formatCount(unreadCount, "notification non lue", "notifications non lues") + "." : "Vous avez lu toutes vos notifications." : "Vous n’avez pas encore de notification."}
         showBack={false}
       >
         <ClientNotificationActions mode="all" />
@@ -236,7 +237,7 @@ export default async function ClientNotificationsPage() {
       </div>
       )}
 
-      <ClientNotificationCenter notifications={serializedNotifications} bookings={serializedBookings} />
+      <ClientNotificationCenter managedMode={managedCoursesEnabled()} notifications={serializedNotifications} bookings={serializedBookings} />
     </div>
   );
 }
@@ -298,10 +299,10 @@ function NotificationMobilePriorityCard({
   const hasUrgent = urgentCount > 0;
   const hasUnread = unreadCount > 0;
   const teacherName = booking?.teacher.professionalName || booking?.teacher.fullName || null;
-  const href = getClientNotificationHref(notification, booking?.id);
+  const href = !notification && managedCoursesEnabled() ? "/demande-cours" : getClientNotificationHref(notification, booking?.id);
   const actionLabel = notification
     ? notification.actionLabel || (booking ? "Ouvrir" : "Lire")
-    : "Réserver";
+    : managedCoursesEnabled() ? "Demander" : "Réserver";
   const title = booking?.reference || notification?.title || "Aucune notification active";
   const hint = booking
     ? `${teacherName || "Professeur Compétence"} · ${booking.subjectName} · ${booking.levelName}`
@@ -326,7 +327,7 @@ function NotificationMobilePriorityCard({
         <ClientInfoPill label="Paiements" value={paymentCount} strong={paymentCount > 0} />
       </div>
 
-      <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-[#D8DEE9] bg-white px-3 py-2.5">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-[#D8DEE9] bg-white px-3 py-2.5">
         <p className="min-w-0 text-xs font-semibold leading-5 text-[#52627A]">
           {bookingCount > 0 ? formatCount(bookingCount, "dossier") : notification ? priorityLabel(notification.priority) : "Centre à jour"}
         </p>
@@ -353,12 +354,12 @@ function NotificationCommandCenter({
   const hasUrgent = urgentCount > 0;
   const hasUnread = unreadCount > 0;
   const teacherName = booking?.teacher.professionalName || booking?.teacher.fullName || null;
-  const href = getClientNotificationHref(notification, booking?.id);
+  const href = !notification && managedCoursesEnabled() ? "/demande-cours" : getClientNotificationHref(notification, booking?.id);
   const actionLabel = notification
     ? notification.actionLabel || (booking ? "Ouvrir le dossier" : "Traiter maintenant")
-    : "Trouver un professeur";
+    : managedCoursesEnabled() ? "Demander un cours" : "Trouver un professeur";
   const notificationType = notification ? notificationTypeLabel(notification.type) : "Aucun message actif";
-  const channel = notification ? notificationChannelLabel(notification.channel) : "Dashboard";
+  const channel = notification ? notificationChannelLabel(notification.channel) : "Espace client";
   const priority = notification ? priorityLabel(notification.priority) : "Stable";
   const lastActivity = notification ? `${formatDateTime(notification.createdAt)} · ${timeAgo(notification.createdAt)}` : "Aucune action en attente";
   const bookingDate = booking?.scheduledDate

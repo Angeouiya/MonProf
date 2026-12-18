@@ -62,12 +62,16 @@ export type ClientCommuneOption = {
 };
 
 export function ProfileClient({
+  managedMode = false,
   initialProfile,
   initialCommuneOptions,
 }: {
+  managedMode?: boolean;
   initialProfile: ClientProfile;
   initialCommuneOptions: ClientCommuneOption[];
 }) {
+  const courseLink = managedMode ? "/demande-cours" : "/client/rechercher";
+  const courseLabel = managedMode ? "Demander un cours" : "Trouver un professeur";
   const [profile, setProfile] = useState<ClientProfile>(initialProfile);
   const [communeOptions, setCommuneOptions] = useState<ClientCommuneOption[]>(() => (
     initialCommuneOptions.length > 0 ? initialCommuneOptions : COMMUNES.map((name) => ({ name }))
@@ -136,7 +140,7 @@ export function ProfileClient({
         setCommune(data.user.commune ?? "");
         setQuartier(data.user.quartier ?? "");
       }
-      setSaveMessage("Profil mis à jour. Vos prochaines réservations utiliseront ces informations.");
+      setSaveMessage("Profil mis à jour. Vos coordonnées ont bien été enregistrées.");
       return true;
     } catch {
       toast.error("Erreur réseau");
@@ -186,8 +190,8 @@ export function ProfileClient({
         showBack={false}
       >
         <Button asChild className="min-h-11 rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]">
-          <Link href="/client/rechercher">
-            Trouver un professeur
+          <Link href={courseLink}>
+            {courseLabel}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </Button>
@@ -219,6 +223,8 @@ export function ProfileClient({
 
       {CLIENT_COMMAND_CENTERS_ENABLED && (
         <ProfileCommandCenter
+          courseLink={courseLink}
+          courseLabel={courseLabel}
           name={name}
           email={profile?.email ?? ""}
           phone={phone}
@@ -242,7 +248,7 @@ export function ProfileClient({
             <div className="min-w-0">
               <p className="text-sm font-semibold text-[#111827]">Modifications en attente</p>
               <p className="mt-0.5 text-xs font-medium leading-5 text-[#64748B]">
-                Enregistrez vos coordonnées pour que les prochaines réservations utilisent les bonnes informations.
+                Vérifiez vos coordonnées pour que notre équipe puisse vous joindre.
               </p>
             </div>
             <div className="grid gap-2 min-[420px]:grid-cols-2 min-[640px]:flex min-[640px]:shrink-0">
@@ -279,7 +285,7 @@ export function ProfileClient({
               <ClientSectionTitle
                 eyebrow="Identité"
                 title="Informations clés"
-                description="Données utilisées pour les réservations et le service client."
+                description="Coordonnées utilisées pour vos cours et le service client."
               />
               <div className="mt-5 space-y-2">
                 <ProfileInfoLine icon={Mail} label="Email" value={profile?.email ?? "—"} />
@@ -305,7 +311,7 @@ export function ProfileClient({
                 {missingProfileItems.length === 0 ? (
                   <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-[#111B4D]">
                     <CheckCircle2 className="h-4 w-4" />
-                    Profil prêt pour les réservations
+                    Profil complet
                   </p>
                 ) : (
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -403,7 +409,7 @@ export function ProfileClient({
               </div>
               <div className="rounded-lg border border-[#DDE6F7] bg-white px-3 py-2 text-xs font-medium leading-5 text-[#64748B]">
                 <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />
-                Ces informations restent privées et servent uniquement à organiser vos réservations.
+                Ces informations permettent à notre équipe de vous joindre pour organiser vos cours.
               </div>
               <Button type="submit" disabled={savingInfo || !profileDirty || !name.trim()} className="min-h-11 w-full rounded-lg min-[640px]:w-auto" data-client-profile-save>
                 {savingInfo ? (
@@ -425,7 +431,7 @@ export function ProfileClient({
                   Besoin d'aide sur votre compte ?
                 </p>
                 <p className="mt-1 text-sm font-medium leading-6 text-[#64748B]">
-                  Pour une adresse, un numéro ou une réservation sensible, le service client garde une trace claire de vos demandes.
+                  Pour toute difficulté avec votre adresse, votre numéro ou un cours, contactez notre équipe.
                 </p>
               </div>
               <Button asChild variant="outline" className="min-h-11 rounded-lg border-[#CAD7F2] bg-white text-[#111B4D] hover:border-[#111B4D] hover:bg-white">
@@ -440,6 +446,8 @@ export function ProfileClient({
 }
 
 function ProfileCommandCenter({
+  courseLink,
+  courseLabel,
   name,
   email,
   phone,
@@ -459,6 +467,8 @@ function ProfileCommandCenter({
   quartier: string;
   completion: number;
   missingItems: string[];
+  courseLink: string;
+  courseLabel: string;
   dirty: boolean;
   saving: boolean;
   onSave: () => void;
@@ -482,7 +492,7 @@ function ProfileCommandCenter({
               </h2>
               <p className="mt-1 max-w-2xl text-sm font-medium leading-6 text-[#52627A]">
                 {dirty
-                  ? "Enregistrez pour que les prochaines réservations, confirmations et suivis utilisent les bonnes informations."
+                  ? "Enregistrez vos modifications pour mettre à jour vos coordonnées."
                   : "Ces données restent privées et servent à confirmer rapidement les cours à domicile, en ligne et les échanges avec le service client."}
               </p>
             </div>
@@ -521,7 +531,7 @@ function ProfileCommandCenter({
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-1 text-xs font-medium leading-5 text-[#64748B]">Vos coordonnées sont prêtes pour les réservations.</p>
+                  <p className="mt-1 text-xs font-medium leading-5 text-[#64748B]">Vos coordonnées sont à jour.</p>
                 )}
               </div>
             </div>
@@ -548,8 +558,8 @@ function ProfileCommandCenter({
               </div>
             ) : (
               <Button asChild className="min-h-11 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]">
-                <Link href={missingItems.length > 0 ? "/client/profil#coordonnees" : "/client/rechercher"}>
-                  {missingItems.length > 0 ? "Compléter le profil" : "Trouver un professeur"}
+                <Link href={missingItems.length > 0 ? "/client/profil#coordonnees" : courseLink}>
+                  {missingItems.length > 0 ? "Compléter le profil" : courseLabel}
                   <ArrowRight className="ml-1.5 h-4 w-4" />
                 </Link>
               </Button>

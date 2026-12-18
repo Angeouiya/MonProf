@@ -24,9 +24,11 @@ export type ClientReservationListItem = {
 
 export function ReservationListClient({
   reservations,
+  managedMode = false,
   hasSearch = false,
 }: {
   reservations: ClientReservationListItem[];
+  managedMode?: boolean;
   hasSearch?: boolean;
 }) {
   if (reservations.length === 0) {
@@ -34,10 +36,10 @@ export function ReservationListClient({
       <ClientEmptyState
         icon={CalendarDays}
         title={hasSearch ? "Aucun dossier trouvé" : "Aucune réservation dans cette vue"}
-        description={hasSearch ? "Essayez une autre référence, matière ou nom de professeur." : "Vos prochains cours apparaîtront ici."}
+        description={hasSearch ? "Essayez une autre référence, matière ou nom de professeur." : managedMode ? "Vos nouvelles séances se trouvent dans Mes cours." : "Vos prochains cours apparaîtront ici."}
         action={
           <Button asChild className="min-h-11 rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]">
-            <Link href="/client/rechercher">Réserver un cours</Link>
+            <Link href={managedMode ? "/client/accompagnement" : "/client/rechercher"}>{managedMode ? "Mes cours" : "Réserver un cours"}</Link>
           </Button>
         }
       />

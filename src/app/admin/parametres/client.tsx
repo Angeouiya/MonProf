@@ -15,7 +15,6 @@ import { Label } from "@/components/ui/label";
 
 type ProviderStatus = { email: boolean; sms: boolean; whatsapp: boolean; webPush: boolean; cron: boolean };
 type DatabaseStatus = {
-  projectLabel: string;
   schema: string;
   tableCount: number;
   publicTableCount: number;
@@ -36,7 +35,9 @@ export function ParametresClient({
   initial,
   providerStatus,
   databaseStatus,
+  managedMode,
 }: {
+  managedMode: boolean;
   initial: Record<string, string>;
   providerStatus: ProviderStatus;
   databaseStatus: DatabaseStatus;
@@ -109,7 +110,7 @@ export function ParametresClient({
 
   return (
     <div className="space-y-5 pb-24">
-      <SettingSection icon={Building2} title="Identité & service client" description="Informations officielles visibles dans les parcours client et professeur.">
+      <SettingSection icon={Building2} title="Identité et service client" description="Informations officielles visibles dans les parcours client et professeur.">
         <div className="grid gap-4 md:grid-cols-2">
           <SettingField icon={Settings} label="Nom de la plateforme">
             <Input value={values.platform_name ?? ""} onChange={(event) => set("platform_name", event.target.value)} />
@@ -126,11 +127,19 @@ export function ParametresClient({
         </div>
       </SettingSection>
 
-      <SettingSection icon={BadgePercent} title="Commission & reversement" description="Règle comptable appliquée aux nouvelles réservations. Les réservations existantes conservent leur taux d'origine.">
+      {managedMode && (
+        <section className="space-y-2 rounded-2xl border border-[#ccdef2] bg-[#eaf2fc] p-5 text-[#17395e]">
+          <h2 className="text-lg font-semibold">Demandes de cours et anciennes réservations</h2>
+          <p className="max-w-3xl text-sm leading-6">Pour les cours accompagnés, consultez le tarif, l’échéancier et la rémunération dans le dossier. Les réglages de réservation en ligne, de cadeaux et de retraits Jèko ci-dessous concernent le parcours historique.</p>
+          <Link href="/admin/accompagnement" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">Voir les demandes de cours <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        </section>
+      )}
+
+      <SettingSection icon={BadgePercent} title="Commission et reversement" description="Les réservations déjà enregistrées conservent leur taux d’origine.">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.8fr)]">
           <SettingField icon={BadgePercent} label="Commission plateforme par défaut (%)">
             <Input type="number" min={0} max={60} step={1} value={values.default_commission ?? "30"} onChange={(event) => set("default_commission", event.target.value)} />
-            <p className="mt-2 text-xs leading-5 text-[#64748B]">Le taux général est de 30 %. Une exception peut rester définie sur la fiche d'un professeur.</p>
+            <p className="mt-2 text-xs leading-5 text-[#64748B]">Le taux par défaut est de {commission} %. Une exception peut être définie sur la fiche du professeur.</p>
           </SettingField>
           <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#DDE6F7] bg-white p-4">
             <Metric label="Plateforme" value={`${commission}%`} />
@@ -140,7 +149,7 @@ export function ParametresClient({
         </div>
       </SettingSection>
 
-      <SettingSection icon={Gift} title="Cadeaux & fidélité" description="Chaque cadeau est séparé du précédent par 1 à 3 paiements Jèko confirmés. Les taux restent compris entre 8 et 15 %, avec une validité de 7 à 14 jours.">
+      <SettingSection icon={Gift} title={managedMode ? "Ancien programme de fidélité" : "Cadeaux et fidélité"} description="Chaque cadeau est séparé du précédent par 1 à 3 paiements Jèko confirmés. Les taux restent compris entre 8 et 15 %, avec une validité de 7 à 14 jours.">
         <div className="grid gap-4 md:grid-cols-3">
           <SelectField label="Programme cadeaux" value={values.loyalty_gifts_enabled ?? "true"} onChange={(value) => set("loyalty_gifts_enabled", value)} />
           <SelectField label="Route infinie après les 6 cadeaux" value={values.loyalty_gifts_cycle_enabled ?? "true"} onChange={(value) => set("loyalty_gifts_cycle_enabled", value)} />
@@ -174,7 +183,7 @@ export function ParametresClient({
         </p>
       </SettingSection>
 
-      <SettingSection icon={CalendarClock} title="Règles de réservation" description="Règles métier obligatoires appliquées de la simulation client jusqu'à la validation serveur.">
+      <SettingSection icon={CalendarClock} title={managedMode ? "Règles des anciennes réservations" : "Règles de réservation"} description="Ces règles concernent les réservations avec paiement en ligne.">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <RuleMetric icon={Clock3} label="Anticipation" value="24 heures" detail="Réservation impossible sous ce délai" />
           <RuleMetric icon={CalendarClock} label="Durée séance" value="2h standard" detail="Autre horaire possible en 1h ou 2h, prix identique" />
@@ -186,7 +195,7 @@ export function ParametresClient({
         </p>
       </SettingSection>
 
-      <SettingSection icon={MapPinned} title="Déplacements" description="Forfaits automatiques pour les cours à domicile. Le même quartier exact reste toujours à 0 FCFA.">
+      <SettingSection icon={MapPinned} title="Déplacements" description="Forfaits des réservations à domicile. Le déplacement dans le même quartier est gratuit.">
         <div className="mb-4 rounded-lg border border-[#DDE6F7] bg-white p-4">
           <p className="text-xs font-semibold uppercase text-[#111B4D]">Règle non modifiable</p>
           <p className="mt-1 text-sm font-semibold text-[#111827]">Même quartier = 0 FCFA</p>
@@ -231,7 +240,7 @@ export function ParametresClient({
         </div>
       </SettingSection>
 
-      <SettingSection icon={WalletCards} title="Retraits professeurs Jèko" description="Délai indicatif affiché au professeur lorsqu'un transfert Jèko nécessite une reprise ou une vérification réseau.">
+      <SettingSection icon={WalletCards} title={managedMode ? "Anciens retraits Jèko des professeurs" : "Retraits Jèko des professeurs"} description="Délai indicatif affiché au professeur lorsqu'un transfert Jèko nécessite une reprise ou une vérification réseau.">
         <div className="grid gap-4 sm:grid-cols-2">
           <SettingField icon={Clock3} label="Délai minimum (heures)">
             <Input type="number" min={1} max={72} value={values.teacher_payout_min_hours ?? "1"} onChange={(event) => set("teacher_payout_min_hours", event.target.value)} />
@@ -242,7 +251,7 @@ export function ParametresClient({
         </div>
       </SettingSection>
 
-      <SettingSection icon={BellRing} title="Notifications & automatisations" description="Pilotage des envois réels et des relances programmées. Les secrets restent exclusivement côté serveur.">
+      <SettingSection icon={BellRing} title="Notifications et automatisations" description="Pilotage des envois réels et des relances programmées. Les secrets restent exclusivement côté serveur.">
         <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
           <ProviderPill label="Email" ok={providerStatus.email} />
           <ProviderPill label="SMS" ok={providerStatus.sms} />

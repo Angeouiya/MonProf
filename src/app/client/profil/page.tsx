@@ -1,3 +1,4 @@
+import { managedCoursesEnabled } from "@/lib/managed-courses-core";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getCachedCommunesWithTeacherCounts } from "@/lib/catalog-cache";
@@ -48,5 +49,5 @@ export default async function ProfilPage() {
     teachersCount: commune._count.teachers,
   }));
 
-  return <ProfileClient initialProfile={initialProfile} initialCommuneOptions={initialCommuneOptions} />;
+  return <ProfileClient managedMode={managedCoursesEnabled()} initialProfile={initialProfile} initialCommuneOptions={initialCommuneOptions} />;
 }

@@ -31,7 +31,12 @@ assert.doesNotMatch(route, /(?:professeur|enseignant|compte)[^\n]*introuvable/i)
 
 const login = read("../src/app/professeur/connexion/page.tsx");
 assert.match(login, /\/api\/professor\/password-assistance/);
-assert.match(login, /diplomateimmobilier99@gmail\.com/);
+assert.ok(login.includes('href="/contact?sujet=compte"'), "Teacher recovery must link to the account support form");
+const contact = read("../src/app/contact/page.tsx");
+assert.match(contact, /compte: "Accéder à mon compte"/);
+assert.match(contact, /name="subject"/);
+assert.match(contact, /href="tel:\+225\d{10}"/);
+assert.match(contact, /href="mailto:contact@competence\.ci"/);
 assert.match(login, /Mot de passe oublié ou accès expiré/);
 assert.match(service, /reserveTeacherActivation\(tx, teacher, audit.id, now\)/);
 

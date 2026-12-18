@@ -1,20 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, CheckCircle2, Mail, MapPin, Phone, Send } from "lucide-react";
 import { ManagedPublicShell } from "@/components/managed/public-shell";
-import { PublicIntro } from "@/components/managed/public-intro";
+import { InformationHeader } from "@/components/managed/information";
 import styles from "@/components/managed/managed-public.module.css";
+
+const supportSubjects = {
+  seance: "Modifier ou suivre une séance",
+  compte: "Accéder à mon compte",
+  donnees: "Mes données personnelles",
+};
 
 const subjects = [
   "Demander un cours ou une formation",
-  "Modifier ou suivre une séance",
-  "Accéder à mon compte",
+  supportSubjects.seance,
+  supportSubjects.compte,
   "Règlement ou facture",
   "Proposer un professeur",
   "Partenariat avec une école ou une entreprise",
+  supportSubjects.donnees,
   "Autre question",
 ];
+
+function SubjectSelect({ value = "" }: { value?: string }) {
+  return (
+    <select name="subject" className={styles.input} defaultValue={value} required>
+      <option value="" disabled>Choisir un sujet</option>
+      {subjects.map((subject) => <option key={subject}>{subject}</option>)}
+    </select>
+  );
+}
+
+function SuggestedSubject() {
+  const key = useSearchParams().get("sujet");
+  const value = key === "donnees" || key === "seance" || key === "compte" ? supportSubjects[key] : "";
+  return <SubjectSelect key={value} value={value} />;
+}
 
 export default function ContactPage() {
   const [sending, setSending] = useState(false);
@@ -48,7 +71,7 @@ export default function ContactPage() {
 
   return (
     <ManagedPublicShell>
-      <PublicIntro title="Contacter notre équipe">Pour une séance prévue aujourd’hui, appelez-nous. Pour toute autre question, écrivez-nous.</PublicIntro>
+      <InformationHeader kind="contact" title="Contacter notre équipe" intro="Pour une séance prévue aujourd’hui, appelez-nous. Pour toute autre question, écrivez-nous." />
       <div className={styles.contactLayout}>
         {sent ? (
           <section role="status" className={styles.contactDetails}>
@@ -69,20 +92,18 @@ export default function ContactPage() {
                 <label className={styles.field}>Téléphone (facultatif)
                   <input className={styles.input} name="phone" type="tel" autoComplete="tel" maxLength={40} />
                 </label>
-                <label className={`${styles.field} ${styles.full}`}>Adresse email
+                <label className={`${styles.field} ${styles.full}`}>Adresse e-mail
                   <input className={styles.input} name="email" type="email" autoComplete="email" maxLength={254} required />
                 </label>
                 <label className={`${styles.field} ${styles.full}`}>Sujet
-                  <select className={styles.input} name="subject" defaultValue="" required>
-                    <option value="" disabled>Choisir un sujet</option>
-                    {subjects.map((subject) => <option key={subject}>{subject}</option>)}
-                  </select>
+                  <Suspense fallback={<SubjectSelect />}><SuggestedSubject /></Suspense>
                 </label>
                 <label className={`${styles.field} ${styles.full}`}>Message
                   <textarea className={styles.input} name="message" rows={5} minLength={10} maxLength={5000} placeholder="Décrivez votre besoin en 10 caractères minimum." required />
                 </label>
               </div>
             </div>
+            <p className={styles.contactNotice}>Gardez vos mots de passe et liens privés confidentiels. <a href="/politique-confidentialite#donnees">Utilisation de vos données</a></p>
             {error && <p role="alert" className={styles.error}>{error}</p>}
             <div className={styles.formActions}>
               <button type="submit" className={styles.primaryButton} disabled={sending}>{sending ? "Envoi en cours…" : "Envoyer mon message"} <Send size={17} aria-hidden="true" /></button>
@@ -95,6 +116,8 @@ export default function ContactPage() {
           <p>Du lundi au samedi, de 8 h à 18 h</p>
           <a href="mailto:contact@competence.ci"><Mail size={18} aria-hidden="true" />contact@competence.ci</a>
           <p><MapPin size={18} aria-hidden="true" />Cocody, Abidjan, Côte d’Ivoire</p>
+          <hr />
+          <a href="/aide">Consulter le centre d’aide <ArrowRight size={16} aria-hidden="true" /></a>
           <hr />
           <h2>Vous cherchez un professeur ?</h2>
           <p>Précisez la matière, le niveau ou la compétence à travailler et vos disponibilités.</p>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BookingStatus, type Prisma } from "@prisma/client";
-import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Search } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, MessageCircle, Search } from "lucide-react";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { getSessionUser } from "@/lib/session";
@@ -58,16 +58,28 @@ export default async function ServiceClientPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-5">
-      <ClientPageHeader eyebrow="Assistance" title="Service client" description="Une question sur un cours ? Nous sommes là." showBack={false} />
+      <ClientPageHeader eyebrow="Assistance" title="Service client" description="Retrouvez une réponse ou demandez à notre équipe d’examiner votre situation." showBack={false} />
+      <div className="grid gap-3 md:grid-cols-2">
+        {[
+          { href: "/aide", icon: BookOpenCheck, title: "Centre d’aide", body: "Trouver une réponse sur les cours, les tarifs ou votre compte." },
+          { href: "/contact?sujet=seance", icon: MessageCircle, title: "Écrire à notre équipe", body: "Poser une question, demander un report ou signaler une difficulté." },
+        ].map(({ href, icon: Icon, title, body }) => (
+          <Link key={href} href={href} className="flex items-start gap-3 rounded-xl border border-[#d8e2ed] bg-white p-4 text-[#17395e] hover:border-[#7998ba]">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf2fc]"><Icon size={20} aria-hidden="true" /></span>
+            <span className="min-w-0"><strong className="block font-semibold">{title}</strong><span className="mt-1 block text-sm leading-6 text-[#506176]">{body}</span></span>
+            <ArrowRight className="mt-1 size-4 shrink-0" aria-hidden="true" />
+          </Link>
+        ))}
+      </div>
       <ClientSurface compact className="space-y-5 p-5" data-client-support-mobile-priority>
         <div className="flex items-start gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#111B4D] text-white">
             {openCount ? <AlertTriangle className="h-5 w-5" /> : <CheckCircle2 className="h-5 w-5" />}
           </span>
           <div>
-            <h2 className="text-lg font-semibold text-[#111827]">{openCount ? `${openCount} dossier${openCount > 1 ? "s" : ""} en cours` : "Comment pouvons-nous vous aider ?"}</h2>
+            <h2 className="text-lg font-semibold text-[#111827]">{openCount ? `${openCount} dossier${openCount > 1 ? "s" : ""} en cours` : "Suivi des anciennes réservations"}</h2>
             <p className="mt-1 text-sm leading-6 text-[#52627A]">
-              {eligibleCount ? "Signalez le cours concerné en quelques étapes." : "Vos cours et vos demandes restent accessibles à tout moment."}
+              {eligibleCount ? "Signalez le cours concerné en quelques étapes." : "Pour une nouvelle demande, utilisez le lien privé reçu après l’envoi ou écrivez à notre équipe."}
             </p>
           </div>
         </div>

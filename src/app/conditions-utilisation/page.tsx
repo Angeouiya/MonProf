@@ -6,7 +6,7 @@ import { LegalDocumentPage, type LegalSection } from "@/components/legal/legal-d
 
 export const metadata: Metadata = {
   title: "Conditions générales d'utilisation",
-  description: "Conditions générales d'utilisation de la plateforme Compétence.CI.",
+  description: "Fonctionnement de Compétence, conditions d’accord, organisation des séances, règlements et réclamations.",
 };
 
 const version = "4 novembre 2026 · projet de mise à jour avant activation du nouveau parcours";

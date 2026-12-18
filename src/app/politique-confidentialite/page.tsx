@@ -6,7 +6,7 @@ import { LegalDocumentPage, type LegalSection } from "@/components/legal/legal-d
 
 export const metadata: Metadata = {
   title: "Politique de confidentialité",
-  description: "Politique de confidentialité et protection des données personnelles de la plateforme Compétence.CI.",
+  description: "Données recueillies par Compétence, traitement des demandes, durée de conservation et exercice de vos droits.",
 };
 
 const version = "4 novembre 2026 · projet de mise à jour avant activation du nouveau parcours";

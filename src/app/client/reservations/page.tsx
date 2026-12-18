@@ -1,3 +1,4 @@
+import { managedCoursesEnabled } from "@/lib/managed-courses-core";
 import Link from "next/link";
 import { BookingStatus, PaymentStatus } from "@prisma/client";
 import { ArrowRight, CheckCircle2, Search } from "lucide-react";
@@ -107,8 +108,8 @@ export default async function ReservationsPage({
     <div className="space-y-5">
       <ClientPageHeader
         eyebrow="Vos cours"
-        title="Réservations"
-        description="Retrouvez vos cours et les actions à faire."
+        title={managedCoursesEnabled() ? "Anciennes réservations" : "Réservations"}
+        description={managedCoursesEnabled() ? "Consultez les dossiers de vos précédentes réservations. Retrouvez les nouveaux cours dans Mes cours." : "Retrouvez vos cours et les actions à faire."}
         showBack={false}
       />
 
@@ -173,7 +174,7 @@ export default async function ReservationsPage({
           {index.filteredCount} dossier{index.filteredCount > 1 ? "s" : ""}
           {index.search ? ` trouvé${index.filteredCount > 1 ? "s" : ""}` : ""}
         </p>
-        <ReservationListClient reservations={reservationItems} hasSearch={Boolean(index.search)} />
+        <ReservationListClient managedMode={managedCoursesEnabled()} reservations={reservationItems} hasSearch={Boolean(index.search)} />
       </section>
 
       {index.filteredCount > CLIENT_RESERVATION_PAGE_SIZE && (

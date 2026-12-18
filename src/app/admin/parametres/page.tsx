@@ -1,3 +1,4 @@
+import { managedCoursesEnabled } from "@/lib/managed-courses-core";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { PageHeader } from "@/components/shared/page-header";
@@ -38,7 +39,6 @@ export default async function AdminParametresPage() {
       && configuredSettingKeys.has("web_push_vapid_private_key"),
   });
   const databaseStatus = {
-    projectLabel: "Supabase Production",
     schema: "competence",
     tableCount: Number(schemaStats.find((item) => item.table_schema === "competence")?.tables ?? 0),
     publicTableCount: Number(schemaStats.find((item) => item.table_schema === "public")?.tables ?? 0),
@@ -59,7 +59,7 @@ export default async function AdminParametresPage() {
           Configuration sensible
         </Badge>
       </PageHeader>
-      <ParametresClient initial={settings} providerStatus={providerStatus} databaseStatus={databaseStatus} />
+      <ParametresClient managedMode={managedCoursesEnabled()} initial={settings} providerStatus={providerStatus} databaseStatus={databaseStatus} />
     </div>
   );
 }

@@ -295,3 +295,39 @@
   .tariffCard { padding: 15px; }
   .tariffCard h2 { font-size: 1.1rem; }
 }
+
+/* Shared information and support links across public pages. */
+.footerInner { display: grid; grid-template-columns: 1.2fr .95fr .95fr 1.1fr; align-items: start; padding-block: 38px; gap: 28px; }
+.footerInner > div p { max-width: 25ch; margin: 10px 0 0; color: var(--ci-muted); font-size: .89rem; line-height: 1.65; }
+.footerLinks { display: grid; align-content: start; justify-items: start; gap: 0; }
+.footerLinks strong { display: flex; align-items: center; min-height: 40px; font-weight: 680; font-size: .97rem; }
+.footerLinks a { font-size: .88rem; line-height: 1.45; padding-block: 7px; }
+.footerLinks a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.contactNotice { padding: 0 30px 22px; font-size: .88rem; color: var(--muted); line-height: 1.55; }
+.contactNotice a { color: var(--ci-primary); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1080px) {
+  .desktopNav { display: none; }
+  .mobileActions { display: flex; }
+}
+@media (max-width: 900px) {
+  .footerInner { grid-template-columns: 1fr 1fr; gap: 22px; padding-block: 28px; }
+}
+@media (max-width: 760px) {
+  .contactNotice { padding: 0 19px 18px; }
+  .footerLinks a { min-height: 42px; }
+}
+@media (max-width: 520px) {
+  .footerInner { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 10px; padding-inline: 16px; }
+  .footerInner > div, .footerLinks:last-child { grid-column: 1 / -1; }
+  .footerInner > div p { max-width: 35ch; margin-top: 6px; }
+  .footerLinks strong { font-size: .87rem; }
+  .footerLinks a { font-size: .84rem; }
+  .footerLinks:last-child { border-top: 1px solid var(--ci-line); padding-top: 10px; }
+}
+@media (max-width: 355px) {
+  .footerInner { grid-template-columns: minmax(0,1fr); }
+}
+@media print {
+  .header, .returnRow, .footer { display: none; }
+  .main { padding: 0; }
+}
