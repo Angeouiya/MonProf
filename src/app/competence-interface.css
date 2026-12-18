@@ -274,11 +274,11 @@ body { color: var(--ci-ink); }
 }
 
 /* Keep controls within their available panel, including a docked sidebar. */
-[data-client-main] [data-client-notification-filter-rail] > button {
+[data-client-main] :is([data-client-notification-filter-rail], [data-client-payment-filter-rail]) > button {
   max-width: 100%;
 }
 @media (min-width: 720px) {
-  .client-shell [data-client-main] [data-client-notification-filter-rail] {
+  .client-shell [data-client-main] :is([data-client-notification-filter-rail], [data-client-payment-filter-rail]) {
     display: grid !important;
     grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)) !important;
     width: 100% !important;
@@ -286,7 +286,10 @@ body { color: var(--ci-ink); }
     padding-inline: 0;
     gap: 8px;
   }
-  .client-shell [data-client-main] [data-client-notification-filter-rail] > button {
+  .client-shell [data-client-main] [data-client-payment-filter-rail] {
+    grid-template-columns: minmax(0,.78fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr) minmax(0,.95fr) !important;
+  }
+  .client-shell [data-client-main] :is([data-client-notification-filter-rail], [data-client-payment-filter-rail]) > button {
     min-width: 0 !important;
     width: 100% !important;
     padding-inline: .45rem;
