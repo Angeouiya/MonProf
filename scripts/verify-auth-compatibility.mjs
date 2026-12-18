@@ -26,6 +26,28 @@ for (const file of ["src/components/managed/public-shell.tsx", "src/components/s
   assert.doesNotMatch(readFileSync(file, "utf8"), /["']\/admin|Administration|Administrateur/i);
 }
 console.log("PASS private entry expiration, rotation, invalid cookies and public menu isolation");
+const { privateLinkHelp } = await jiti.import("../src/lib/private-link-help.ts");
+const entryPage = (path, headers = {}, method = "GET") =>
+  privateLinkHelp(new Request("https://www.competence.ci" + path, {
+    method, headers: { Accept: "text/html", ...headers },
+  }), path);
+for (const path of ["/admin", "/api/admin/connexion", "/admin/clients", "/admin/connexion/test"]) {
+  assert.equal(entryPage(path), null);
+}
+assert.equal(entryPage("/admin/connexion", {}, "POST"), null);
+assert.equal(entryPage("/admin/connexion", { RSC: "1" }), null);
+assert.equal(entryPage("/admin/connexion", { "sec-fetch-dest": "iframe" }), null);
+assert.equal(entryPage("/admin/connexion", { Accept: "application/json" }), null);
+const help = entryPage("/admin/connexion");
+assert.equal(help.response.status, 200);
+const entryHtml = await help.response.text();
+assert.match(entryHtml, /id="access-file"/);
+assert.doesNotMatch(entryHtml, /admin|type="password"|type="email"|<form|[a-f0-9]{64}/i);
+const nonce = entryHtml.match(/<script nonce="([a-f0-9]+)">/)[1];
+assert.ok(help.policy.includes("script-src 'nonce-" + nonce + "'"));
+assert.notEqual(entryPage("/admin/connexion/").policy, help.policy);
+assert.equal(await entryPage("/admin/connexion", {}, "HEAD").response.text(), "");
+console.log("PASS private link help exposes no protected form, grant or account data");
 const { normalizeTeacherPhone } = await jiti.import("../src/lib/teacher-portal.ts");
 const { normalizeLoginPhone, normalizeAccountPhone } = await jiti.import("../src/lib/account-phone.ts");
 const { AUTH_FAILURE, authenticationBoundary, loginDestination, loginErrorMessage, loginResultError, readLoginSession, confirmLoginSession } = await jiti.import("../src/lib/auth-feedback.ts");

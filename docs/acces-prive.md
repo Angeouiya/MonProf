@@ -4,6 +4,10 @@ Les liens publics ouvrent uniquement les espaces client et professeur. Le formul
 
 Le lien utilise le chemin `/acces-prive` sur l’hôte canonique et une clé dans le fragment. La page retire le fragment avant d’échanger la clé par POST sur le même hôte. Le serveur délivre un cookie signé, réservé à cet hôte, pour douze heures au maximum. Le bouton de déconnexion efface le cookie. Après un changement de mot de passe, la session est révoquée et le formulaire permet une nouvelle authentification sur le même appareil.
 
+## Ouvrir une adresse enregistrée
+
+L’adresse du formulaire seule ne donne aucun accès. Si le navigateur ne dispose plus de l’autorisation d’entrée, il affiche un écran neutre. Rouvrir le lien complet d’origine ou choisir le fichier HTML privé sur cet écran. Le navigateur lit ce fichier sur place sans l’exécuter et vérifie la clé par le parcours habituel. Sans clé valide, le formulaire et les données restent inaccessibles. Aucun lien vers cet écran ne figure dans les espaces publics.
+
 ## Remplacement du lien
 
 Générer 32 octets aléatoires avec un générateur cryptographique et encoder les octets en 64 caractères hexadécimaux minuscules. Conserver la clé dans un gestionnaire de mots de passe. Le lien se termine par `#` suivi de cette clé. Ne jamais mettre la clé dans le chemin, une chaîne de requête, le dépôt ou les journaux.

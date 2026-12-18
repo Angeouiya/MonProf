@@ -30,6 +30,16 @@ for (const origin of ["https://competence.ci", "https://www.competence.ci"]) {
     assert.match(hidden.headers.get("cache-control"), /no-store/);
     assert.match(hidden.headers.get("x-robots-tag"), /noindex/);
   }
+  const bookmark = await request("/admin/connexion", { headers: { Accept: "text/html" } });
+  assert.equal(bookmark.status, 200);
+  assert.match(bookmark.headers.get("cache-control"), /no-store/);
+  assert.match(bookmark.headers.get("x-robots-tag"), /noindex/);
+  assert.equal(bookmark.headers.get("referrer-policy"), "no-referrer");
+  assert.match(bookmark.headers.get("content-security-policy"), /frame-ancestors 'none'/);
+  assert.equal(bookmark.headers.get("set-cookie"), null);
+  const html = await bookmark.text();
+  assert.match(html, /id="access-file"/);
+  assert.doesNotMatch(html, /admin|<form|type="password"|type="email"/i);
   const anonymous = await request("/api/auth/me");
   assert.equal(anonymous.status, 200); assert.equal((await anonymous.json()).user, null);
   const first = await request("/api/auth/csrf"); assert.equal(first.status, 200);
