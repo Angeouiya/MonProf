@@ -91,11 +91,11 @@ export default async function AdminCommunesPage({ searchParams }: { searchParams
       </CardContent></Card>
 
       <Card className="border-[#DDE6F7] bg-white"><CardContent className="p-4 sm:p-5">
-        <form className="grid gap-3 lg:grid-cols-[minmax(240px,1fr)_210px_210px_auto]">
-          <div className="relative"><Search className="absolute left-3 top-3.5 h-4 w-4 text-[#64748B]" /><Input name="q" defaultValue={q} placeholder="Rechercher une commune ou un quartier" className="pl-9" /></div>
-          <select name="status" defaultValue={status} className="h-11 rounded-lg border border-[#DDE6F7] bg-white px-3 text-sm font-semibold text-[#111827]"><option value="all">Tous les statuts</option><option value="active">Actives</option><option value="inactive">Inactives</option></select>
-          <select name="transport" defaultValue={transport} className="h-11 rounded-lg border border-[#DDE6F7] bg-white px-3 text-sm font-semibold text-[#111827]"><option value="all">Toutes les zones</option><option value="GRAND_ABIDJAN">Grand Abidjan</option><option value="PERI_URBAN">Périurbain</option><option value="INTERIOR">Intérieur</option></select>
-          <div className="flex gap-2"><Button type="submit" className="min-h-11 bg-[#111B4D] text-white hover:bg-[#0B143D]">Filtrer</Button>{(q || status !== "all" || transport !== "all") && <Button asChild variant="outline" size="icon" className="h-11 w-11"><a href="/admin/communes" aria-label="Réinitialiser"><X className="h-4 w-4" /></a></Button>}</div>
+        <form aria-label="Filtrer les communes" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_180px_180px_auto]">
+          <div className="relative min-w-0"><Search className="absolute left-3 top-3.5 h-4 w-4 text-[#64748B]" /><Input name="q" aria-label="Commune ou quartier" defaultValue={q} placeholder="Commune ou quartier" className="pl-9" /></div>
+          <select name="status" aria-label="Statut de la commune" defaultValue={status} className="h-11 rounded-lg border border-[#DDE6F7] bg-white px-3 text-sm font-semibold text-[#111827]"><option value="all">Tous les statuts</option><option value="active">Actives</option><option value="inactive">Inactives</option></select>
+          <select name="transport" aria-label="Zone de déplacement" defaultValue={transport} className="h-11 rounded-lg border border-[#DDE6F7] bg-white px-3 text-sm font-semibold text-[#111827]"><option value="all">Toutes les zones</option><option value="GRAND_ABIDJAN">Grand Abidjan</option><option value="PERI_URBAN">Périurbain</option><option value="INTERIOR">Intérieur</option></select>
+          <div className="flex gap-2"><Button type="submit" className="min-h-11 flex-1 bg-[#111B4D] text-white hover:bg-[#0B143D]">Filtrer</Button>{(q || status !== "all" || transport !== "all") && <Button asChild variant="outline" size="icon" className="h-11 w-11"><a href="/admin/communes" aria-label="Réinitialiser"><X className="h-4 w-4" /></a></Button>}</div>
         </form>
       </CardContent></Card>
 
