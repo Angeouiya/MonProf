@@ -3,13 +3,14 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { useLoginReady } from "@/components/auth/use-login-ready";
 import { ArrowRight, Info, Lock, Mail, ShieldCheck } from "lucide-react";
 import { PrivateAccessShell } from "@/components/managed/private-access-shell";
 import { PasswordInput } from "@/components/shared/password-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { loginDestination, loginErrorMessage, loginResultError, readLoginSession } from "@/lib/auth-feedback";
+import { loginDestination, loginErrorMessage, loginResultError, readLoginSession, confirmLoginSession } from "@/lib/auth-feedback";
 
 const FIELD_CLASS = "h-12 rounded-lg border-[#DDE6F7] bg-white pl-10 text-sm focus-visible:ring-[#9AAAD0]";
 const PASSWORD_FIELD_CLASS = "h-12 rounded-lg border-[#DDE6F7] bg-white pl-10 pr-14 text-sm focus-visible:ring-[#9AAAD0]";
@@ -17,6 +18,7 @@ const PASSWORD_FIELD_CLASS = "h-12 rounded-lg border-[#DDE6F7] bg-white pl-10 pr
 function AdminConnexionContent() {
   const searchParams = useSearchParams();
   const passwordChanged = searchParams.get("passwordChanged") === "1";
+  const ready = useLoginReady();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,7 +57,7 @@ function AdminConnexionContent() {
         setError(failure);
         return;
       }
-      await readLoginSession("ADMIN");
+      await confirmLoginSession("ADMIN");
       window.location.replace(loginDestination("ADMIN"));
     } catch (err: unknown) {
       setError(loginErrorMessage(err instanceof Error ? err.message : undefined, "ADMIN"));
@@ -101,7 +103,7 @@ function AdminConnexionContent() {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form method="post" onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
                   <Label htmlFor="admin-email">Email administrateur</Label>
                   <div className="relative">
@@ -110,6 +112,8 @@ function AdminConnexionContent() {
                       id="admin-email"
                       name="username"
                       type="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
                       autoComplete="username"
                       required
                       placeholder="admin@competence.ci"
@@ -138,7 +142,7 @@ function AdminConnexionContent() {
                   data-auth-submit
                   size="lg"
                   className="min-h-12 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]"
-                  disabled={loading}
+                  disabled={!ready || loading}
                 >
                   {loading ? (
                     <>

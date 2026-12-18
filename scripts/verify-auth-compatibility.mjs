@@ -27,12 +27,24 @@ for (const file of ["src/components/managed/public-shell.tsx", "src/components/s
 }
 console.log("PASS private entry expiration, rotation, invalid cookies and public menu isolation");
 const { normalizeTeacherPhone } = await jiti.import("../src/lib/teacher-portal.ts");
-const { normalizeAccountPhone } = await jiti.import("../src/lib/account-phone.ts");
-const { AUTH_FAILURE, authenticationBoundary, loginDestination, loginErrorMessage, loginResultError, readLoginSession } = await jiti.import("../src/lib/auth-feedback.ts");
+const { normalizeLoginPhone, normalizeAccountPhone } = await jiti.import("../src/lib/account-phone.ts");
+const { AUTH_FAILURE, authenticationBoundary, loginDestination, loginErrorMessage, loginResultError, readLoginSession, confirmLoginSession } = await jiti.import("../src/lib/auth-feedback.ts");
 for (const phone of ["0700000088", "+2250700000088", "2250700000088", "002250700000088", "+225 07 00 00 00 88"]) {
   assert.equal(normalizeTeacherPhone(phone), "+2250700000088");
   assert.equal(normalizeAccountPhone(phone), "+2250700000088");
 }
+for (const prefix of ["1", "5", "7"]) {
+  const local = prefix + "00000088";
+  assert.equal(normalizeLoginPhone(local), "+2250" + local);
+  assert.equal(normalizeLoginPhone("+225 " + local), "+2250" + local);
+  assert.equal(normalizeLoginPhone("00 225 " + local), "+2250" + local);
+  assert.equal(normalizeLoginPhone("+" + local), "+" + local);
+  assert.equal(normalizeLoginPhone("00" + local), "+" + local);
+  assert.equal(normalizeAccountPhone(local), "+" + local);
+}
+assert.equal(normalizeLoginPhone("7 00 00 00 88"), "+2250700000088");
+assert.equal(normalizeLoginPhone("service 700000088"), null);
+assert.equal(normalizeLoginPhone("88"), null);
 assert.equal(normalizeTeacherPhone("123"), "");
 assert.equal(loginDestination("ADMIN"), "/admin");
 assert.equal(loginDestination("TEACHER"), "/professeur");
@@ -73,6 +85,26 @@ try {
   globalThis.fetch = async () => Response.json({ user: { role: "CLIENT" } });
   await assert.rejects(readLoginSession("ADMIN"), { message: AUTH_FAILURE.wrongSpace });
   assert.equal((await readLoginSession("CLIENT")).role, "CLIENT");
+  for (const role of ["ADMIN", "CLIENT", "TEACHER"]) {
+    let attempts = 0;
+    globalThis.fetch = async (path, init) => {
+      assert.equal(path, "/api/auth/me");
+      assert.equal(init.method ?? "GET", "GET");
+      attempts++;
+      if (attempts === 1) return new Response("", { status: 503 });
+      if (attempts === 2) return Response.json({user: null});
+      return Response.json({user: {role}});
+    };
+    assert.equal((await confirmLoginSession(role)).role, role);
+    assert.equal(attempts, 3);
+  }
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return Response.json({user: {role: "CLIENT"}}); };
+  await assert.rejects(confirmLoginSession("ADMIN"), {message: AUTH_FAILURE.wrongSpace});
+  assert.equal(calls, 1);
+  globalThis.fetch = async () => { calls++; return new Response("", {status: 429}); };
+  await assert.rejects(confirmLoginSession("TEACHER"), {message: AUTH_FAILURE.limited});
+  assert.equal(calls, 2);
 } finally { globalThis.fetch = originalFetch; }
 const auth = readFileSync("src/lib/auth.ts", "utf8");
 assert.match(auth, /get secret\(\) \{ return getNextAuthSecret\(\); \}/);
@@ -82,6 +114,9 @@ for (const file of ["src/app/connexion/page.tsx", "src/app/(public-admin)/admin/
   const source = readFileSync(file, "utf8");
   assert.match(source, /loginResultError/);
   assert.match(source, /readLoginSession/);
+  assert.match(source, /await confirmLoginSession/);
+  assert.match(source, /<form method="post" onSubmit=\{handleSubmit\}/);
+  assert.match(source, /disabled=\{!ready \|\| loading\}/);
   assert.match(source, /window\.location\.replace/);
   assert.doesNotMatch(source, /router\.prefetch|signOut/);
 }

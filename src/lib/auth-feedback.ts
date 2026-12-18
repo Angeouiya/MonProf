@@ -8,6 +8,7 @@ export const AUTH_FAILURE = {
   disabled: "AUTH_ACCESS_DISABLED",
   temporaryExpired: "AUTH_TEMPORARY_EXPIRED",
   session: "AUTH_SESSION_UNAVAILABLE",
+  limited: "AUTH_RATE_LIMITED",
 } as const;
 
 const knownFailures = new Set<string>(Object.values(AUTH_FAILURE));
@@ -26,7 +27,7 @@ export async function authenticationBoundary<T>(provider: string, action: () => 
 }
 
 export function loginErrorMessage(code: unknown, role: LoginRole, status?: number) {
-  if (status === 429) return "Trop de tentatives rapprochées. Attendez une minute avant de réessayer.";
+  if (status === 429 || code === AUTH_FAILURE.limited) return "Trop de tentatives rapprochées. Attendez une minute avant de réessayer.";
   switch (code) {
     case AUTH_FAILURE.wrongSpace:
       return "Ces identifiants ne correspondent pas à cet espace. Utilisez l’accès associé à votre compte.";
@@ -36,7 +37,7 @@ export function loginErrorMessage(code: unknown, role: LoginRole, status?: numbe
       if (role === "TEACHER") return "Votre accès temporaire a expiré ou a déjà été utilisé. Récupérez votre accès ci-dessous.";
       return "Ce mot de passe temporaire a expiré ou a déjà été utilisé. Demandez un nouvel accès temporaire à Compétence.";
     case "CredentialsSignin":
-      return role === "TEACHER" ? "Identifiants incorrects. Essayez votre numéro de connexion personnel si votre email est partagé." : role === "ADMIN" ? "Email ou mot de passe administrateur incorrect." : "Email, téléphone ou mot de passe incorrect.";
+      return role === "TEACHER" ? "Identifiants incorrects. Essayez votre numéro de connexion personnel si votre email est partagé." : role === "ADMIN" ? "Vérifiez votre email et votre mot de passe. Si votre accès privé a expiré, rouvrez le lien d’origine." : "Identifiants incorrects. Si aucun téléphone n’est associé au compte, utilisez votre email.";
     case AUTH_FAILURE.session:
       return "La connexion n’a pas pu être finalisée. Autorisez les cookies du site puis réessayez.";
     default:
@@ -55,11 +56,27 @@ export function loginResultError(result: { error?: string | null; ok?: boolean; 
 
 export async function readLoginSession(role: LoginRole) {
   const response = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
+  if (response.status === 429) throw new Error(AUTH_FAILURE.limited);
   if (!response.ok) throw new Error(AUTH_FAILURE.unavailable);
   const data = await response.json().catch(() => null);
   if (!data?.user) throw new Error(AUTH_FAILURE.session);
   if (data.user.role !== role) throw new Error(AUTH_FAILURE.wrongSpace);
   return data.user as { role: LoginRole; passwordMustChange?: boolean; portalPasswordMustChange?: boolean };
+}
+
+// Retry only the session read. Replaying a sign-in could consume a temporary
+// password twice. A different role or a rate limit must stop immediately.
+export async function confirmLoginSession(role: LoginRole) {
+  for (const delay of [0, 350, 1000]) {
+    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+    try {
+      return await readLoginSession(role);
+    } catch (error) {
+      if (error instanceof Error && (error.message === AUTH_FAILURE.wrongSpace || error.message === AUTH_FAILURE.limited)) throw error;
+      if (delay === 1000) throw error;
+    }
+  }
+  throw new Error(AUTH_FAILURE.unavailable);
 }
 
 export function loginDestination(role: LoginRole, from?: string | null, mustChangePassword = false) {

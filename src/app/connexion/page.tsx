@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Info, Lock, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { signIn } from "next-auth/react";
+import { useLoginReady } from "@/components/auth/use-login-ready";
 import { PrivateAccessShell } from "@/components/managed/private-access-shell";
 import { PasswordInput } from "@/components/shared/password-input";
 import { LoginSpaceLinks } from "@/components/shared/login-space-links";
@@ -12,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getSafeInternalReturnPath } from "@/lib/safe-return-path";
-import { loginDestination, loginErrorMessage, loginResultError, readLoginSession } from "@/lib/auth-feedback";
+import { loginDestination, loginErrorMessage, loginResultError, readLoginSession, confirmLoginSession } from "@/lib/auth-feedback";
 
 const FIELD_CLASS = "h-12 rounded-lg border-[#DDE6F7] bg-white pl-10 text-sm focus-visible:ring-[#9AAAD0]";
 const PASSWORD_FIELD_CLASS = "h-12 rounded-lg border-[#DDE6F7] bg-white pl-10 pr-14 text-sm focus-visible:ring-[#9AAAD0]";
@@ -24,6 +25,7 @@ function ConnexionContent() {
   const expectedRole = "CLIENT";
   const passwordChanged = searchParams.get("passwordChanged") === "1";
 
+  const ready = useLoginReady();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,7 +66,7 @@ function ConnexionContent() {
         setError(failure);
         return;
       }
-      const user = await readLoginSession(expectedRole);
+      const user = await confirmLoginSession(expectedRole);
       // Fresh document request: do not reuse an anonymous protected RSC prefetch.
       window.location.replace(loginDestination(expectedRole, from, user.passwordMustChange));
     } catch (err: unknown) {
@@ -111,7 +113,7 @@ function ConnexionContent() {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form method="post" onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
                   <Label htmlFor="email">Téléphone ou email</Label>
                   <div className="relative">
@@ -155,7 +157,7 @@ function ConnexionContent() {
                   data-auth-submit
                   size="lg"
                   className="min-h-12 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]"
-                  disabled={loading}
+                  disabled={!ready || loading}
                 >
                   {loading ? (
                     <>

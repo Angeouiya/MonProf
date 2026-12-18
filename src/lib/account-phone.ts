@@ -34,10 +34,14 @@ export function normalizeAccountEmail(value?: string | null) {
   return email || null;
 }
 
-// Some mobile address books drop the leading zero after +225. Keep stored
-// identifiers and registration rules unchanged, and only repair this format.
+// Mobile keyboards and pasted contacts can omit the local trunk zero.
+// Never reinterpret a foreign number explicitly prefixed with "+" or "00".
 export function normalizeLoginPhone(value?: string | null) {
-  const phone = normalizeAccountPhone(value);
+  const input = value?.trim() ?? "";
+  if (!/^\+?[\d().\s-]+$/.test(input)) return null;
+  const digits = input.replace(/\D/g, "");
+  if (!input.startsWith("+") && /^[157]\d{8}$/.test(digits)) return "+2250" + digits;
+  const phone = normalizeAccountPhone(input);
   return phone?.replace(/^\+225([157]\d{8})$/, "+2250$1") ?? null;
 }
 

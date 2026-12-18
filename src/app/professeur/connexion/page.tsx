@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { useLoginReady } from "@/components/auth/use-login-ready";
 import { ArrowRight, CheckCircle2, Info, Loader2, Lock, Mail, Phone, ShieldCheck } from "lucide-react";
 import { PrivateAccessShell } from "@/components/managed/private-access-shell";
 import { PasswordInput } from "@/components/shared/password-input";
@@ -12,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TEMPORARY_PASSWORD_TTL_HOURS } from "@/lib/temporary-password-policy";
-import { AUTH_FAILURE, loginDestination, loginErrorMessage, loginResultError, readLoginSession } from "@/lib/auth-feedback";
+import { AUTH_FAILURE, loginDestination, loginErrorMessage, loginResultError, readLoginSession, confirmLoginSession } from "@/lib/auth-feedback";
 
 function ProfesseurConnexionContent() {
   const searchParams = useSearchParams();
@@ -20,6 +21,7 @@ function ProfesseurConnexionContent() {
   const denied = searchParams.get("error") === "access";
   const passwordChanged = searchParams.get("passwordChanged") === "1";
   const [loginId, setLoginId] = useState("");
+  const ready = useLoginReady();
   const [loading, setLoading] = useState(false);
   const [assistanceOpen, setAssistanceOpen] = useState(searchParams.get("recuperation") === "1");
   const [assistancePhone, setAssistancePhone] = useState("");
@@ -63,10 +65,10 @@ function ProfesseurConnexionContent() {
       const failure = loginResultError(result, "TEACHER");
       if (failure) {
         setError(failure);
-        if (result?.error === AUTH_FAILURE.temporaryExpired) openPasswordAssistance();
+        if (result?.error === AUTH_FAILURE.temporaryExpired) openPasswordAssistance(phone);
         return;
       }
-      const user = await readLoginSession("TEACHER");
+      const user = await confirmLoginSession("TEACHER");
       window.location.replace(loginDestination("TEACHER", from, user.portalPasswordMustChange));
     } catch (err: unknown) {
       setError(loginErrorMessage(err instanceof Error ? err.message : undefined, "TEACHER"));
@@ -79,11 +81,11 @@ function ProfesseurConnexionContent() {
     if (assistanceOpen && !assistanceSent) document.getElementById("teacher-assistance-phone")?.focus();
   }, [assistanceOpen, assistanceSent]);
 
-  function openPasswordAssistance() {
+  function openPasswordAssistance(identifier = loginId) {
     setAssistanceSent(false);
     setAssistanceOpen(true);
     setAssistanceError(null);
-    if (!assistancePhone.trim() && loginId.trim()) setAssistancePhone(loginId);
+    setAssistancePhone(identifier.trim());
   }
 
   async function handlePasswordAssistance(event: React.FormEvent) {
@@ -158,7 +160,7 @@ function ProfesseurConnexionContent() {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form method="post" onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
                   <Label htmlFor="teacher-phone">Téléphone ou email</Label>
                   <div className="relative">
@@ -194,13 +196,13 @@ function ProfesseurConnexionContent() {
                   </div>
                 </div>
 
-                <Button type="submit" data-auth-submit size="lg" className="min-h-12 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]" disabled={loading}>
+                <Button type="submit" data-auth-submit size="lg" className="min-h-12 w-full rounded-lg bg-[#111B4D] text-white hover:bg-[#1E2A78]" disabled={!ready || loading}>
                   {loading ? "Connexion..." : "Entrer dans l'espace professeur"}
                   {!loading && <ArrowRight className="h-4 w-4" />}
                 </Button>
                 <button
                   type="button"
-                  onClick={openPasswordAssistance}
+                  onClick={() => openPasswordAssistance()}
                   className="inline-flex min-h-10 items-center text-left text-sm font-semibold text-[#111B4D] hover:underline"
                 >
                   Mot de passe oublié ou accès expiré ?
@@ -215,7 +217,7 @@ function ProfesseurConnexionContent() {
                         Récupération de l'accès professeur
                       </h2>
                       <p className="mt-1 text-xs font-medium leading-5 text-[#64748B]">
-                        Indiquez votre téléphone ou votre email. Si votre premier accès est éligible, vous recevrez un lien personnel valable une heure. Sinon, le service client vérifiera votre identité.
+                        Indiquez votre téléphone ou votre email. Si votre premier accès a expiré et que vous êtes éligible, demandez un nouveau lien quand vous êtes prêt. Il sera valable une heure. Dans les autres cas, le service client vérifiera votre identité.
                       </p>
                     </div>
                     <button
