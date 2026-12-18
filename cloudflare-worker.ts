@@ -104,7 +104,8 @@ const competenceWorker = {
     let loginCookie: string | undefined;
     if (privatePath(pathname)) {
       const cookie = request.headers.get("cookie");
-      const access = privateNavigation(request, env, !!readSessionCookie(cookie));
+      const access = await privateNavigation(request, env, !!readSessionCookie(cookie),
+        probe => dispatchOpenNext(probe, env, ctx));
       if ("response" in access) return withSecurityHeaders(access.response, request, access.policy);
       request = access.request;
       loginCookie = access.loginCookie;

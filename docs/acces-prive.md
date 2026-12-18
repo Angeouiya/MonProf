@@ -6,7 +6,7 @@ L’adresse est absente des menus publics et le formulaire est exclu de l’inde
 
 ## Fonctionnement sur Cloudflare
 
-Seule la navigation vers le formulaire peut obtenir un cookie d’entrée signé sans clé. Le cookie est réservé à l’hôte, valable douze heures au plus et effacé à la déconnexion. Il ne prouve aucune identité. Les requêtes de préchargement et les appels aux API privées ne le créent pas. Les autres pages et API d’administration restent masquées sans session et cookie d’entrée. Après un changement de mot de passe, la session est révoquée et le formulaire permet une nouvelle authentification.
+Seule la navigation vers le formulaire peut obtenir un cookie d’entrée signé sans clé. Si le navigateur contient à la fois un cookie d’entrée et une session, le site vérifie le rôle avant d’ouvrir le formulaire. Pour un client ou un professeur, le site efface uniquement le cookie d’entrée et attend la confirmation avant toute déconnexion. Le cookie est réservé à l’hôte, valable douze heures au plus et effacé à la déconnexion. Il ne prouve aucune identité. Les requêtes de préchargement et les appels aux API privées ne le créent pas. Les autres pages et API d’administration restent masquées sans session et cookie d’entrée. Après un changement de mot de passe, la session est révoquée et le formulaire permet une nouvelle authentification.
 
 ## Compatibilité avec les anciens liens
 

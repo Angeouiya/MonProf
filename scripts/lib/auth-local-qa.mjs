@@ -43,7 +43,7 @@ export async function verifyLegacyAuthHttp({ db, sql, origin, fixtures, check })
     const error = new URL(body.url, origin).searchParams.get("error");
     const me = await fetch(`${origin}/api/auth/me`, { headers: { Cookie: cookieHeader() } });
     assert.equal(me.status, 200);
-    return { status: result.status, error, user: (await me.json()).user };
+    return { status: result.status, error, user: (await me.json()).user, cookieHeader };
   }
   const { admin, client, teacher } = fixtures;
   for (const fields of [{ email: client.email, password: client.password, accountRole: "CLIENT" }, { email: "002250700000087", password: client.password, accountRole: "CLIENT" }]) {
@@ -52,6 +52,44 @@ export async function verifyLegacyAuthHttp({ db, sql, origin, fixtures, check })
   }
   const a = await login("credentials", { email: admin.email.toUpperCase(), password: admin.password, accountRole: "ADMIN" });
   assert.equal(a.status, 200); assert.equal(a.user?.role, "ADMIN");
+  // Replay the historical account profiles only in the disposable database.
+  // These synthetic passwords cover old short values and intentional whitespace.
+  for (const [teamRole, password, blocked] of [
+    ["OWNER", "Été+7!", false],
+    ["OPERATIONS", " Opé+42 ", false],
+    ["SUPER_ADMIN", "Local7!", true],
+  ]) {
+    const email = `qa-admin-${teamRole.toLowerCase()}@example.invalid`;
+    const passwordHash = await bcrypt.hash(password, 12);
+    const account = await db.user.create({ data: {
+      email, passwordHash, name: "Local QA", role: "ADMIN", adminTeamRole: teamRole,
+      adminAccessEnabled: !blocked, adminAccountStatus: blocked ? "BLOCKED" : "ACTIVE",
+      adminDeletedAt: blocked ? new Date() : null, sessionVersion: 3,
+    } });
+    try {
+      const result = await login("credentials", { email: email.toUpperCase(), password, accountRole: "ADMIN" });
+      if (blocked) {
+        assert.equal(result.error, "AUTH_ACCESS_DISABLED");
+        assert.equal(result.user, null);
+      } else {
+        assert.equal(result.status, 200);
+        assert.equal(result.user?.id, account.id);
+        assert.equal(result.user?.role, "ADMIN");
+        const session = await fetch(origin + "/api/auth/session", { headers: { Cookie: result.cookieHeader() } });
+        const user = (await session.json()).user;
+        assert.equal(user.adminTeamRole, teamRole);
+        assert.equal(user.adminPermissions.includes("DASHBOARD_VIEW"), true);
+        assert.equal(user.adminPermissions.includes("TEAM_MANAGE"), teamRole === "OWNER");
+      }
+      const saved = await db.user.findUniqueOrThrow({ where: { id: account.id } });
+      assert.ok(saved.passwordHash === passwordHash);
+      assert.equal(saved.sessionVersion, 3);
+      assert.equal(Boolean(saved.adminLastLoginAt), !blocked);
+    } finally {
+      await db.user.delete({ where: { id: account.id } });
+    }
+  }
+  check("Legacy owner and operations login preserves bcrypt, roles and session version. A deleted administrator remains blocked.");
   for (const phone of ["0700000088", "002250700000088", "+225700000088", teacher.contact, teacher.email.toUpperCase()]) {
     const result = await login("teacher-phone", { phone, password: teacher.password });
     assert.equal(result.status, 200); assert.equal(result.user?.role, "TEACHER");

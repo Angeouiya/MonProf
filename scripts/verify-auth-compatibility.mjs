@@ -27,35 +27,35 @@ for (const file of ["src/components/managed/public-shell.tsx", "src/components/s
 }
 console.log("PASS private entry expiration, rotation, invalid cookies and public menu isolation");
 const { privateNavigation } = await jiti.import("../src/lib/private-link-help.ts");
-const entryPage = (path, headers = {}, method = "GET", hasSession = false, env = settings) =>
+const entryPage = (path, headers = {}, method = "GET", hasSession = false, env = settings, readSession = () => assert.fail("Unexpected session probe")) =>
   privateNavigation(new Request(new URL(path, "https://www.competence.ci"), {
     method, headers: { Accept: "text/html", ...headers },
-  }), env, hasSession);
+  }), env, hasSession, readSession);
 for (const path of ["/admin", "/admin/", "https://competence.ci/admin", "https://competence.ci/admin/connexion", "/admin/connexion/", "/admin?next=https://example.invalid"]) {
-  const result = entryPage(path);
+  const result = await entryPage(path);
   assert.equal(result.response.status, 302);
   assert.equal(result.response.headers.get("location"), "https://www.competence.ci/admin/connexion");
   assert.equal(result.response.headers.get("set-cookie"), null);
 }
 const loginPath = "/admin/connexion";
-const form = entryPage(loginPath, { Cookie: `test=1; ${ENTRY_COOKIE}=expired` });
+const form = await entryPage(loginPath, { Cookie: `test=1; ${ENTRY_COOKIE}=expired` });
 const forwarded = form.request.headers.get("cookie");
 assert.equal(validEntry(entryFromHeader(forwarded), settings), true);
 assert.equal(forwarded, "test=1; " + form.loginCookie.split(";")[0]);
 assert.match(form.loginCookie, /; Path=\/; Max-Age=43200; Secure; HttpOnly; SameSite=Strict$/);
-assert.equal(entryPage(loginPath, {}, "GET", false, {}).response.status, 503);
-assert.equal(entryPage(loginPath, { Cookie: forwarded }).loginCookie, undefined);
+assert.equal((await entryPage(loginPath, {}, "GET", false, {})).response.status, 503);
+assert.equal((await entryPage(loginPath, { Cookie: forwarded })).loginCookie, undefined);
 for (const path of ["/api/admin/connexion", "/admin/clients", "/admin/connexion/test", "/api/admin/settings"]) {
-  assert.equal(entryPage(path).response.status, 404);
-  assert.equal(entryPage(path, { Cookie: forwarded }).response.status, 404, "A form ticket alone cannot open private data");
+  assert.equal((await entryPage(path)).response.status, 404);
+  assert.equal((await entryPage(path, { Cookie: forwarded })).response.status, 404, "A form ticket alone cannot open private data");
 }
 for (const path of ["/admin", loginPath]) {
-  assert.equal(entryPage(path, {}, "POST").response.status, 404);
+  assert.equal((await entryPage(path, {}, "POST")).response.status, 404);
   for (const headers of [{ RSC: "1" }, { "sec-fetch-dest": "iframe" }, { "sec-fetch-dest": "empty" },
     { Accept: "application/json" }, { "sec-purpose": "prefetch" }, { "next-router-prefetch": "1" }]) {
-    assert.equal(entryPage(path, headers).response.status, 404);
+    assert.equal((await entryPage(path, headers)).response.status, 404);
   }
-  const help = entryPage(path, {}, "GET", true);
+  const help = await entryPage(path, {}, "GET", true);
   assert.equal(help.response.status, 200);
   assert.equal(help.response.headers.get("set-cookie"), null);
   const entryHtml = await help.response.text();
@@ -63,9 +63,33 @@ for (const path of ["/admin", loginPath]) {
   assert.doesNotMatch(entryHtml, /type="password"|type="email"|<form|access-file|[a-f0-9]{64}/i);
   const nonce = entryHtml.match(/<script nonce="([a-f0-9]+)">/)[1];
   assert.ok(help.policy.includes("script-src 'nonce-" + nonce + "'"));
-  assert.notEqual(entryPage(path, {}, "GET", true).policy, help.policy);
-  assert.equal(await entryPage(path, {}, "HEAD", true).response.text(), "");
-  assert.ok(entryPage(path, { Cookie: forwarded }, "GET", true).request);
+  assert.notEqual((await entryPage(path, {}, "GET", true)).policy, help.policy);
+  assert.equal(await (await entryPage(path, {}, "HEAD", true)).response.text(), "");
+  for (const role of ["ADMIN", "CLIENT", "TEACHER", null]) {
+    const cookie = forwarded + "; __Secure-next-auth.session-token.0=example";
+    const outcome = await entryPage(path, { Cookie: cookie, "x-ignored": "1" }, "GET", true, settings, async probe => {
+      assert.equal(probe.url, "https://www.competence.ci/api/auth/me");
+      assert.equal(probe.headers.get("cookie"), cookie);
+      assert.equal(probe.headers.has("x-ignored"), false);
+      return Response.json({ user: role ? { role } : null });
+    });
+    if (role === "CLIENT" || role === "TEACHER") {
+      assert.equal(outcome.response.status, 200);
+      const page = await outcome.response.text();
+      assert.match(page, /Me déconnecter et continuer/);
+      assert.doesNotMatch(page, /type="password"|type="email"|<form/i);
+      const cleared = outcome.response.headers.getSetCookie();
+      assert.equal(cleared.length, 1);
+      assert.equal(cleared[0], ENTRY_COOKIE + "=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0");
+    } else {
+      assert.ok(outcome.request);
+      assert.equal(outcome.loginCookie, undefined);
+    }
+  }
+  const unavailable = await entryPage(path, { Cookie: forwarded }, "GET", true, settings,
+    async () => new Response(null, { status: 503 }));
+  assert.equal(unavailable.response.status, 503);
+  assert.equal(unavailable.response.headers.get("set-cookie"), null);
 }
 console.log("PASS short login, protected routes, existing session confirmation and cookie isolation");
 const { normalizeTeacherPhone } = await jiti.import("../src/lib/teacher-portal.ts");

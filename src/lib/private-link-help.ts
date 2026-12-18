@@ -16,11 +16,12 @@ function isDocument(request: Request) {
 
 // The short address is unlisted, not secret. Only the login document can
 // receive a ticket here. NextAuth and the database still enforce all roles.
-export function privateNavigation(
+export async function privateNavigation(
   request: Request,
   env: Parameters<typeof issueLoginPageTicket>[0],
   hasSessionCookie: boolean,
-): Navigation {
+  readSession: (probe: Request) => Promise<Response>,
+): Promise<Navigation> {
   const url = new URL(request.url);
   const cookie = request.headers.get("cookie");
   const hasEntry = validEntry(entryFromHeader(cookie), env);
@@ -50,7 +51,27 @@ export function privateNavigation(
       };
     }
   }
-  if (direct && hasSessionCookie && !hasEntry) return privateLinkHelp(request);
+  if (direct && hasSessionCookie) {
+    if (!hasEntry) return privateLinkHelp(request);
+    // On a shared phone the ticket may predate a client or teacher login.
+    // Ask the same NextAuth session endpoint as the app, never trust the ticket
+    // for identity. The protected route still checks the account and permissions.
+    const probe = new Request(new URL("/api/auth/me", url), {
+      headers: { cookie: cookie ?? "", accept: "application/json" },
+    });
+    const session = await readSession(probe).catch(() => null);
+    const data: { user: { role: string } | null } | null = session?.ok ? await session.json().catch(() => null) : null;
+    if (!data || typeof data !== "object" || !("user" in data)) {
+      return { response: new Response("Service momentanément indisponible. Réessayez dans un instant.", { status: 503 }) };
+    }
+    if (data.user && data.user.role !== "ADMIN") {
+      const help = privateLinkHelp(request);
+      // Revoke the obsolete form ticket only. Logging out of the other
+      // account always requires an explicit click and a valid CSRF token.
+      help.response.headers.append("set-cookie", `${ENTRY_COOKIE}=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0`);
+      return help;
+    }
+  }
   if (!hasEntry || (!hasSessionCookie && !login)) return { response: new Response(null, { status: 404 }) };
   return { request };
 }
